@@ -1,7 +1,6 @@
-"use server";
-
 import { findByTxId, findCryptoDeposit, findPayTransaction } from "@/lib/binance.server";
 import { paykoriConfig, verifyPayment as verifyPaykori, isPaid, bdtToUsd } from "@/lib/paykori.server";
+import { loadPaymentSettings } from "@/lib/payments/settings.server";
 
 export type VerifyInput = {
   method: string;
@@ -52,20 +51,23 @@ async function verifyCryptoPayment(input: VerifyInput): Promise<VerifyResult> {
 }
 
 async function verifyPaykoriPayment(input: VerifyInput): Promise<VerifyResult> {
-  const cfg = paykoriConfig({});
+  const cfg = paykoriConfig(await loadPaymentSettings());
   if (!cfg.enabled) {
-    return { ok: false, pending: true, error: "Paykori is not configured on this store." };
+    return { ok: false, pending: true, error: "Pay Kori is not configured on this store." };
   }
   const v = await verifyPaykori(cfg, input.txid);
   if (!v.ok) {
-    return { ok: false, pending: true, error: v.error ?? "Paykori verification failed." };
+    return { ok: false, pending: true, error: v.error ?? "Pay Kori verification failed." };
   }
   const usd = bdtToUsd(v.info.amount, cfg.rate);
   if (!isPaid(v.info.status)) {
-    return { ok: false, pending: true, error: `Paykori status: ${v.info.status}. Waiting for completion.` };
+    return { ok: false, pending: true, error: `Pay Kori status: ${v.info.status}. Waiting for completion.` };
   }
-  if (Math.abs(usd - input.expectedUsd) > 0.5) {
-    return { ok: false, pending: false, error: `Paykori amount ${usd} USD does not match expected ${input.expectedUsd} USD.` };
+  if (usd + 0.5 < input.expectedUsd) {
+    return { ok: false, pending: false, error: `Pay Kori amount ${usd} USD does not cover the expected ${input.expectedUsd} USD.` };
+  }
+  if (await input.isTxUsed(input.txid)) {
+    return { ok: false, pending: false, error: "This transaction was already used for another order." };
   }
   return { ok: true, amount: usd };
 }

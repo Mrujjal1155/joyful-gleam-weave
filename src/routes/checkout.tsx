@@ -10,12 +10,11 @@ import {
   Coins,
   Copy,
   CreditCard,
-  Send,
   ShieldCheck,
   Wallet,
 } from "lucide-react";
 
-import { getStoreProduct, getStorePayInfo, placeWebsiteOrder } from "@/lib/store.functions";
+import { getStoreProduct, getStorePayInfo, placeWebsiteOrder, startPaykoriCheckout } from "@/lib/store.functions";
 import { StoreShell, priceTag } from "@/components/StoreShell";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -56,7 +55,7 @@ const METHODS = [
   { id: "binance", label: "Binance Pay", key: "binance_pay_id", icon: CreditCard, hint: "Pay ID transfer" },
   { id: "usdt_bep20", label: "USDT · BEP-20", key: "usdt_bep20_address", icon: Coins, hint: "BNB Smart Chain" },
   { id: "usdt_trc20", label: "USDT · TRC-20", key: "usdt_trc20_address", icon: Bitcoin, hint: "Tron network" },
-  { id: "paykori", label: "bKash / Nagad / Rocket", key: "paykori_enabled", icon: Wallet, hint: "Paykori gateway" },
+  { id: "paykori", label: "bKash / Nagad / Rocket", key: "paykori_enabled", icon: Wallet, hint: "Pay Kori gateway" },
 ] as const;
 
 function CheckoutPage() {
@@ -65,6 +64,7 @@ function CheckoutPage() {
   const fetchProduct = useServerFn(getStoreProduct);
   const fetchPay = useServerFn(getStorePayInfo);
   const submit = useServerFn(placeWebsiteOrder);
+  const startPaykori = useServerFn(startPaykoriCheckout);
   const { money, usd, currency } = usePrefs();
 
   const { data: product } = useQuery({
@@ -81,11 +81,20 @@ function CheckoutPage() {
 
   const total = Number(product?.price ?? 0) * qty;
   const methodKey = METHODS.find((m) => m.id === method)!.key;
-  const address =
-    method === "paykori"
-      ? "bKash / Nagad / Rocket (Paykori)"
-      : String(pay?.[methodKey as keyof typeof pay] ?? "");
-  const botUser = pay?.["bot_username"] ?? "";
+  const address = method === "paykori" ? "" : String(pay?.[methodKey as keyof typeof pay] ?? "");
+  const isPaykori = method === "paykori";
+
+  // Only offer the methods the admin has switched on.
+  const methods = METHODS.filter((m) => {
+    if (!pay) return true;
+    if (m.id === "binance") return pay.binance_pay_enabled;
+    if (m.id === "paykori") return pay.paykori_enabled;
+    return pay.crypto_enabled;
+  });
+
+  useEffect(() => {
+    if (methods.length && !methods.some((m) => m.id === method)) setMethod(methods[0]!.id);
+  }, [methods, method]);
 
   const go = (next: Step) => void navigate({ to: "/checkout", search: { id, qty, step: next } });
 
@@ -101,6 +110,18 @@ function CheckoutPage() {
     onSuccess: (r) => {
       toast.success(`Order #${r.order_no} placed`);
       void navigate({ to: "/order/confirmation", search: { order: String(r.order_no), email } });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  // Pay Kori uses a hosted checkout: create the order, then send the customer
+  // to the gateway. The webhook/return route settles and delivers the order.
+  const paykoriMut = useMutation({
+    mutationFn: () =>
+      startPaykori({ data: { product_id: id, quantity: qty, customer_name: name, customer_email: email } }),
+    onSuccess: (r) => {
+      if (r.ok && r.url) window.location.href = r.url;
+      else toast.error(r.error ?? "Could not start the payment.");
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -201,7 +222,7 @@ function CheckoutPage() {
                 <div className="space-y-2 md:col-span-2">
                   <Label>Payment method</Label>
                   <div className="grid gap-3 sm:grid-cols-3">
-                    {METHODS.map((m) => {
+                    {methods.map((m) => {
                       const on = method === m.id;
                       return (
                         <button
@@ -234,42 +255,69 @@ function CheckoutPage() {
 
             {step === "pay" && (
               <div className="space-y-4">
-                <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
-                  <p className="text-xs uppercase tracking-widest text-muted-foreground">Exact amount</p>
-                  <button
-                    className="mt-1 inline-flex items-center gap-2 text-3xl font-extrabold text-primary"
-                    onClick={() => copy(total.toFixed(2))}
-                  >
-                    {total.toFixed(2)} USDT <Copy className="h-4 w-4" />
-                  </button>
-                </div>
-                <div className="rounded-2xl border border-border bg-card p-4">
-                  <p className="text-xs uppercase tracking-widest text-muted-foreground">
-                    Send to · {METHODS.find((m) => m.id === method)!.label}
-                  </p>
-                  <button
-                    className="mt-2 block w-full break-all rounded-xl bg-muted/60 p-3 text-left font-mono text-xs hover:bg-muted"
-                    onClick={() => address && copy(address)}
-                  >
-                    {address || "Not configured yet — contact support"}
-                  </button>
-                  <p className="mt-2 text-xs text-muted-foreground">Tap to copy. Send the exact amount, then continue.</p>
-                </div>
-                {botUser ? (
-                  <Button asChild variant="outline" className="w-full rounded-xl border-primary/50 text-primary">
-                    <a href={`https://t.me/${botUser}?start=p_${id}`} target="_blank" rel="noreferrer">
-                      <Send className="h-4 w-4" /> Pay inside our Telegram bot instead
-                    </a>
-                  </Button>
-                ) : null}
-                <div className="flex gap-3">
-                  <Button variant="outline" onClick={() => go("details")}>
-                    <ArrowLeft className="h-4 w-4" /> Back
-                  </Button>
-                  <Button className="flex-1" onClick={() => go("confirm")}>
-                    I have paid <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </div>
+                {isPaykori ? (
+                  <>
+                    <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
+                      <p className="text-xs uppercase tracking-widest text-muted-foreground">Amount to pay</p>
+                      <p className="mt-1 text-3xl font-extrabold text-primary">{money(total)}</p>
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        You will be taken to the secure bKash / Nagad / Rocket page. Your product is delivered
+                        automatically right after the payment succeeds.
+                      </p>
+                    </div>
+                    <div className="flex gap-3">
+                      <Button variant="outline" onClick={() => go("details")}>
+                        <ArrowLeft className="h-4 w-4" /> Back
+                      </Button>
+                      <Button
+                        className="flex-1"
+                        disabled={!product || !name.trim() || !email.trim() || paykoriMut.isPending}
+                        onClick={() => paykoriMut.mutate()}
+                      >
+                        {paykoriMut.isPending ? "Opening payment…" : `Pay ${priceTag(total)}`}
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
+                      <p className="text-xs uppercase tracking-widest text-muted-foreground">Exact amount</p>
+                      <button
+                        className="mt-1 inline-flex items-center gap-2 text-3xl font-extrabold text-primary"
+                        onClick={() => copy(total.toFixed(2))}
+                      >
+                        {total.toFixed(2)} USDT <Copy className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <div className="rounded-2xl border border-border bg-card p-4">
+                      <p className="text-xs uppercase tracking-widest text-muted-foreground">
+                        Send to · {METHODS.find((m) => m.id === method)!.label}
+                      </p>
+                      <button
+                        className="mt-2 block w-full break-all rounded-xl bg-muted/60 p-3 text-left font-mono text-xs hover:bg-muted"
+                        onClick={() => address && copy(address)}
+                      >
+                        {address || "Not configured yet — contact support"}
+                      </button>
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        Tap to copy. Send the exact amount, then continue.
+                      </p>
+                    </div>
+                    {pay?.instructions ? (
+                      <p className="whitespace-pre-wrap rounded-2xl border border-border bg-card p-4 text-xs text-muted-foreground">
+                        {pay.instructions}
+                      </p>
+                    ) : null}
+                    <div className="flex gap-3">
+                      <Button variant="outline" onClick={() => go("details")}>
+                        <ArrowLeft className="h-4 w-4" /> Back
+                      </Button>
+                      <Button className="flex-1" onClick={() => go("confirm")}>
+                        I have paid <ArrowRight className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </>
+                )}
               </div>
             )}
 
