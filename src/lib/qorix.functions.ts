@@ -61,8 +61,8 @@ export const listProducts = createServerFn({ method: "GET" })
     return {
       ok: out.ok === true,
       error: typeof out.error === "string" ? out.error : null,
-      categories: (out.categories as QorixCategory[] | undefined) ?? [],
-      products: (out.products as QorixProduct[] | undefined) ?? [],
+      categories: (out['categories'] as QorixCategory[] | undefined) ?? [],
+      products: (out['products'] as QorixProduct[] | undefined) ?? [],
     };
   });
 
@@ -73,7 +73,7 @@ export const getProduct = createServerFn({ method: "GET" })
     return {
       ok: out.ok === true,
       error: typeof out.error === "string" ? out.error : null,
-      product: (out.product as QorixProduct | undefined) ?? null,
+      product: (out['product'] as QorixProduct | undefined) ?? null,
     };
   });
 
@@ -103,7 +103,7 @@ export const placeOrder = createServerFn({ method: "POST" })
     if (out.ok !== true) {
       return { ok: false as const, error: (out.error as string) ?? "Order failed", order: null };
     }
-    const order = out.order as {
+    const order = out['order'] as {
       id: string;
       order_no: number;
       product_name: string;
@@ -122,7 +122,7 @@ export const getOrder = createServerFn({ method: "GET" })
       ok: out.ok === true,
       error: typeof out.error === "string" ? out.error : null,
       order:
-        (out.order as {
+        (out['order'] as {
           id: string;
           order_no: number;
           product_name: string;
