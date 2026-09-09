@@ -1,16 +1,18 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  Link,
   createRootRouteWithContext,
   useRouter,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { I18nProvider } from "@/lib/i18n";
+import { PrefsProvider } from "@/lib/prefs";
 
 function NotFoundComponent() {
   return (
@@ -90,7 +92,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
   }),
   shellComponent: RootShell,
@@ -118,32 +120,12 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="flex min-h-screen flex-col bg-background text-foreground">
-        <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-            <Link to="/" className="text-lg font-bold tracking-tight">
-              QORIX<span className="text-primary">Store</span>
-            </Link>
-            <nav className="flex items-center gap-5 text-sm text-muted-foreground">
-              <Link to="/" className="hover:text-foreground">
-                Store
-              </Link>
-              <a href="mailto:support@example.com" className="hover:text-foreground">
-                Support
-              </a>
-            </nav>
-          </div>
-        </header>
-        <main className="flex-1">
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <I18nProvider>
+        <PrefsProvider>
           <Outlet />
-        </main>
-        <footer className="border-t border-border">
-          <div className="mx-auto max-w-6xl px-4 py-8 text-sm text-muted-foreground">
-            © {new Date().getFullYear()} QORIX Store · Instant delivery digital subscriptions
-          </div>
-        </footer>
-      </div>
+          <Toaster position="top-center" richColors />
+        </PrefsProvider>
+      </I18nProvider>
     </QueryClientProvider>
   );
 }
