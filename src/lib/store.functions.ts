@@ -38,7 +38,7 @@ function mapProduct(p: QorixProduct): StoreProduct {
   return {
     id: p.id,
     name: p.name,
-    emoji: p.category_emoji ?? null,
+    emoji: (p as any).category_emoji ?? null,
     description: p.description ?? null,
     price: sell,
     old_price: oldPrice,

@@ -138,7 +138,7 @@ function ProductPage() {
                 <img src={product.image_url} alt={product.name} className="aspect-[4/3] w-full object-cover" />
               ) : (
                 <div className="flex aspect-[4/3] w-full items-center justify-center text-primary">
-                  <CategoryIcon name={product?.name} className="h-28 w-28" />
+                  <CategoryIcon name={product?.name ?? null} className="h-28 w-28" />
                 </div>
               )}
             </div>

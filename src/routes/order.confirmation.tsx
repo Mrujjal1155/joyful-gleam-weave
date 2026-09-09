@@ -51,7 +51,6 @@ function ConfirmationPage() {
   });
 
   const o = data?.order as any;
-  const wallet = data?.wallet as any;
 
   return (
     <StoreShell>
