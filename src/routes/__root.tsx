@@ -118,8 +118,32 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <div className="flex min-h-screen flex-col bg-background text-foreground">
+        <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur">
+          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+            <Link to="/" className="text-lg font-bold tracking-tight">
+              QORIX<span className="text-primary">Store</span>
+            </Link>
+            <nav className="flex items-center gap-5 text-sm text-muted-foreground">
+              <Link to="/" className="hover:text-foreground">
+                Store
+              </Link>
+              <a href="mailto:support@example.com" className="hover:text-foreground">
+                Support
+              </a>
+            </nav>
+          </div>
+        </header>
+        <main className="flex-1">
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <Outlet />
+        </main>
+        <footer className="border-t border-border">
+          <div className="mx-auto max-w-6xl px-4 py-8 text-sm text-muted-foreground">
+            © {new Date().getFullYear()} QORIX Store · Instant delivery digital subscriptions
+          </div>
+        </footer>
+      </div>
     </QueryClientProvider>
   );
 }
