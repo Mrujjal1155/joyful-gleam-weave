@@ -40,9 +40,9 @@ function applyOverride(p: StoreProduct, layer: Layer, o?: Override): StoreProduc
   return {
     ...p,
     name: o?.name || p.name,
-    description: o?.description || p.description,
-    image_url: o?.image_url || p.image_url,
-    badge: o?.badge || (o?.featured ? "Featured" : p.badge),
+    description: o?.description || p.description || null,
+    image_url: o?.image_url || p.image_url || null,
+    badge: o?.badge || (o?.featured ? "Featured" : p.badge) || null,
     price,
     old_price: p.old_price != null && p.old_price > price ? p.old_price : null,
   };
