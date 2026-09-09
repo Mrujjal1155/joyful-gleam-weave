@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Copy, Wallet } from "lucide-react";
+import { CheckCircle2, Copy } from "lucide-react";
 import { getOrderConfirmation } from "@/lib/store.functions";
 import { StoreShell } from "@/components/StoreShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
