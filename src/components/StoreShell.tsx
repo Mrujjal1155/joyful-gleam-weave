@@ -227,18 +227,6 @@ export function StoreShell({ children }: { children: ReactNode }) {
             {nav.map((n, i) => (
               <NavItem key={`${n.label}-${i}`} link={n} />
             ))}
-            <Link
-              to="/reseller"
-              className={cn(
-                "inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200",
-                pathname === "/reseller"
-                  ? "bg-primary text-primary-foreground shadow-md shadow-primary/25"
-                  : "text-primary",
-                "hover:bg-primary hover:text-primary-foreground hover:shadow-lg hover:shadow-primary/30 hover:scale-[1.03]"
-              )}
-            >
-              {t("Reseller")}
-            </Link>
           </nav>
 
           {/* desktop controls */}
