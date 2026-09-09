@@ -165,8 +165,8 @@ function ConfirmationPage() {
 
             <div className="flex justify-center gap-3">
               <Button asChild>
-                <Link to="/track" search={{ }}>
-                  Track my order
+                <Link to="/store">
+                  Keep shopping
                 </Link>
               </Button>
               <Button asChild variant="outline">
