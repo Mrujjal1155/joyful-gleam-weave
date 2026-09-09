@@ -7,6 +7,7 @@ import {
   saveProductOverride,
   resetProductOverride,
   saveBotSettings,
+  saveProductOrder,
   type AdminProduct,
 } from "@/lib/admin.functions";
 import { listCurrencyRates } from "@/lib/currency.functions";
@@ -25,7 +26,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Eye, EyeOff, Pencil, RotateCcw, Search } from "lucide-react";
+import { Eye, EyeOff, Pencil, RotateCcw, Search, ArrowUp, ArrowDown, ListOrdered } from "lucide-react";
 
 export const Route = createFileRoute("/admin/products")({
   head: () => ({
@@ -48,6 +49,7 @@ function ProductsPage() {
   const saveOverride = useServerFn(saveProductOverride);
   const resetOverride = useServerFn(resetProductOverride);
   const saveSettings = useServerFn(saveBotSettings);
+  const saveOrder = useServerFn(saveProductOrder);
 
   const { data, isLoading } = useQuery({ queryKey: ["admin-products"], queryFn: () => fetchProducts() });
   const { data: rates } = useQuery({ queryKey: ["currency-rates"], queryFn: () => listCurrencyRates() });
@@ -58,17 +60,69 @@ function ProductsPage() {
   const [q, setQ] = useState("");
   const [margin, setMargin] = useState<string>("");
   const [editing, setEditing] = useState<AdminProduct | null>(null);
+  /** Serial numbers being edited before they are saved. */
+  const [order, setOrder] = useState<Record<string, string>>({});
+  const [savingOrder, setSavingOrder] = useState(false);
 
   const products = data?.products ?? [];
+
+  const serialOf = (p: AdminProduct) =>
+    order[p.id] !== undefined ? order[p.id]! : p.sort_order == null ? "" : String(p.sort_order);
+
+  const sorted = useMemo(() => {
+    const rank = (p: AdminProduct) => {
+      const raw = Number(serialOf(p));
+      return serialOf(p).trim() === "" || !Number.isFinite(raw) ? Number.POSITIVE_INFINITY : raw;
+    };
+    return [...products].sort((a, b) => rank(a) - rank(b));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [products, order]);
+
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
-    if (!term) return products;
-    return products.filter(
+    if (!term) return sorted;
+    return sorted.filter(
       (p) =>
         (p.name ?? p.api_name).toLowerCase().includes(term) ||
         (p.category_name ?? "").toLowerCase().includes(term),
     );
-  }, [q, products]);
+  }, [q, sorted]);
+
+  /** Move a product one place up or down and renumber the visible list. */
+  function move(productId: string, delta: number) {
+    const ids = filtered.map((p) => p.id);
+    const from = ids.indexOf(productId);
+    const to = from + delta;
+    if (from < 0 || to < 0 || to >= ids.length) return;
+    ids.splice(to, 0, ids.splice(from, 1)[0]!);
+    setOrder((prev) => {
+      const next = { ...prev };
+      ids.forEach((pid, i) => (next[pid] = String(i + 1)));
+      return next;
+    });
+  }
+
+  async function submitOrder() {
+    setSavingOrder(true);
+    try {
+      const items = Object.entries(order).map(([product_id, raw]) => ({
+        product_id,
+        sort_order: raw.trim() === "" || !Number.isFinite(Number(raw)) ? null : Math.round(Number(raw)),
+      }));
+      if (!items.length) {
+        toast.info("Nothing to save");
+        return;
+      }
+      await saveOrder({ data: { items } });
+      toast.success("Product order saved");
+      setOrder({});
+      void refresh();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not save order");
+    } finally {
+      setSavingOrder(false);
+    }
+  }
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin-products"] });
 
@@ -99,6 +153,7 @@ function ProductsPage() {
           badge: p.badge,
           hidden: !p.hidden,
           featured: p.featured,
+          sort_order: p.sort_order,
         },
       });
       void refresh();
@@ -122,6 +177,10 @@ function ProductsPage() {
           />
           <Button variant="outline" onClick={saveMargin}>
             Save margin %
+          </Button>
+          <Button onClick={submitOrder} disabled={savingOrder || !Object.keys(order).length}>
+            <ListOrdered className="mr-1 size-4" />
+            {savingOrder ? "Saving…" : "Save order"}
           </Button>
         </div>
       }
@@ -147,6 +206,7 @@ function ProductsPage() {
             <table className="w-full min-w-[720px] text-sm">
               <thead>
                 <tr className="border-b border-border/70 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                  <th className="py-2 pr-3">Serial</th>
                   <th className="py-2 pr-3">Product</th>
                   <th className="py-2 pr-3">Cost</th>
                   <th className="py-2 pr-3">Selling</th>
@@ -158,6 +218,36 @@ function ProductsPage() {
               <tbody>
                 {filtered.map((p) => (
                   <tr key={p.id} className="border-b border-border/40">
+                    <td className="py-2.5 pr-3">
+                      <div className="flex items-center gap-1">
+                        <Input
+                          className="w-16"
+                          inputMode="numeric"
+                          aria-label={`Serial number for ${p.name ?? p.api_name}`}
+                          placeholder="—"
+                          value={serialOf(p)}
+                          onChange={(e) => setOrder((prev) => ({ ...prev, [p.id]: e.target.value }))}
+                        />
+                        <div className="flex flex-col">
+                          <button
+                            type="button"
+                            aria-label="Move up"
+                            className="text-muted-foreground hover:text-foreground"
+                            onClick={() => move(p.id, -1)}
+                          >
+                            <ArrowUp className="size-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Move down"
+                            className="text-muted-foreground hover:text-foreground"
+                            onClick={() => move(p.id, 1)}
+                          >
+                            <ArrowDown className="size-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </td>
                     <td className="py-2.5 pr-3">
                       <div className="flex items-center gap-3">
                         {(p.image_url ?? p.api_image) ? (
@@ -267,6 +357,7 @@ function EditDialog({
   );
   const [hidden, setHidden] = useState(product.hidden);
   const [featured, setFeatured] = useState(product.featured);
+  const [serial, setSerial] = useState(product.sort_order == null ? "" : String(product.sort_order));
   const [saving, setSaving] = useState(false);
 
   const usd = priceBdt.trim() === "" ? null : Math.round((Number(priceBdt) / bdtRate) * 100) / 100;
@@ -288,6 +379,7 @@ function EditDialog({
           price_usd: usd,
           hidden,
           featured,
+          sort_order: serial.trim() === "" || !Number.isFinite(Number(serial)) ? null : Math.round(Number(serial)),
         },
       });
       toast.success("Product saved");
@@ -341,6 +433,17 @@ function EditDialog({
               <p className="text-xs text-muted-foreground">
                 {usd == null ? "Empty = automatic margin price" : `≈ $${usd.toFixed(2)} USD`}
               </p>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="p-serial">Display serial</Label>
+              <Input
+                id="p-serial"
+                inputMode="numeric"
+                value={serial}
+                placeholder="e.g. 1"
+                onChange={(e) => setSerial(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">Lower number shows first. Empty = no fixed position.</p>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="p-badge">Badge</Label>
