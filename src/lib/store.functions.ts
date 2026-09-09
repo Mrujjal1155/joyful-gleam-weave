@@ -2,6 +2,51 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { listProducts, getProduct, placeOrder, MARGIN, type QorixProduct, type QorixCategory } from "@/lib/qorix.functions";
 import { verifyPayment as verifyAnyPayment } from "@/lib/payments/verify.server";
+import { publicDb } from "@/lib/public-db.server";
+
+type Override = {
+  product_id: string;
+  name: string | null;
+  description: string | null;
+  image_url: string | null;
+  price_usd: number | null;
+  badge: string | null;
+  hidden: boolean;
+  featured: boolean;
+};
+
+type Layer = { overrides: Map<string, Override>; margin: number };
+
+/** Local admin customisations layered on top of the supplier catalogue. */
+async function loadLayer(): Promise<Layer> {
+  try {
+    const db = publicDb();
+    const [{ data: rows }, { data: setting }] = await Promise.all([
+      db.from("product_overrides").select("*"),
+      db.from("bot_settings").select("value").eq("key", "pricing_margin_percent").maybeSingle(),
+    ]);
+    const margin = Number(setting?.value ?? 50);
+    return {
+      overrides: new Map((rows ?? []).map((r) => [r.product_id, r as unknown as Override])),
+      margin: Number.isFinite(margin) ? margin : 50,
+    };
+  } catch {
+    return { overrides: new Map(), margin: 50 };
+  }
+}
+
+function applyOverride(p: StoreProduct, layer: Layer, o?: Override): StoreProduct {
+  const price = o?.price_usd != null ? Number(o.price_usd) : p.price;
+  return {
+    ...p,
+    name: o?.name || p.name,
+    description: o?.description || p.description || null,
+    image_url: o?.image_url || p.image_url || null,
+    badge: o?.badge || (o?.featured ? "Featured" : p.badge) || null,
+    price,
+    old_price: p.old_price != null && p.old_price > price ? p.old_price : null,
+  };
+}
 
 export type StoreProduct = {
   id: string;
@@ -25,13 +70,13 @@ export type StoreProduct = {
 
 export type StoreCategory = { id: string; name: string; emoji?: string | null };
 
-function sellingPrice(buyingPrice: number) {
-  return Math.round(buyingPrice * MARGIN * 100) / 100;
+function sellingPrice(buyingPrice: number, marginPercent = (MARGIN - 1) * 100) {
+  return Math.round(buyingPrice * (1 + marginPercent / 100) * 100) / 100;
 }
 
-function mapProduct(p: QorixProduct): StoreProduct {
+function mapProduct(p: QorixProduct, marginPercent?: number): StoreProduct {
   const buy = Number(p.price ?? 0);
-  const sell = sellingPrice(buy);
+  const sell = sellingPrice(buy, marginPercent);
   const retail = Number(p.retail_price ?? 0);
   const oldPrice = retail > sell ? retail : null;
   const auto = p.instant === true || p.delivery_type === "auto" || p.delivery_type === "instant";
@@ -68,12 +113,14 @@ function generateOrderNo() {
 }
 
 export const listStorefront = createServerFn({ method: "GET" }).handler(async () => {
-  const out = await listProducts({ data: {} });
+  const [out, layer] = await Promise.all([listProducts({ data: {} }), loadLayer()]);
   if (!out.ok) {
     return { ok: false as const, error: out.error ?? "Could not load catalogue.", categories: [] as StoreCategory[], products: [] as StoreProduct[], heroItems: [] as any[] };
   }
   const categories = (out.categories ?? []).map(mapCategory);
-  const products = (out.products ?? []).map(mapProduct);
+  const products = (out.products ?? [])
+    .filter((p) => !layer.overrides.get(p.id)?.hidden)
+    .map((p) => applyOverride(mapProduct(p, layer.margin), layer, layer.overrides.get(p.id)));
   const heroItems = products.slice(0, 6).map((p) => ({ id: p.id, name: p.name, image_url: p.image_url }));
   return { ok: true as const, error: null, categories, products, heroItems };
 });
@@ -81,11 +128,13 @@ export const listStorefront = createServerFn({ method: "GET" }).handler(async ()
 export const getStoreProduct = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => z.object({ id: z.string().min(1) }).parse(input))
   .handler(async ({ data }) => {
-    const out = await getProduct({ data: { id: data.id } });
+    const [out, layer] = await Promise.all([getProduct({ data: { id: data.id } }), loadLayer()]);
     if (!out.ok || !out.product) {
       throw new Error(out.error ?? "Product not found.");
     }
-    return mapProduct(out.product);
+    const o = layer.overrides.get(data.id);
+    if (o?.hidden) throw new Error("Product not found.");
+    return applyOverride(mapProduct(out.product, layer.margin), layer, o);
   });
 
 export const getStorePayInfo = createServerFn({ method: "GET" }).handler(async () => {
@@ -115,11 +164,18 @@ export const placeWebsiteOrder = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const productOut = await getProduct({ data: { id: data.product_id } });
+    const [productOut, layer] = await Promise.all([
+      getProduct({ data: { id: data.product_id } }),
+      loadLayer(),
+    ]);
     if (!productOut.ok || !productOut.product) {
       throw new Error(productOut.error ?? "Product not found.");
     }
-    const product = mapProduct(productOut.product);
+    const product = applyOverride(
+      mapProduct(productOut.product, layer.margin),
+      layer,
+      layer.overrides.get(data.product_id),
+    );
     const unitPrice = product.price;
     const total = Math.round(unitPrice * data.quantity * 100) / 100;
     const orderNo = generateOrderNo();

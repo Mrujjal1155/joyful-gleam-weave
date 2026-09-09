@@ -1,0 +1,258 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useMemo, useState } from "react";
+import { listAdminOrders, updateOrder, type AdminOrder } from "@/lib/admin.functions";
+import { AdminShell, AdminPanel, money } from "@/components/AdminShell";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { toast } from "sonner";
+import { Search } from "lucide-react";
+
+export const Route = createFileRoute("/admin/orders")({
+  head: () => ({
+    meta: [
+      { title: "Orders — Store Admin" },
+      { name: "description", content: "Every customer order with payment status, delivery details and notes." },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Orders — Store Admin" },
+      { property: "og:description", content: "Track and manage customer orders." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: OrdersPage,
+});
+
+const STATUSES = ["pending", "paid", "completed", "cancelled", "refunded"] as const;
+type Status = (typeof STATUSES)[number];
+
+type OrderRow = AdminOrder;
+const s = (row: OrderRow, key: keyof AdminOrder) => {
+  const v = row[key];
+  return v == null ? "" : String(v);
+};
+
+function OrdersPage() {
+  const qc = useQueryClient();
+  const fetchOrders = useServerFn(listAdminOrders);
+  const patch = useServerFn(updateOrder);
+  const { data, isLoading } = useQuery({ queryKey: ["admin-orders"], queryFn: () => fetchOrders() });
+
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState<OrderRow | null>(null);
+
+  const rows = data ?? [];
+  const filtered = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    if (!term) return rows;
+    return rows.filter((r) =>
+      [s(r, "order_no"), s(r, "product_name"), s(r, "customer_email"), s(r, "status"), s(r, "txid")]
+        .join(" ")
+        .toLowerCase()
+        .includes(term),
+    );
+  }, [q, rows]);
+
+  async function setStatus(order: OrderRow, status: Status) {
+    try {
+      await patch({ data: { order_no: s(order, "order_no"), status } });
+      toast.success(`Marked ${status}`);
+      void qc.invalidateQueries({ queryKey: ["admin-orders"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not update");
+    }
+  }
+
+  return (
+    <AdminShell title="Orders" subtitle="Customer orders, payments and delivery">
+      <AdminPanel
+        title={`${filtered.length} orders`}
+        action={
+          <label className="flex items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5">
+            <Search className="size-4 text-muted-foreground" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search orders…"
+              className="w-40 bg-transparent text-sm outline-none sm:w-56"
+            />
+          </label>
+        }
+      >
+        {isLoading ? (
+          <p className="text-sm text-muted-foreground">Loading orders…</p>
+        ) : filtered.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No orders yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-sm">
+              <thead>
+                <tr className="border-b border-border/70 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                  <th className="py-2 pr-3">Order</th>
+                  <th className="py-2 pr-3">Product</th>
+                  <th className="py-2 pr-3">Customer</th>
+                  <th className="py-2 pr-3">Total</th>
+                  <th className="py-2 pr-3">Payment</th>
+                  <th className="py-2 pr-3">Status</th>
+                  <th className="py-2" />
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((r) => (
+                  <tr key={s(r, "id")} className="border-b border-border/40">
+                    <td className="py-2.5 pr-3 font-mono text-xs">{s(r, "order_no")}</td>
+                    <td className="py-2.5 pr-3">
+                      <span className="block max-w-[220px] truncate">{s(r, "product_name")}</span>
+                      <span className="text-xs text-muted-foreground">×{s(r, "quantity") || 1}</span>
+                    </td>
+                    <td className="py-2.5 pr-3 text-xs">{s(r, "customer_email") || "—"}</td>
+                    <td className="py-2.5 pr-3 tabular-nums">{money(r.total)}</td>
+                    <td className="py-2.5 pr-3 text-xs">{s(r, "payment_method") || "—"}</td>
+                    <td className="py-2.5 pr-3">
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-xs capitalize">{s(r, "status")}</span>
+                    </td>
+                    <td className="py-2.5">
+                      <div className="flex justify-end gap-1">
+                        <Button size="sm" variant="ghost" onClick={() => setOpen(r)}>
+                          Details
+                        </Button>
+                        {s(r, "status") === "pending" && (
+                          <Button size="sm" variant="outline" onClick={() => void setStatus(r, "paid")}>
+                            Mark paid
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </AdminPanel>
+
+      {open && (
+        <OrderDialog
+          order={open}
+          onClose={() => setOpen(null)}
+          onSaved={() => {
+            setOpen(null);
+            void qc.invalidateQueries({ queryKey: ["admin-orders"] });
+          }}
+        />
+      )}
+    </AdminShell>
+  );
+}
+
+function OrderDialog({
+  order,
+  onClose,
+  onSaved,
+}: {
+  order: OrderRow;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const patch = useServerFn(updateOrder);
+  const [status, setStatus] = useState<Status>((s(order, "status") || "pending") as Status);
+  const [notes, setNotes] = useState(s(order, "notes"));
+  const [saving, setSaving] = useState(false);
+
+  const delivered = order.delivered_content;
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="admin-theme max-h-[85vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="font-mono text-base">{s(order, "order_no")}</DialogTitle>
+          <DialogDescription>
+            {s(order, "product_name")} · {money(order.total)} · {s(order, "payment_method") || "no method"}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 text-sm">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Field label="Customer" value={s(order, "customer_name") || "—"} />
+            <Field label="Email" value={s(order, "customer_email") || "—"} />
+            <Field label="Transaction ID" value={s(order, "txid") || "—"} />
+            <Field label="Supplier order" value={s(order, "qorix_order_id") || "—"} />
+          </div>
+
+          {delivered != null && (
+            <div className="space-y-1.5">
+              <Label>Delivered content</Label>
+              <pre className="max-h-40 overflow-auto rounded-lg border border-border/60 bg-muted/40 p-3 text-xs">
+                {delivered}
+              </pre>
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <Label htmlFor="o-status">Status</Label>
+            <select
+              id="o-status"
+              value={status}
+              onChange={(e) => setStatus(e.target.value as Status)}
+              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+            >
+              {STATUSES.map((st) => (
+                <option key={st} value={st}>
+                  {st}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="o-notes">Internal notes</Label>
+            <Textarea id="o-notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Close
+          </Button>
+          <Button
+            disabled={saving}
+            onClick={async () => {
+              setSaving(true);
+              try {
+                await patch({ data: { order_no: s(order, "order_no"), status, notes } });
+                toast.success("Order updated");
+                onSaved();
+              } catch (e) {
+                toast.error(e instanceof Error ? e.message : "Could not update");
+              } finally {
+                setSaving(false);
+              }
+            }}
+          >
+            {saving ? "Saving…" : "Save order"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function Field({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg border border-border/60 px-3 py-2">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="truncate">{value}</p>
+    </div>
+  );
+}
+

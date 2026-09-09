@@ -15,7 +15,7 @@
  */
 
 /** Canonical production domain. */
-export const PRODUCTION_SITE_URL = "https://qorixlab.com";
+export const PRODUCTION_SITE_URL = "https://lovablecredit.com";
 
 const strip = (url: string) => url.trim().replace(/\/+$/, "");
 

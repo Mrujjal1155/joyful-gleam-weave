@@ -1,0 +1,371 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useMemo, useState } from "react";
+import {
+  listAdminProducts,
+  saveProductOverride,
+  resetProductOverride,
+  saveBotSettings,
+  type AdminProduct,
+} from "@/lib/admin.functions";
+import { listCurrencyRates } from "@/lib/currency.functions";
+import { AdminShell, AdminPanel } from "@/components/AdminShell";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { toast } from "sonner";
+import { Eye, EyeOff, Pencil, RotateCcw, Search } from "lucide-react";
+
+export const Route = createFileRoute("/admin/products")({
+  head: () => ({
+    meta: [
+      { title: "Products — Store Admin" },
+      { name: "description", content: "Edit names, images, prices and visibility for every product from the supplier API." },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Products — Store Admin" },
+      { property: "og:description", content: "Set your own prices on top of supplier products." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: ProductsPage,
+});
+
+function ProductsPage() {
+  const qc = useQueryClient();
+  const fetchProducts = useServerFn(listAdminProducts);
+  const saveOverride = useServerFn(saveProductOverride);
+  const resetOverride = useServerFn(resetProductOverride);
+  const saveSettings = useServerFn(saveBotSettings);
+
+  const { data, isLoading } = useQuery({ queryKey: ["admin-products"], queryFn: () => fetchProducts() });
+  const { data: rates } = useQuery({ queryKey: ["currency-rates"], queryFn: () => listCurrencyRates() });
+
+  const bdtRate = Number(rates?.find((r) => r.code === "BDT")?.rate ?? 0) || 122;
+  const bdt = (usd: number) => `৳${Math.round(usd * bdtRate).toLocaleString("en-US")}`;
+
+  const [q, setQ] = useState("");
+  const [margin, setMargin] = useState<string>("");
+  const [editing, setEditing] = useState<AdminProduct | null>(null);
+
+  const products = data?.products ?? [];
+  const filtered = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    if (!term) return products;
+    return products.filter(
+      (p) =>
+        (p.name ?? p.api_name).toLowerCase().includes(term) ||
+        (p.category_name ?? "").toLowerCase().includes(term),
+    );
+  }, [q, products]);
+
+  const refresh = () => qc.invalidateQueries({ queryKey: ["admin-products"] });
+
+  async function saveMargin() {
+    const value = Number(margin);
+    if (!Number.isFinite(value) || value < 0) {
+      toast.error("Enter a valid margin");
+      return;
+    }
+    try {
+      await saveSettings({ data: { values: { pricing_margin_percent: String(value) } } });
+      toast.success("Margin saved");
+      void refresh();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not save");
+    }
+  }
+
+  async function toggleHidden(p: AdminProduct) {
+    try {
+      await saveOverride({
+        data: {
+          product_id: p.id,
+          name: p.name,
+          description: p.description,
+          image_url: p.image_url,
+          price_usd: p.price_usd,
+          badge: p.badge,
+          hidden: !p.hidden,
+          featured: p.featured,
+        },
+      });
+      void refresh();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not save");
+    }
+  }
+
+  return (
+    <AdminShell
+      title="Products"
+      subtitle="Supplier catalogue with your own names, images and prices"
+      actions={
+        <div className="flex items-center gap-2">
+          <Input
+            className="w-24"
+            placeholder={String(data?.margin ?? 50)}
+            value={margin}
+            onChange={(e) => setMargin(e.target.value)}
+            aria-label="Global margin percent"
+          />
+          <Button variant="outline" onClick={saveMargin}>
+            Save margin %
+          </Button>
+        </div>
+      }
+    >
+      <AdminPanel
+        title={`${filtered.length} products`}
+        action={
+          <label className="flex items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5">
+            <Search className="size-4 text-muted-foreground" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search products…"
+              className="w-40 bg-transparent text-sm outline-none sm:w-56"
+            />
+          </label>
+        }
+      >
+        {isLoading ? (
+          <p className="text-sm text-muted-foreground">Loading catalogue…</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-sm">
+              <thead>
+                <tr className="border-b border-border/70 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                  <th className="py-2 pr-3">Product</th>
+                  <th className="py-2 pr-3">Cost</th>
+                  <th className="py-2 pr-3">Selling</th>
+                  <th className="py-2 pr-3">Stock</th>
+                  <th className="py-2 pr-3">Status</th>
+                  <th className="py-2" />
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((p) => (
+                  <tr key={p.id} className="border-b border-border/40">
+                    <td className="py-2.5 pr-3">
+                      <div className="flex items-center gap-3">
+                        {(p.image_url ?? p.api_image) ? (
+                          <img
+                            src={p.image_url ?? p.api_image ?? ""}
+                            alt=""
+                            className="size-9 rounded-md border border-border/60 object-contain p-1"
+                          />
+                        ) : (
+                          <span className="size-9 rounded-md bg-muted" />
+                        )}
+                        <div className="min-w-0">
+                          <p className="truncate font-medium">{p.name ?? p.api_name}</p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {p.category_name ?? "—"} · {p.delivery_type}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-2.5 pr-3 tabular-nums text-muted-foreground">
+                      ${p.api_price.toFixed(2)}
+                    </td>
+                    <td className="py-2.5 pr-3 tabular-nums font-semibold">
+                      ${p.selling_price.toFixed(2)}
+                      <span className="block text-xs font-normal text-muted-foreground">
+                        {bdt(p.selling_price)}
+                      </span>
+                    </td>
+                    <td className="py-2.5 pr-3 tabular-nums">{p.stock}</td>
+                    <td className="py-2.5 pr-3">
+                      {p.hidden ? (
+                        <span className="rounded-full bg-destructive/15 px-2 py-0.5 text-xs text-destructive">
+                          Hidden
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs text-success">Live</span>
+                      )}
+                    </td>
+                    <td className="py-2.5">
+                      <div className="flex justify-end gap-1">
+                        <Button size="icon" variant="ghost" aria-label="Edit" onClick={() => setEditing(p)}>
+                          <Pencil className="size-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label={p.hidden ? "Show product" : "Hide product"}
+                          onClick={() => void toggleHidden(p)}
+                        >
+                          {p.hidden ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label="Reset to supplier data"
+                          onClick={async () => {
+                            await resetOverride({ data: { product_id: p.id } });
+                            toast.success("Reset to supplier data");
+                            void refresh();
+                          }}
+                        >
+                          <RotateCcw className="size-4" />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </AdminPanel>
+
+      {editing && (
+        <EditDialog
+          product={editing}
+          bdtRate={bdtRate}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            void refresh();
+          }}
+        />
+      )}
+    </AdminShell>
+  );
+}
+
+function EditDialog({
+  product,
+  bdtRate,
+  onClose,
+  onSaved,
+}: {
+  product: AdminProduct;
+  bdtRate: number;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const save = useServerFn(saveProductOverride);
+  const [name, setName] = useState(product.name ?? "");
+  const [description, setDescription] = useState(product.description ?? "");
+  const [image, setImage] = useState(product.image_url ?? "");
+  const [badge, setBadge] = useState(product.badge ?? "");
+  const [priceBdt, setPriceBdt] = useState(
+    product.price_usd != null ? String(Math.round(product.price_usd * bdtRate)) : "",
+  );
+  const [hidden, setHidden] = useState(product.hidden);
+  const [featured, setFeatured] = useState(product.featured);
+  const [saving, setSaving] = useState(false);
+
+  const usd = priceBdt.trim() === "" ? null : Math.round((Number(priceBdt) / bdtRate) * 100) / 100;
+
+  async function submit() {
+    if (priceBdt.trim() !== "" && (!Number.isFinite(Number(priceBdt)) || Number(priceBdt) < 0)) {
+      toast.error("Enter a valid price");
+      return;
+    }
+    setSaving(true);
+    try {
+      await save({
+        data: {
+          product_id: product.id,
+          name: name || null,
+          description: description || null,
+          image_url: image || null,
+          badge: badge || null,
+          price_usd: usd,
+          hidden,
+          featured,
+        },
+      });
+      toast.success("Product saved");
+      onSaved();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not save");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="admin-theme max-h-[85vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{product.api_name}</DialogTitle>
+          <DialogDescription>
+            Supplier cost ${product.api_price.toFixed(2)} · leave a field empty to use supplier data.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="p-name">Product name</Label>
+            <Input id="p-name" value={name} placeholder={product.api_name} onChange={(e) => setName(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="p-desc">Description</Label>
+            <Textarea
+              id="p-desc"
+              rows={4}
+              value={description}
+              placeholder={product.api_description ?? ""}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="p-img">Image URL</Label>
+            <Input id="p-img" value={image} placeholder={product.api_image ?? ""} onChange={(e) => setImage(e.target.value)} />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="p-price">Price (BDT)</Label>
+              <Input
+                id="p-price"
+                inputMode="decimal"
+                value={priceBdt}
+                placeholder={String(Math.round(product.selling_price * bdtRate))}
+                onChange={(e) => setPriceBdt(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                {usd == null ? "Empty = automatic margin price" : `≈ $${usd.toFixed(2)} USD`}
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="p-badge">Badge</Label>
+              <Input id="p-badge" value={badge} placeholder="Featured / Hot" onChange={(e) => setBadge(e.target.value)} />
+            </div>
+          </div>
+          <div className="flex items-center justify-between rounded-lg border border-border/60 px-3 py-2">
+            <Label htmlFor="p-hidden">Hide from the store</Label>
+            <Switch id="p-hidden" checked={hidden} onCheckedChange={setHidden} />
+          </div>
+          <div className="flex items-center justify-between rounded-lg border border-border/60 px-3 py-2">
+            <Label htmlFor="p-featured">Show on the homepage</Label>
+            <Switch id="p-featured" checked={featured} onCheckedChange={setFeatured} />
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={submit} disabled={saving}>
+            {saving ? "Saving…" : "Save product"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
