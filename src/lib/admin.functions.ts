@@ -255,16 +255,54 @@ export const resetProductOverride = createServerFn({ method: "POST" })
 
 /* ─── orders ──────────────────────────────────────────────── */
 
+export type AdminOrder = {
+  id: string;
+  order_no: string;
+  product_id: string;
+  product_name: string;
+  quantity: number;
+  unit_price: number;
+  total: number;
+  status: string;
+  customer_name: string | null;
+  customer_email: string | null;
+  payment_method: string | null;
+  txid: string | null;
+  qorix_order_id: string | null;
+  delivered_content: string | null;
+  notes: string | null;
+  paid_at: string | null;
+  created_at: string;
+};
+
 export const listAdminOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .handler(async ({ context }): Promise<AdminOrder[]> => {
     const db = await assertAdmin(context.userId);
     const { data } = await db
       .from("orders")
       .select("*")
       .order("created_at", { ascending: false })
       .limit(500);
-    return (data ?? []) as Array<Record<string, unknown>>;
+    return (data ?? []).map((r) => ({
+      id: r.id,
+      order_no: r.order_no,
+      product_id: r.product_id,
+      product_name: r.product_name,
+      quantity: r.quantity,
+      unit_price: Number(r.unit_price),
+      total: Number(r.total),
+      status: r.status,
+      customer_name: r.customer_name,
+      customer_email: r.customer_email,
+      payment_method: r.payment_method,
+      txid: r.txid,
+      qorix_order_id: r.qorix_order_id,
+      delivered_content: r.delivered_content == null ? null : JSON.stringify(r.delivered_content, null, 2),
+      notes: r.notes,
+      paid_at: r.paid_at,
+      created_at: r.created_at,
+    }));
   });
 
 export const updateOrder = createServerFn({ method: "POST" })
@@ -280,9 +318,9 @@ export const updateOrder = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const db = await assertAdmin(context.userId);
-    const patch: Record<string, unknown> = {};
-    if (data.status) patch['status'] = data.status;
-    if (data.notes !== undefined) patch['notes'] = data.notes;
+    const patch: { status?: string; notes?: string } = {};
+    if (data.status) patch.status = data.status;
+    if (data.notes !== undefined) patch.notes = data.notes;
     const { error } = await db.from("orders").update(patch).eq("order_no", data.order_no);
     if (error) throw new Error(error.message);
     return { ok: true as const };
