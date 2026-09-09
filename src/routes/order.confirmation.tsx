@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Copy, Wallet } from "lucide-react";
+import { CheckCircle2, Copy } from "lucide-react";
 import { getOrderConfirmation } from "@/lib/store.functions";
 import { StoreShell } from "@/components/StoreShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -51,7 +51,6 @@ function ConfirmationPage() {
   });
 
   const o = data?.order as any;
-  const wallet = data?.wallet as any;
 
   return (
     <StoreShell>
@@ -60,7 +59,7 @@ function ConfirmationPage() {
           <Card>
             <CardContent className="py-10 text-center text-sm text-muted-foreground">
               Missing order details.{" "}
-              <Link to="/track" className="text-primary">
+              <Link to="/store" className="text-primary">
                 Track your order
               </Link>
             </CardContent>
@@ -133,43 +132,8 @@ function ConfirmationPage() {
               </CardContent>
             </Card>
 
-            {wallet && (
-              <Card>
-                <CardHeader className="flex-row items-center gap-2 space-y-0">
-                  <Wallet className="h-4 w-4 text-primary" />
-                  <CardTitle className="text-base">Wallet update</CardTitle>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <Row label="Wallet balance" value={`${money(wallet.balance)} · ${usd(wallet.balance)}`} />
-                  <Row label="Referral earnings" value={`${money(wallet.earnings)} · ${usd(wallet.earnings)}`} />
-                  {wallet.recent?.length ? (
-                    <div className="mt-3 space-y-2">
-                      {wallet.recent.map((t: any) => (
-                        <div key={t.id} className="flex items-center justify-between rounded-lg bg-secondary/40 px-3 py-2 text-xs">
-                          <span className="capitalize text-muted-foreground">{t.note || t.type}</span>
-                          <span className={Number(t.amount) >= 0 ? "text-primary" : "text-destructive"}>
-                            {Number(t.amount) >= 0 ? "+" : "−"}
-                            {money(Math.abs(Number(t.amount)))}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="mt-3 text-xs text-muted-foreground">
-                      Referral commission is added to the wallet once this order is completed.
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-            )}
-
             <div className="flex justify-center gap-3">
               <Button asChild>
-                <Link to="/track" search={{ }}>
-                  Track my order
-                </Link>
-              </Button>
-              <Button asChild variant="outline">
                 <Link to="/store">Keep shopping</Link>
               </Button>
             </div>

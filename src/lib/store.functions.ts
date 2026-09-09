@@ -38,7 +38,7 @@ function mapProduct(p: QorixProduct): StoreProduct {
   return {
     id: p.id,
     name: p.name,
-    emoji: p.category_emoji ?? null,
+    emoji: (p as any).category_emoji ?? null,
     description: p.description ?? null,
     price: sell,
     old_price: oldPrice,
@@ -83,9 +83,9 @@ export const getStoreProduct = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const out = await getProduct({ data: { id: data.id } });
     if (!out.ok || !out.product) {
-      return { ok: false as const, error: out.error ?? "Product not found.", product: null as StoreProduct | null };
+      throw new Error(out.error ?? "Product not found.");
     }
-    return { ok: true as const, error: null, product: mapProduct(out.product) };
+    return mapProduct(out.product);
   });
 
 export const getStorePayInfo = createServerFn({ method: "GET" }).handler(async () => {

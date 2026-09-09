@@ -80,7 +80,11 @@ function CheckoutPage() {
   const [txid, setTxid] = useState("");
 
   const total = Number(product?.price ?? 0) * qty;
-  const address = pay?.[METHODS.find((m) => m.id === method)!.key] ?? "";
+  const methodKey = METHODS.find((m) => m.id === method)!.key;
+  const address =
+    method === "paykori"
+      ? "bKash / Nagad / Rocket (Paykori)"
+      : String(pay?.[methodKey as keyof typeof pay] ?? "");
   const botUser = pay?.["bot_username"] ?? "";
 
   const go = (next: Step) => void navigate({ to: "/checkout", search: { id, qty, step: next } });
@@ -169,7 +173,7 @@ function CheckoutPage() {
                 <img src={product.image_url} alt={product.name} className="h-14 w-14 rounded-xl object-cover" />
               ) : (
                 <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-secondary text-primary">
-                  <CategoryIcon name={product?.name} className="h-7 w-7" />
+                  <CategoryIcon name={product?.name ?? null} className="h-7 w-7" />
                 </span>
               )}
               <div className="min-w-0 flex-1">

@@ -138,7 +138,7 @@ function ProductPage() {
                 <img src={product.image_url} alt={product.name} className="aspect-[4/3] w-full object-cover" />
               ) : (
                 <div className="flex aspect-[4/3] w-full items-center justify-center text-primary">
-                  <CategoryIcon name={product?.name} className="h-28 w-28" />
+                  <CategoryIcon name={product?.name ?? null} className="h-28 w-28" />
                 </div>
               )}
             </div>
@@ -155,7 +155,7 @@ function ProductPage() {
                 <LinkIcon className="h-3.5 w-3.5" /> Copy link
               </button>
               <a
-                href={`https://t.me/share/url?url=${encodeURIComponent(typeof window !== "undefined" ? window.location.href : "")}`}
+                href={`https://t.me/share/url?url=${encodeURIComponent(productionUrlFor(`/store/${id}`))}`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 transition-colors hover:border-primary/60 hover:text-foreground"

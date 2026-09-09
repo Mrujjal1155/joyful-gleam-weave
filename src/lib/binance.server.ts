@@ -15,21 +15,8 @@ const HOSTS = [
 
 export type BinanceCreds = { apiKey: string; secretKey: string };
 
-/** Keys come from the admin dashboard (DB, server-only read) or fall back to env secrets. */
+/** Keys come from server env secrets only. */
 export async function getCreds(): Promise<BinanceCreds | null> {
-  try {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data } = await supabaseAdmin
-      .from("binance_credentials")
-      .select("api_key,api_secret")
-      .eq("id", 1)
-      .maybeSingle();
-    if (data?.api_key && data?.api_secret) {
-      return { apiKey: data.api_key as string, secretKey: data.api_secret as string };
-    }
-  } catch {
-    /* fall through to env */
-  }
   const apiKey = process.env["BINANCE_API_KEY"];
   const secretKey = process.env["BINANCE_API_SECRET"];
   if (!apiKey || !secretKey) return null;

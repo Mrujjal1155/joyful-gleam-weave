@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as OrderConfirmationRouteImport } from './routes/order.confirmation'
-import { Route as ProductIdRouteImport } from './routes/product.$id'
 import { Route as StoreIndexRouteImport } from './routes/store.index'
 import { Route as StoreIdRouteImport } from './routes/store.$id'
 
@@ -31,11 +30,6 @@ const OrderConfirmationRoute = OrderConfirmationRouteImport.update({
   path: '/order/confirmation',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProductIdRoute = ProductIdRouteImport.update({
-  id: '/product/$id',
-  path: '/product/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const StoreIndexRoute = StoreIndexRouteImport.update({
   id: '/store/',
   path: '/store/',
@@ -51,7 +45,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/checkout': typeof CheckoutRoute
   '/order/confirmation': typeof OrderConfirmationRoute
-  '/product/$id': typeof ProductIdRoute
   '/store/$id': typeof StoreIdRoute
   '/store/': typeof StoreIndexRoute
 }
@@ -59,7 +52,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/checkout': typeof CheckoutRoute
   '/order/confirmation': typeof OrderConfirmationRoute
-  '/product/$id': typeof ProductIdRoute
   '/store/$id': typeof StoreIdRoute
   '/store': typeof StoreIndexRoute
 }
@@ -68,33 +60,20 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/checkout': typeof CheckoutRoute
   '/order/confirmation': typeof OrderConfirmationRoute
-  '/product/$id': typeof ProductIdRoute
   '/store/$id': typeof StoreIdRoute
   '/store/': typeof StoreIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/checkout'
-    | '/order/confirmation'
-    | '/product/$id'
-    | '/store/$id'
-    | '/store/'
+    '/' | '/checkout' | '/order/confirmation' | '/store/$id' | '/store/'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/checkout'
-    | '/order/confirmation'
-    | '/product/$id'
-    | '/store/$id'
-    | '/store'
+  to: '/' | '/checkout' | '/order/confirmation' | '/store/$id' | '/store'
   id:
     | '__root__'
     | '/'
     | '/checkout'
     | '/order/confirmation'
-    | '/product/$id'
     | '/store/$id'
     | '/store/'
   fileRoutesById: FileRoutesById
@@ -103,7 +82,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CheckoutRoute: typeof CheckoutRoute
   OrderConfirmationRoute: typeof OrderConfirmationRoute
-  ProductIdRoute: typeof ProductIdRoute
   StoreIdRoute: typeof StoreIdRoute
   StoreIndexRoute: typeof StoreIndexRoute
 }
@@ -131,13 +109,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrderConfirmationRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/product/$id': {
-      id: '/product/$id'
-      path: '/product/$id'
-      fullPath: '/product/$id'
-      preLoaderRoute: typeof ProductIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/store/': {
       id: '/store/'
       path: '/store'
@@ -159,7 +130,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CheckoutRoute: CheckoutRoute,
   OrderConfirmationRoute: OrderConfirmationRoute,
-  ProductIdRoute: ProductIdRoute,
   StoreIdRoute: StoreIdRoute,
   StoreIndexRoute: StoreIndexRoute,
 }
