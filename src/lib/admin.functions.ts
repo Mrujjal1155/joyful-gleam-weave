@@ -154,6 +154,7 @@ export type AdminProduct = {
   badge: string | null;
   hidden: boolean;
   featured: boolean;
+  sort_order: number | null;
   selling_price: number;
 };
 
@@ -195,6 +196,7 @@ export const listAdminProducts = createServerFn({ method: "GET" })
         badge: o?.badge ?? null,
         hidden: o?.hidden ?? false,
         featured: o?.featured ?? false,
+        sort_order: o?.sort_order ?? null,
         selling_price: selling,
       };
     });
