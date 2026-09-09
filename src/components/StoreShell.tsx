@@ -243,7 +243,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
             <ThemeToggle />
             {signedIn ? (
               <Link
-                to="/account"
+                to="/store"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 aria-label={t("My account")}
               >
@@ -251,7 +251,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
               </Link>
             ) : (
               <Link
-                to="/auth"
+                to="/store"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 aria-label={t("Log in")}
               >
@@ -259,7 +259,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
               </Link>
             )}
             <Link
-              to="/track"
+              to="/store"
               className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               aria-label={t("Track order")}
             >
@@ -311,7 +311,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
                     );
                   })}
                   <Link
-                    to="/reseller"
+                    to="/store"
                     onClick={() => setMenuOpen(false)}
                     className={cn(
                       "block rounded-xl px-4 py-3 text-base font-semibold transition-all duration-200",
@@ -323,7 +323,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
                     {t("Become a Reseller")}
                   </Link>
                   <Link
-                    to="/reseller/panel"
+                    to="/store"
                     onClick={() => setMenuOpen(false)}
                     className={cn(
                       "block rounded-xl px-4 py-3 text-base font-semibold transition-all duration-200",
@@ -335,7 +335,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
                     {t("Reseller Panel")}
                   </Link>
                   <Link
-                    to="/reseller/docs"
+                    to="/store"
                     onClick={() => setMenuOpen(false)}
                     className={cn(
                       "block rounded-xl px-4 py-3 text-base font-semibold transition-all duration-200",
@@ -371,7 +371,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
                       <ShoppingCart className="h-4 w-4 text-muted-foreground" /> {t("Cart")}
                     </Link>
                     <Link
-                      to="/track"
+                      to="/store"
                       onClick={() => setMenuOpen(false)}
                       className="inline-flex items-center gap-2 rounded-xl border border-border bg-secondary/50 px-3 py-2.5 text-sm font-medium"
                     >
@@ -379,7 +379,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
                     </Link>
                     {signedIn ? (
                       <Link
-                        to="/account"
+                        to="/store"
                         onClick={() => setMenuOpen(false)}
                         className="inline-flex items-center gap-2 rounded-xl border border-border bg-secondary/50 px-3 py-2.5 text-sm font-medium"
                       >
@@ -387,7 +387,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
                       </Link>
                     ) : (
                       <Link
-                        to="/auth"
+                        to="/store"
                         onClick={() => setMenuOpen(false)}
                         className="inline-flex items-center gap-2 rounded-xl border border-border bg-secondary/50 px-3 py-2.5 text-sm font-medium"
                       >
@@ -452,13 +452,13 @@ export function StoreShell({ children }: { children: ReactNode }) {
             <div>
               <FooterColumn title={v("site_footer_support_title")} links={links("site_footer_support")} />
               <div className="mt-5 space-y-2 text-sm">
-                <Link to="/reseller" className="block font-medium text-primary hover:underline">
+                <Link to="/store" className="block font-medium text-primary hover:underline">
                   {t("Apply as Reseller")}
                 </Link>
-                <Link to="/reseller/panel" className="block text-muted-foreground hover:text-primary">
+                <Link to="/store" className="block text-muted-foreground hover:text-primary">
                   {t("Reseller Panel Login")}
                 </Link>
-                <Link to="/reseller/docs" className="block text-muted-foreground hover:text-primary">
+                <Link to="/store" className="block text-muted-foreground hover:text-primary">
                   {t("API Documentation")}
                 </Link>
               </div>
@@ -557,7 +557,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
             Products
           </Link>
           <Link
-            to="/track"
+            to="/store"
             className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${
               pathname.startsWith("/track") ? "text-primary" : "text-muted-foreground"
             }`}
