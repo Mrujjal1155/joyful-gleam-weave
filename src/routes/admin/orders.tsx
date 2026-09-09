@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
-import { listAdminOrders, updateOrder } from "@/lib/admin.functions";
+import { listAdminOrders, updateOrder, type AdminOrder } from "@/lib/admin.functions";
 import { AdminShell, AdminPanel, money } from "@/components/AdminShell";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -36,8 +36,11 @@ export const Route = createFileRoute("/admin/orders")({
 const STATUSES = ["pending", "paid", "completed", "cancelled", "refunded"] as const;
 type Status = (typeof STATUSES)[number];
 
-type OrderRow = Record<string, unknown>;
-const s = (row: OrderRow, key: string) => (row[key] == null ? "" : String(row[key]));
+type OrderRow = AdminOrder;
+const s = (row: OrderRow, key: keyof AdminOrder) => {
+  const v = row[key];
+  return v == null ? "" : String(v);
+};
 
 function OrdersPage() {
   const qc = useQueryClient();
@@ -113,7 +116,7 @@ function OrdersPage() {
                       <span className="text-xs text-muted-foreground">×{s(r, "quantity") || 1}</span>
                     </td>
                     <td className="py-2.5 pr-3 text-xs">{s(r, "customer_email") || "—"}</td>
-                    <td className="py-2.5 pr-3 tabular-nums">{money(r["total"])}</td>
+                    <td className="py-2.5 pr-3 tabular-nums">{money(r.total)}</td>
                     <td className="py-2.5 pr-3 text-xs">{s(r, "payment_method") || "—"}</td>
                     <td className="py-2.5 pr-3">
                       <span className="rounded-full bg-muted px-2 py-0.5 text-xs capitalize">{s(r, "status")}</span>
@@ -166,7 +169,7 @@ function OrderDialog({
   const [notes, setNotes] = useState(s(order, "notes"));
   const [saving, setSaving] = useState(false);
 
-  const delivered = order["delivered_content"];
+  const delivered = order.delivered_content;
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -174,7 +177,7 @@ function OrderDialog({
         <DialogHeader>
           <DialogTitle className="font-mono text-base">{s(order, "order_no")}</DialogTitle>
           <DialogDescription>
-            {s(order, "product_name")} · {money(order["total"])} · {s(order, "payment_method") || "no method"}
+            {s(order, "product_name")} · {money(order.total)} · {s(order, "payment_method") || "no method"}
           </DialogDescription>
         </DialogHeader>
 
@@ -190,7 +193,7 @@ function OrderDialog({
             <div className="space-y-1.5">
               <Label>Delivered content</Label>
               <pre className="max-h-40 overflow-auto rounded-lg border border-border/60 bg-muted/40 p-3 text-xs">
-                {JSON.stringify(delivered, null, 2)}
+                {delivered}
               </pre>
             </div>
           )}

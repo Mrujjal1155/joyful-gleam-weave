@@ -74,7 +74,10 @@ function ProductsPage() {
 
   async function saveMargin() {
     const value = Number(margin);
-    if (!Number.isFinite(value) || value < 0) return toast.error("Enter a valid margin");
+    if (!Number.isFinite(value) || value < 0) {
+      toast.error("Enter a valid margin");
+      return;
+    }
     try {
       await saveSettings({ data: { values: { pricing_margin_percent: String(value) } } });
       toast.success("Margin saved");
@@ -270,7 +273,8 @@ function EditDialog({
 
   async function submit() {
     if (priceBdt.trim() !== "" && (!Number.isFinite(Number(priceBdt)) || Number(priceBdt) < 0)) {
-      return toast.error("Enter a valid price");
+      toast.error("Enter a valid price");
+      return;
     }
     setSaving(true);
     try {
