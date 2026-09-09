@@ -169,7 +169,7 @@ export function AdminShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-border/70 bg-sidebar px-4 py-3 lg:px-6">
+        <header className="flex flex-wrap items-center gap-2 border-b border-border/70 bg-sidebar px-3 py-3 sm:px-4 lg:px-6">
           <button
             onClick={toggleRail}
             aria-label={collapsed ? "Expand menu" : "Collapse menu"}
@@ -177,17 +177,16 @@ export function AdminShell({
           >
             {collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
           </button>
-          <span />
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2 [&_button]:shrink-0">
             <ThemeToggle />
             {actions}
           </div>
         </header>
 
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 px-4 pt-6 sm:pt-8 lg:px-8">
-          <div className="min-w-0">
-            <h1 className="truncate text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl">{title}</h1>
-            <p className="truncate text-sm text-muted-foreground lg:text-base">
+        <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-6 sm:pt-8 lg:px-8">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl">{title}</h1>
+            <p className="text-sm text-muted-foreground lg:text-base">
               {subtitle ?? "Manage your reseller storefront"}
             </p>
           </div>
@@ -196,7 +195,7 @@ export function AdminShell({
           </span>
         </div>
 
-        <main className="min-w-0 px-4 pb-10 pt-6 lg:px-8">{children}</main>
+        <main className="min-w-0 px-3 pb-10 pt-6 sm:px-4 lg:px-8">{children}</main>
       </div>
     </div>
   );
@@ -220,12 +219,12 @@ export function AdminPanel({
   return (
     <section className={cn("admin-panel rounded-2xl", className)}>
       {(title || action) && (
-        <div className="flex items-center gap-3 border-b border-border/70 px-5 py-3.5">
+        <div className="flex flex-wrap items-center gap-3 border-b border-border/70 px-4 py-3.5 sm:px-5">
           {title && <h2 className="text-base font-bold tracking-tight">{title}</h2>}
-          {action && <div className="ml-auto">{action}</div>}
+          {action && <div className="ml-auto min-w-0 max-w-full">{action}</div>}
         </div>
       )}
-      <div className="p-5">{children}</div>
+      <div className="p-4 sm:p-5">{children}</div>
     </section>
   );
 }
