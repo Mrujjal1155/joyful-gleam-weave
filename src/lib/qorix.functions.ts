@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getQorixProduct, listQorixProducts } from "@/lib/qorix.server";
-import type { QorixCategory, QorixProduct } from "@/lib/qorix.server";
 
 export type { QorixCategory, QorixProduct } from "@/lib/qorix.server";
 
