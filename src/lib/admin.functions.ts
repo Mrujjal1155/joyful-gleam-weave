@@ -402,3 +402,156 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       catalogueError: apiOut.error,
     };
   });
+
+/* ─── payments (Binance keys) ─────────────────────────────── */
+
+export const checkBinanceStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.userId);
+    try {
+      const { checkBinanceKeys } = await import("@/lib/binance.server");
+      return await checkBinanceKeys();
+    } catch (e) {
+      return {
+        ok: false as const,
+        saved: false as const,
+        message: e instanceof Error ? e.message : "Could not reach Binance.",
+      };
+    }
+  });
+
+export const saveBinanceKeys = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({ apiKey: z.string().min(1), secretKey: z.string().min(1) }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const db = await assertAdmin(context.userId);
+    const apiKey = data.apiKey.trim();
+    const secretKey = data.secretKey.trim();
+    if (apiKey.length < 10 || secretKey.length < 10) {
+      return { ok: false as const, message: "Please enter both API Key and Secret Key correctly." };
+    }
+    const { validateCreds } = await import("@/lib/binance.server");
+    const check = await validateCreds({ apiKey, secretKey });
+    if (!check.ok) return { ok: false as const, message: check.message };
+
+    const { error } = await db
+      .from("binance_credentials")
+      .upsert({ id: 1, api_key: apiKey, api_secret: secretKey }, { onConflict: "id" });
+    if (error) return { ok: false as const, message: error.message };
+    return { ok: true as const, message: "Binance API keys saved and verified." };
+  });
+
+/* ─── email ───────────────────────────────────────────────── */
+
+export const getEmailStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.userId);
+    const { getEmailConfig } = await import("@/lib/email/resend.server");
+    const cfg = await getEmailConfig();
+    return {
+      apiKeyConfigured: cfg.apiKeyConfigured,
+      masterEnabled: cfg.masterEnabled,
+      from: cfg.from,
+      fromName: cfg.fromName,
+      fromAddress: cfg.fromAddress,
+      replyTo: cfg.replyTo,
+      notifyEmail: cfg.notifyEmail,
+      toggles: cfg.toggles,
+    };
+  });
+
+export const sendTestEmail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ to: z.string().email() }).parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.userId);
+    const { sendResendEmail, getEmailBrand } = await import("@/lib/email/resend.server");
+    const { testEmail } = await import("@/lib/email/templates");
+    const { siteName, logoUrl } = await getEmailBrand();
+    const tpl = testEmail({ siteName, logoUrl });
+    const res = await sendResendEmail({
+      to: data.to,
+      subject: tpl.subject,
+      html: tpl.html,
+      text: tpl.text,
+      kind: "test",
+      tags: [{ name: "type", value: "test" }],
+    });
+    if (!res.ok) return { ok: false as const, message: res.error ?? "Send failed" };
+    return { ok: true as const, message: `Test email sent to ${data.to}` };
+  });
+
+/** Render one email template with sample data so the admin can preview it. */
+export const previewEmailTemplate = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().min(1) }).parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.userId);
+    const { getEmailBrand, siteBaseUrl, EMAIL_LOGO_SRC } = await import("@/lib/email/resend.server");
+    const { EMAIL_LOGO_BASE64 } = await import("@/lib/email/logo-data");
+    const tpls = await import("@/lib/email/templates");
+    const { siteName, logoUrl } = await getEmailBrand();
+    const origin = siteBaseUrl();
+    const trackUrl = `${origin}/order/confirmation?order=QX-8H2K4P&email=rahim%40example.com`;
+
+    let built: { subject: string; html: string; text: string };
+    switch (data.id) {
+      case "order_receipt":
+        built = tpls.orderReceiptEmail({
+          siteName,
+          logoUrl,
+          customerName: "Rahim Ahmed",
+          orderNo: "QX-8H2K4P",
+          productName: "Netflix Premium — 1 Month (Private)",
+          quantity: 2,
+          total: 9.98,
+          paymentMethod: "paykori",
+          txid: "9f31c4ab72e5",
+          trackUrl,
+        });
+        break;
+      case "order_delivered":
+        built = tpls.orderDeliveredEmail({
+          siteName,
+          logoUrl,
+          customerName: "Rahim Ahmed",
+          orderNo: "QX-8H2K4P",
+          productName: "Netflix Premium — 1 Month (Private)",
+          quantity: 2,
+          total: 9.98,
+          delivery: "email: demo@mail.com\npassword: Sample-Pass-42\nprofile: 1",
+          trackUrl,
+        });
+        break;
+      case "admin_new_order":
+        built = tpls.adminNewOrderEmail({
+          siteName,
+          logoUrl,
+          orderNo: "QX-8H2K4P",
+          productName: "Netflix Premium — 1 Month (Private)",
+          quantity: 2,
+          total: 9.98,
+          customerName: "Rahim Ahmed",
+          customerEmail: "rahim@example.com",
+          paymentMethod: "binance",
+          txid: "9f31c4ab72e5",
+          status: "pending",
+          adminUrl: `${origin}/admin/orders`,
+        });
+        break;
+      case "test":
+        built = tpls.testEmail({ siteName, logoUrl });
+        break;
+      default:
+        throw new Error("Unknown email template");
+    }
+
+    // Real emails attach the logo as an inline cid image; browsers cannot load
+    // cid:, so the preview swaps in the same logo as a data URI.
+    const html = built.html.replaceAll(EMAIL_LOGO_SRC, `data:image/png;base64,${EMAIL_LOGO_BASE64}`);
+    return { subject: built.subject, html };
+  });
