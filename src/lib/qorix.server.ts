@@ -2,6 +2,26 @@
 
 type QorixResult = Record<string, unknown> & { ok?: boolean; error?: string };
 
+export type QorixProduct = {
+  id: string;
+  name: string;
+  category_id?: string | null;
+  category_name?: string | null;
+  description?: string | null;
+  image_url?: string | null;
+  retail_price?: number | null;
+  price: number;
+  currency?: string;
+  delivery_type?: string;
+  instant?: boolean;
+  stock?: number;
+  in_stock?: boolean;
+  featured_rank?: number | null;
+  sort_order?: number | null;
+};
+
+export type QorixCategory = { id: string; name: string; emoji?: string | null };
+
 export async function qorixFetch(path: string, init: RequestInit = {}): Promise<QorixResult> {
   const base = process.env["QORIX_API"] ?? "https://qorixlab.com/api/public/reseller/v1";
   const key = process.env["QORIX_KEY"];
@@ -19,6 +39,28 @@ export async function qorixFetch(path: string, init: RequestInit = {}): Promise<
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Network error" };
   }
+}
+
+export async function listQorixProducts(input: { search?: string; category_id?: string } = {}) {
+  const params = new URLSearchParams({ channel: "website" });
+  if (input.search) params.set("search", input.search);
+  if (input.category_id) params.set("category_id", input.category_id);
+  const out = await qorixFetch(`/products?${params.toString()}`);
+  return {
+    ok: out.ok === true,
+    error: typeof out.error === "string" ? out.error : null,
+    categories: (out["categories"] as QorixCategory[] | undefined) ?? [],
+    products: (out["products"] as QorixProduct[] | undefined) ?? [],
+  };
+}
+
+export async function getQorixProduct(id: string) {
+  const out = await qorixFetch(`/products/${encodeURIComponent(id)}`);
+  return {
+    ok: out.ok === true,
+    error: typeof out.error === "string" ? out.error : null,
+    product: (out["product"] as QorixProduct | undefined) ?? null,
+  };
 }
 
 export type QorixOrder = {

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { listProducts, getProduct, MARGIN, type QorixProduct, type QorixCategory } from "@/lib/qorix.functions";
+import { MARGIN } from "@/lib/qorix.functions";
+import { getQorixProduct, listQorixProducts, type QorixProduct, type QorixCategory } from "@/lib/qorix.server";
 import { verifyPayment as verifyAnyPayment } from "@/lib/payments/verify.server";
 import { publicDb } from "@/lib/public-db.server";
 
@@ -129,7 +130,7 @@ function generateOrderNo() {
 }
 
 export const listStorefront = createServerFn({ method: "GET" }).handler(async () => {
-  const [out, layer] = await Promise.all([listProducts({ data: {} }), loadLayer()]);
+  const [out, layer] = await Promise.all([listQorixProducts(), loadLayer()]);
   if (!out.ok) {
     return { ok: false as const, error: out.error ?? "Could not load catalogue.", categories: [] as StoreCategory[], products: [] as StoreProduct[], heroItems: [] as { id: string; name: string; image_url: string | null }[] };
   }
@@ -145,7 +146,7 @@ export const listStorefront = createServerFn({ method: "GET" }).handler(async ()
 export const getStoreProduct = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => z.object({ id: z.string().min(1) }).parse(input))
   .handler(async ({ data }) => {
-    const [out, layer] = await Promise.all([getProduct({ data: { id: data.id } }), loadLayer()]);
+    const [out, layer] = await Promise.all([getQorixProduct(data.id), loadLayer()]);
     if (!out.ok || !out.product) {
       throw new Error(out.error ?? "Product not found.");
     }
@@ -207,7 +208,7 @@ async function priceAndCreateOrder(data: z.infer<typeof orderInput> & { payment_
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
   const [productOut, layer] = await Promise.all([
-    getProduct({ data: { id: data.product_id } }),
+    getQorixProduct(data.product_id),
     loadLayer(),
   ]);
   if (!productOut.ok || !productOut.product) {

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { listProducts, type QorixProduct } from "@/lib/qorix.functions";
+import { listQorixProducts, type QorixProduct } from "@/lib/qorix.server";
 
 /* ─── helpers ─────────────────────────────────────────────── */
 
@@ -166,7 +166,7 @@ export const listAdminProducts = createServerFn({ method: "GET" })
     const [{ data: overrides }, { data: settings }, out] = await Promise.all([
       db.from("product_overrides").select("*"),
       db.from("bot_settings").select("key, value").eq("key", "pricing_margin_percent").maybeSingle(),
-      listProducts({ data: {} }),
+      listQorixProducts(),
     ]);
 
     const margin = Number(settings?.value ?? 50);
@@ -381,7 +381,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
 
     const [orders, apiOut, hiddenCount] = await Promise.all([
       db.from("orders").select("total, status, created_at").limit(1000),
-      listProducts({ data: {} }),
+      listQorixProducts(),
       db.from("product_overrides").select("product_id", { count: "exact", head: true }).eq("hidden", true),
     ]);
 

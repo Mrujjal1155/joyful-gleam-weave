@@ -1,51 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { getQorixProduct, listQorixProducts } from "@/lib/qorix.server";
+
+export type { QorixCategory, QorixProduct } from "@/lib/qorix.server";
 
 export const MARGIN = 1.5; // 50% margin over your buying price
-
-export type QorixProduct = {
-  id: string;
-  name: string;
-  category_id?: string | null;
-  category_name?: string | null;
-  description?: string | null;
-  image_url?: string | null;
-  retail_price?: number | null;
-  price: number;
-  currency?: string;
-  delivery_type?: string;
-  instant?: boolean;
-  stock?: number;
-  in_stock?: boolean;
-  featured_rank?: number | null;
-  sort_order?: number | null;
-};
-
-export type QorixCategory = { id: string; name: string; emoji?: string | null };
-
-type QorixResult = Record<string, unknown> & { ok?: boolean; error?: string };
-
-async function qorix(path: string, init: RequestInit = {}): Promise<QorixResult> {
-  const base = process.env["QORIX_API"] ?? "https://qorixlab.com/api/public/reseller/v1";
-  const key = process.env["QORIX_KEY"];
-  if (!key) {
-    return { ok: false, error: "QORIX_KEY is not configured on the server." };
-  }
-  try {
-    const res = await fetch(base + path, {
-      ...init,
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-        ...(init.headers ?? {}),
-      },
-    });
-    const json = (await res.json()) as QorixResult;
-    return json;
-  } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Network error" };
-  }
-}
 
 export const listProducts = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) =>
@@ -53,29 +12,16 @@ export const listProducts = createServerFn({ method: "GET" })
       .object({ search: z.string().optional(), category_id: z.string().optional() })
       .parse(input ?? {}),
   )
-  .handler(async ({ data }) => {
-    const params = new URLSearchParams({ channel: "website" });
-    if (data.search) params.set("search", data.search);
-    if (data.category_id) params.set("category_id", data.category_id);
-    const out = await qorix(`/products?${params.toString()}`);
-    return {
-      ok: out.ok === true,
-      error: typeof out.error === "string" ? out.error : null,
-      categories: (out['categories'] as QorixCategory[] | undefined) ?? [],
-      products: (out['products'] as QorixProduct[] | undefined) ?? [],
-    };
-  });
+  .handler(async ({ data }) =>
+    listQorixProducts({
+      ...(data.search ? { search: data.search } : {}),
+      ...(data.category_id ? { category_id: data.category_id } : {}),
+    }),
+  );
 
 export const getProduct = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => z.object({ id: z.string().min(1) }).parse(input))
-  .handler(async ({ data }) => {
-    const out = await qorix(`/products/${encodeURIComponent(data.id)}`);
-    return {
-      ok: out.ok === true,
-      error: typeof out.error === "string" ? out.error : null,
-      product: (out['product'] as QorixProduct | undefined) ?? null,
-    };
-  });
+  .handler(async ({ data }) => getQorixProduct(data.id));
 
 export const placeOrder = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) =>
@@ -89,7 +35,8 @@ export const placeOrder = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data }) => {
-    const out = await qorix("/orders", {
+    const { qorixFetch } = await import("@/lib/qorix.server");
+    const out = await qorixFetch("/orders", {
       method: "POST",
       body: JSON.stringify({
         product_id: data.product_id,
@@ -117,7 +64,8 @@ export const placeOrder = createServerFn({ method: "POST" })
 export const getOrder = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => z.object({ id: z.string().min(1) }).parse(input))
   .handler(async ({ data }) => {
-    const out = await qorix(`/orders/${encodeURIComponent(data.id)}`);
+    const { qorixFetch } = await import("@/lib/qorix.server");
+    const out = await qorixFetch(`/orders/${encodeURIComponent(data.id)}`);
     return {
       ok: out.ok === true,
       error: typeof out.error === "string" ? out.error : null,
