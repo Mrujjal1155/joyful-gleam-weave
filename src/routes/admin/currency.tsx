@@ -80,7 +80,11 @@ function CurrencyPage() {
     <AdminShell
       title="Currency"
       subtitle="Prices are stored in USD and shown to customers in your default currency"
-      actions={<Button onClick={saveAll}>Save changes</Button>}
+      actions={
+        <Button size="sm" onClick={saveAll}>
+          Save changes
+        </Button>
+      }
     >
       <div className="space-y-5">
         <AdminPanel title="Default currency">

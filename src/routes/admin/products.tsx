@@ -167,18 +167,18 @@ function ProductsPage() {
       title="Products"
       subtitle="Supplier catalogue with your own names, images and prices"
       actions={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <Input
-            className="w-24"
+            className="w-20 shrink-0"
             placeholder={String(data?.margin ?? 50)}
             value={margin}
             onChange={(e) => setMargin(e.target.value)}
             aria-label="Global margin percent"
           />
-          <Button variant="outline" onClick={saveMargin}>
+          <Button variant="outline" size="sm" onClick={saveMargin}>
             Save margin %
           </Button>
-          <Button onClick={submitOrder} disabled={savingOrder || !Object.keys(order).length}>
+          <Button size="sm" onClick={submitOrder} disabled={savingOrder || !Object.keys(order).length}>
             <ListOrdered className="mr-1 size-4" />
             {savingOrder ? "Saving…" : "Save order"}
           </Button>
@@ -188,13 +188,13 @@ function ProductsPage() {
       <AdminPanel
         title={`${filtered.length} products`}
         action={
-          <label className="flex items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5">
-            <Search className="size-4 text-muted-foreground" />
+          <label className="flex w-full items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5 sm:w-auto">
+            <Search className="size-4 shrink-0 text-muted-foreground" />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search products…"
-              className="w-40 bg-transparent text-sm outline-none sm:w-56"
+              className="w-full min-w-0 bg-transparent text-sm outline-none sm:w-56"
             />
           </label>
         }

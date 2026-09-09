@@ -40,7 +40,7 @@ function OverviewPage() {
           Catalogue error: {data.catalogueError ?? "Could not reach the supplier API."}
         </div>
       )}
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
         {stats.map((s) => (
           <div key={s.label} className="admin-panel rounded-2xl p-4 lg:p-5">
             <div className="flex items-start justify-between gap-2">

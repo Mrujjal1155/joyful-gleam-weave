@@ -219,7 +219,7 @@ function SettingsPage() {
       title="Settings"
       subtitle="Pricing, currency, payments and email configuration"
       actions={
-        <Button onClick={submit} disabled={saving}>
+        <Button size="sm" onClick={submit} disabled={saving}>
           {saving ? "Saving…" : "Save settings"}
         </Button>
       }

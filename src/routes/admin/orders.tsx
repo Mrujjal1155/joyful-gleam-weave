@@ -78,13 +78,13 @@ function OrdersPage() {
       <AdminPanel
         title={`${filtered.length} orders`}
         action={
-          <label className="flex items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5">
-            <Search className="size-4 text-muted-foreground" />
+          <label className="flex w-full items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5 sm:w-auto">
+            <Search className="size-4 shrink-0 text-muted-foreground" />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search orders…"
-              className="w-40 bg-transparent text-sm outline-none sm:w-56"
+              className="w-full min-w-0 bg-transparent text-sm outline-none sm:w-56"
             />
           </label>
         }
