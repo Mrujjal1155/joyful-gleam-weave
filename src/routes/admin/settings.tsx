@@ -10,18 +10,21 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { SettingsHub, type HubSection } from "@/components/SettingsHub";
+import { CurrencyRatesCard } from "@/components/CurrencyRatesCard";
+import { BinanceSetupCard } from "@/components/BinanceSetupCard";
+import { EmailTemplatesCard } from "@/components/EmailTemplatesCard";
 import { toast } from "sonner";
-import { Mail, Percent, Wallet } from "lucide-react";
+import { Coins, Mail, Percent, Wallet, Smartphone } from "lucide-react";
 import { broadcastSiteUpdate } from "@/lib/site-refresh";
 
 export const Route = createFileRoute("/admin/settings")({
   head: () => ({
     meta: [
       { title: "Settings — Store Admin" },
-      { name: "description", content: "Pricing margin, order emails and customer payment details for your store." },
+      { name: "description", content: "Pricing margin, currency, payment gateways and order emails for your store." },
       { name: "robots", content: "noindex, nofollow" },
       { property: "og:title", content: "Settings — Store Admin" },
-      { property: "og:description", content: "Pricing, email and payment configuration." },
+      { property: "og:description", content: "Pricing, currency, payment and email configuration." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -33,11 +36,21 @@ type FieldDef = {
   key: string;
   label: string;
   hint?: string;
-  type?: "text" | "textarea" | "switch";
+  type?: "text" | "textarea" | "switch" | "password";
   placeholder?: string;
 };
 
-const SECTIONS: Array<{ id: string; title: string; description: string; icon: typeof Mail; fields: FieldDef[] }> = [
+type SectionDef = {
+  id: string;
+  title: string;
+  description: string;
+  icon: typeof Mail;
+  fields: FieldDef[];
+  extra?: "currency" | "binance" | "email-templates";
+  extraPosition?: "before" | "after";
+};
+
+const SECTIONS: SectionDef[] = [
   {
     id: "pricing",
     title: "Pricing",
@@ -54,35 +67,58 @@ const SECTIONS: Array<{ id: string; title: string; description: string; icon: ty
     ],
   },
   {
-    id: "email",
-    title: "Email",
-    description: "Where order notifications are sent from and to.",
-    icon: Mail,
+    id: "currency",
+    title: "Currency",
+    description: "Default display currency and exchange rates against USD.",
+    icon: Coins,
+    fields: [],
+    extra: "currency",
+  },
+  {
+    id: "binance",
+    title: "Binance Pay & USDT",
+    description: "Auto-verify Binance Pay ID transfers and USDT deposits.",
+    icon: Wallet,
     fields: [
-      { key: "email_enabled", label: "Send order emails", type: "switch" },
-      { key: "email_from_name", label: "From name", placeholder: "QORIX Store" },
-      { key: "email_from_address", label: "From address", placeholder: "orders@yourdomain.com" },
-      { key: "email_admin_notify", label: "Notify admin address", placeholder: "you@yourdomain.com" },
-      {
-        key: "email_order_template",
-        label: "Order email message",
-        type: "textarea",
-        hint: "Use {order}, {product}, {total}, {name}.",
-      },
+      { key: "binance_enable_payid", label: "Accept Binance Pay ID", type: "switch" },
+      { key: "binance_enable_crypto", label: "Accept USDT (BEP-20 / TRC-20)", type: "switch" },
+      { key: "binance_pay", label: "Binance Pay ID", placeholder: "123456789" },
+      { key: "usdt_bep20", label: "USDT address (BEP-20)", placeholder: "0x…" },
+      { key: "usdt_trc20", label: "USDT address (TRC-20)", placeholder: "T…" },
+      { key: "pay_instructions", label: "Checkout payment note", type: "textarea" },
+    ],
+    extra: "binance",
+    extraPosition: "before",
+  },
+  {
+    id: "paykori",
+    title: "bKash / Nagad / Rocket",
+    description: "Pay Kori hosted checkout for local mobile payments.",
+    icon: Smartphone,
+    fields: [
+      { key: "paykori_enabled", label: "Enable Pay Kori checkout", type: "switch" },
+      { key: "paykori_key", label: "Pay Kori API key", type: "password", hint: "Stored server-side, never shown on the site." },
+      { key: "paykori_base", label: "API base URL", placeholder: "https://checkout.paykori.online/api" },
+      { key: "paykori_methods", label: "Methods", placeholder: "bkash,nagad,rocket" },
+      { key: "bdt_rate", label: "BDT per 1 USD", hint: "Used to charge the local amount.", placeholder: "129" },
     ],
   },
   {
-    id: "payments",
-    title: "Payments",
-    description: "Addresses customers pay to. Private API keys stay in server secrets.",
-    icon: Wallet,
+    id: "email",
+    title: "Email",
+    description: "Sender identity, notifications and the messages customers receive.",
+    icon: Mail,
     fields: [
-      { key: "pay_binance_id", label: "Binance Pay ID", placeholder: "123456789" },
-      { key: "pay_usdt_bep20", label: "USDT address (BEP-20)", placeholder: "0x…" },
-      { key: "pay_usdt_trc20", label: "USDT address (TRC-20)", placeholder: "T…" },
-      { key: "pay_paykori_enabled", label: "Enable bKash / Nagad / Rocket (Paykori)", type: "switch" },
-      { key: "pay_instructions", label: "Checkout payment note", type: "textarea" },
+      { key: "email_enabled", label: "Send order emails", type: "switch" },
+      { key: "email_receipt_enabled", label: "Send order receipt to customer", type: "switch" },
+      { key: "email_delivered_enabled", label: "Send delivery email to customer", type: "switch" },
+      { key: "email_admin_notify_enabled", label: "Notify admin about new orders", type: "switch" },
+      { key: "email_from_name", label: "From name", placeholder: "QORIX Store" },
+      { key: "email_from_address", label: "From address", placeholder: "orders@yourdomain.com" },
+      { key: "email_reply_to", label: "Reply-to address", placeholder: "support@yourdomain.com" },
+      { key: "email_admin_notify", label: "Admin notification address", placeholder: "you@yourdomain.com" },
     ],
+    extra: "email-templates",
   },
 ];
 
@@ -117,46 +153,63 @@ function SettingsPage() {
     }
   }
 
+  function extraFor(kind: SectionDef["extra"]) {
+    if (kind === "currency") return <CurrencyRatesCard />;
+    if (kind === "binance") return <BinanceSetupCard />;
+    if (kind === "email-templates") return <EmailTemplatesCard />;
+    return null;
+  }
+
   const sections: HubSection[] = SECTIONS.map((s) => ({
     id: s.id,
     title: s.title,
     description: s.description,
     icon: s.icon,
     render: () => (
-      <div className="space-y-4">
-        {s.fields.map((f) =>
-          f.type === "switch" ? (
-            <div key={f.key} className="flex items-center justify-between rounded-lg border border-border/60 px-3 py-2">
-              <Label htmlFor={f.key}>{f.label}</Label>
-              <Switch
-                id={f.key}
-                checked={values[f.key] === "1"}
-                onCheckedChange={(v) => set(f.key, v ? "1" : "0")}
-              />
-            </div>
-          ) : (
-            <div key={f.key} className="space-y-1.5">
-              <Label htmlFor={f.key}>{f.label}</Label>
-              {f.type === "textarea" ? (
-                <Textarea
-                  id={f.key}
-                  rows={4}
-                  value={values[f.key] ?? ""}
-                  placeholder={f.placeholder ?? ""}
-                  onChange={(e) => set(f.key, e.target.value)}
-                />
+      <div className="space-y-5">
+        {s.extraPosition === "before" && extraFor(s.extra)}
+        {s.fields.length > 0 && (
+          <div className="space-y-4">
+            {s.fields.map((f) =>
+              f.type === "switch" ? (
+                <div
+                  key={f.key}
+                  className="flex items-center justify-between rounded-lg border border-border/60 px-3 py-2"
+                >
+                  <Label htmlFor={f.key}>{f.label}</Label>
+                  <Switch
+                    id={f.key}
+                    checked={values[f.key] === "1"}
+                    onCheckedChange={(v) => set(f.key, v ? "1" : "0")}
+                  />
+                </div>
               ) : (
-                <Input
-                  id={f.key}
-                  value={values[f.key] ?? ""}
-                  placeholder={f.placeholder ?? ""}
-                  onChange={(e) => set(f.key, e.target.value)}
-                />
-              )}
-              {f.hint && <p className="text-xs text-muted-foreground">{f.hint}</p>}
-            </div>
-          ),
+                <div key={f.key} className="space-y-1.5">
+                  <Label htmlFor={f.key}>{f.label}</Label>
+                  {f.type === "textarea" ? (
+                    <Textarea
+                      id={f.key}
+                      rows={4}
+                      value={values[f.key] ?? ""}
+                      placeholder={f.placeholder ?? ""}
+                      onChange={(e) => set(f.key, e.target.value)}
+                    />
+                  ) : (
+                    <Input
+                      id={f.key}
+                      type={f.type === "password" ? "password" : "text"}
+                      value={values[f.key] ?? ""}
+                      placeholder={f.placeholder ?? ""}
+                      onChange={(e) => set(f.key, e.target.value)}
+                    />
+                  )}
+                  {f.hint && <p className="text-xs text-muted-foreground">{f.hint}</p>}
+                </div>
+              ),
+            )}
+          </div>
         )}
+        {s.extraPosition !== "before" && extraFor(s.extra)}
       </div>
     ),
   }));
@@ -164,7 +217,7 @@ function SettingsPage() {
   return (
     <AdminShell
       title="Settings"
-      subtitle="Pricing, email and payment configuration"
+      subtitle="Pricing, currency, payments and email configuration"
       actions={
         <Button onClick={submit} disabled={saving}>
           {saving ? "Saving…" : "Save settings"}
