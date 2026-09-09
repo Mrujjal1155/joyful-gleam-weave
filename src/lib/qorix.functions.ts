@@ -12,7 +12,12 @@ export const listProducts = createServerFn({ method: "GET" })
       .object({ search: z.string().optional(), category_id: z.string().optional() })
       .parse(input ?? {}),
   )
-  .handler(async ({ data }) => listQorixProducts(data));
+  .handler(async ({ data }) =>
+    listQorixProducts({
+      ...(data.search ? { search: data.search } : {}),
+      ...(data.category_id ? { category_id: data.category_id } : {}),
+    }),
+  );
 
 export const getProduct = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => z.object({ id: z.string().min(1) }).parse(input))
@@ -59,7 +64,8 @@ export const placeOrder = createServerFn({ method: "POST" })
 export const getOrder = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => z.object({ id: z.string().min(1) }).parse(input))
   .handler(async ({ data }) => {
-    const out = await qorix(`/orders/${encodeURIComponent(data.id)}`);
+    const { qorixFetch } = await import("@/lib/qorix.server");
+    const out = await qorixFetch(`/orders/${encodeURIComponent(data.id)}`);
     return {
       ok: out.ok === true,
       error: typeof out.error === "string" ? out.error : null,
