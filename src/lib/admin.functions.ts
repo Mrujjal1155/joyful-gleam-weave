@@ -223,6 +223,7 @@ export const saveProductOverride = createServerFn({ method: "POST" })
         badge: z.string().max(60).nullable().optional(),
         hidden: z.boolean().optional(),
         featured: z.boolean().optional(),
+        sort_order: z.number().int().nullable().optional(),
       })
       .parse(input),
   )
@@ -239,9 +240,50 @@ export const saveProductOverride = createServerFn({ method: "POST" })
         badge: clean(data.badge),
         hidden: data.hidden ?? false,
         featured: data.featured ?? false,
+        sort_order: data.sort_order ?? null,
       },
       { onConflict: "product_id" },
     );
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
+  });
+
+/** Save the display order (serial numbers) of the products shown on the site. */
+export const saveProductOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        items: z
+          .array(z.object({ product_id: z.string().min(1), sort_order: z.number().int().nullable() }))
+          .max(500),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const db = await assertAdmin(context.userId);
+    if (!data.items.length) return { ok: true as const };
+
+    const ids = data.items.map((i) => i.product_id);
+    const { data: existing } = await db.from("product_overrides").select("*").in("product_id", ids);
+    const byId = new Map((existing ?? []).map((r) => [r.product_id, r]));
+
+    const rows = data.items.map((i) => {
+      const prev = byId.get(i.product_id);
+      return {
+        product_id: i.product_id,
+        name: prev?.name ?? null,
+        description: prev?.description ?? null,
+        image_url: prev?.image_url ?? null,
+        price_usd: prev?.price_usd ?? null,
+        badge: prev?.badge ?? null,
+        hidden: prev?.hidden ?? false,
+        featured: prev?.featured ?? false,
+        sort_order: i.sort_order,
+      };
+    });
+
+    const { error } = await db.from("product_overrides").upsert(rows, { onConflict: "product_id" });
     if (error) throw new Error(error.message);
     return { ok: true as const };
   });
