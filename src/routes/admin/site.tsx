@@ -262,11 +262,11 @@ function SitePage() {
       title="Website content"
       subtitle="Everything on the public website — menu, footer, contact, payments — is edited here."
       actions={
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={resetDefaults}>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button variant="outline" size="sm" onClick={resetDefaults}>
             Load defaults
           </Button>
-          <Button onClick={save} disabled={saving || isLoading}>
+          <Button size="sm" onClick={save} disabled={saving || isLoading}>
             {saving ? "Saving…" : "Save changes"}
           </Button>
         </div>

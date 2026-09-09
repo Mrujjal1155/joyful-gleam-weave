@@ -80,7 +80,11 @@ function CurrencyPage() {
     <AdminShell
       title="Currency"
       subtitle="Prices are stored in USD and shown to customers in your default currency"
-      actions={<Button onClick={saveAll}>Save changes</Button>}
+      actions={
+        <Button size="sm" onClick={saveAll}>
+          Save changes
+        </Button>
+      }
     >
       <div className="space-y-5">
         <AdminPanel title="Default currency">
@@ -112,7 +116,10 @@ function CurrencyPage() {
         >
           <div className="space-y-3">
             {rows.map((r, i) => (
-              <div key={`${r.code}-${i}`} className="grid items-end gap-3 sm:grid-cols-[110px_1fr_120px_auto_auto]">
+              <div
+                key={`${r.code}-${i}`}
+                className="grid grid-cols-2 items-end gap-3 rounded-xl border border-border/60 p-3 sm:grid-cols-[110px_1fr_120px_auto_auto] sm:rounded-none sm:border-0 sm:p-0"
+              >
                 <div className="space-y-1.5">
                   <Label>Code</Label>
                   <Input value={r.code} maxLength={5} onChange={(e) => update(i, { code: e.target.value.toUpperCase() })} />
