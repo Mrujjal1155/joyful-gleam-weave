@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { listProducts, getProduct, placeOrder, MARGIN, type QorixProduct, type QorixCategory } from "@/lib/qorix.functions";
+import { listProducts, getProduct, MARGIN, type QorixProduct, type QorixCategory } from "@/lib/qorix.functions";
 import { verifyPayment as verifyAnyPayment } from "@/lib/payments/verify.server";
 import { publicDb } from "@/lib/public-db.server";
 
@@ -13,6 +13,7 @@ type Override = {
   badge: string | null;
   hidden: boolean;
   featured: boolean;
+  sort_order: number | null;
 };
 
 type Layer = { overrides: Map<string, Override>; margin: number };
@@ -43,6 +44,8 @@ function applyOverride(p: StoreProduct, layer: Layer, o?: Override): StoreProduc
     description: o?.description || p.description || null,
     image_url: o?.image_url || p.image_url || null,
     badge: o?.badge || (o?.featured ? "Featured" : p.badge) || null,
+    featured: o?.featured ?? false,
+    sort_order: o?.sort_order ?? null,
     price,
     old_price: p.old_price != null && p.old_price > price ? p.old_price : null,
   };
@@ -61,6 +64,8 @@ export type StoreProduct = {
   delivery_type: string;
   stock?: number;
   sold?: number;
+  featured?: boolean;
+  sort_order?: number | null;
   category_id?: string | null;
   category_ids?: string[];
   details?: { label: string; value: string }[];
@@ -83,7 +88,7 @@ function mapProduct(p: QorixProduct, marginPercent?: number): StoreProduct {
   return {
     id: p.id,
     name: p.name,
-    emoji: (p as any).category_emoji ?? null,
+    emoji: (p as unknown as { category_emoji?: string | null }).category_emoji ?? null,
     description: p.description ?? null,
     price: sell,
     old_price: oldPrice,
@@ -93,16 +98,27 @@ function mapProduct(p: QorixProduct, marginPercent?: number): StoreProduct {
     delivery_type: auto ? "auto" : "manual",
     stock: p.stock ?? 0,
     sold: 0,
+    featured: false,
+    sort_order: null,
     category_id: p.category_id ?? null,
     category_ids: p.category_id ? [p.category_id] : [],
-    details: (p as any).details ?? [],
-    important_note: (p as any).important_note ?? null,
-    quick_guide: (p as any).quick_guide ?? null,
+    details: (p as unknown as { details?: { label: string; value: string }[] }).details ?? [],
+    important_note: (p as unknown as { important_note?: string | null }).important_note ?? null,
+    quick_guide: (p as unknown as { quick_guide?: string | null }).quick_guide ?? null,
   };
 }
 
 function mapCategory(c: QorixCategory): StoreCategory {
   return { id: c.id, name: c.name, emoji: c.emoji ?? null };
+}
+
+/** Admin ordering: products with a serial number first, then featured, then the rest. */
+function byAdminOrder(a: StoreProduct, b: StoreProduct) {
+  const sa = a.sort_order == null ? Number.POSITIVE_INFINITY : a.sort_order;
+  const sb = b.sort_order == null ? Number.POSITIVE_INFINITY : b.sort_order;
+  if (sa !== sb) return sa - sb;
+  if (!!a.featured !== !!b.featured) return a.featured ? -1 : 1;
+  return 0;
 }
 
 function generateOrderNo() {
@@ -115,13 +131,14 @@ function generateOrderNo() {
 export const listStorefront = createServerFn({ method: "GET" }).handler(async () => {
   const [out, layer] = await Promise.all([listProducts({ data: {} }), loadLayer()]);
   if (!out.ok) {
-    return { ok: false as const, error: out.error ?? "Could not load catalogue.", categories: [] as StoreCategory[], products: [] as StoreProduct[], heroItems: [] as any[] };
+    return { ok: false as const, error: out.error ?? "Could not load catalogue.", categories: [] as StoreCategory[], products: [] as StoreProduct[], heroItems: [] as { id: string; name: string; image_url: string | null }[] };
   }
   const categories = (out.categories ?? []).map(mapCategory);
   const products = (out.products ?? [])
     .filter((p) => !layer.overrides.get(p.id)?.hidden)
-    .map((p) => applyOverride(mapProduct(p, layer.margin), layer, layer.overrides.get(p.id)));
-  const heroItems = products.slice(0, 6).map((p) => ({ id: p.id, name: p.name, image_url: p.image_url }));
+    .map((p) => applyOverride(mapProduct(p, layer.margin), layer, layer.overrides.get(p.id)))
+    .sort(byAdminOrder);
+  const heroItems = products.slice(0, 6).map((p) => ({ id: p.id, name: p.name, image_url: p.image_url ?? null }));
   return { ok: true as const, error: null, categories, products, heroItems };
 });
 
@@ -137,68 +154,158 @@ export const getStoreProduct = createServerFn({ method: "GET" })
     return applyOverride(mapProduct(out.product, layer.margin), layer, o);
   });
 
+const PAY_KEYS = [
+  "binance_pay",
+  "usdt_bep20",
+  "usdt_trc20",
+  "binance_status",
+  "binance_enable_payid",
+  "binance_enable_crypto",
+  "paykori_enabled",
+  "pay_instructions",
+  "support_contact",
+];
+
+function on(v: string | undefined, fallback = true) {
+  const s = (v ?? "").trim().toLowerCase();
+  if (!s) return fallback;
+  return s === "1" || s === "on" || s === "true" || s === "yes";
+}
+
 export const getStorePayInfo = createServerFn({ method: "GET" }).handler(async () => {
+  const cfg: Record<string, string> = {};
+  try {
+    const { data } = await publicDb().from("bot_settings").select("key, value").in("key", PAY_KEYS);
+    for (const r of data ?? []) cfg[r.key] = (r.value ?? "").toString();
+  } catch {
+    /* fall back to env below */
+  }
+
+  const binanceActive = (cfg["binance_status"] ?? "active") !== "inactive";
   return {
-    binance_pay_id: process.env["BINANCE_PAY_ID"] ?? "",
-    usdt_bep20_address: process.env["USDT_BEP20_ADDRESS"] ?? "",
-    usdt_trc20_address: process.env["USDT_TRC20_ADDRESS"] ?? "",
-    bot_username: process.env["TELEGRAM_BOT_USERNAME"] ?? "",
-    support_contact: process.env["SUPPORT_CONTACT"] ?? "",
-    paykori_enabled: !!process.env["PAYKORI_API_KEY"],
+    binance_pay_id: cfg["binance_pay"] || process.env["BINANCE_PAY_ID"] || "",
+    usdt_bep20_address: cfg["usdt_bep20"] || process.env["USDT_BEP20_ADDRESS"] || "",
+    usdt_trc20_address: cfg["usdt_trc20"] || process.env["USDT_TRC20_ADDRESS"] || "",
+    support_contact: cfg["support_contact"] || process.env["SUPPORT_CONTACT"] || "",
+    instructions: cfg["pay_instructions"] || "",
+    binance_pay_enabled: binanceActive && on(cfg["binance_enable_payid"]),
+    crypto_enabled: binanceActive && on(cfg["binance_enable_crypto"]),
+    paykori_enabled: on(cfg["paykori_enabled"], false) || !!process.env["PAYKORI_API_KEY"],
   };
 });
 
+/* ─── order creation ──────────────────────────────────────── */
+
+const orderInput = z.object({
+  product_id: z.string().min(1),
+  quantity: z.number().int().min(1).max(20).default(1),
+  customer_name: z.string().min(1).max(120),
+  customer_email: z.string().email(),
+});
+
+async function priceAndCreateOrder(data: z.infer<typeof orderInput> & { payment_method: string; txid: string }) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+  const [productOut, layer] = await Promise.all([
+    getProduct({ data: { id: data.product_id } }),
+    loadLayer(),
+  ]);
+  if (!productOut.ok || !productOut.product) {
+    throw new Error(productOut.error ?? "Product not found.");
+  }
+  const product = applyOverride(
+    mapProduct(productOut.product, layer.margin),
+    layer,
+    layer.overrides.get(data.product_id),
+  );
+  const unitPrice = product.price;
+  const total = Math.round(unitPrice * data.quantity * 100) / 100;
+  const orderNo = generateOrderNo();
+
+  const { error: insertErr } = await supabaseAdmin.from("orders").insert({
+    order_no: orderNo,
+    product_id: data.product_id,
+    product_name: product.name,
+    quantity: data.quantity,
+    unit_price: unitPrice,
+    total,
+    status: "pending",
+    customer_name: data.customer_name,
+    customer_email: data.customer_email,
+    payment_method: data.payment_method,
+    txid: data.txid,
+    qorix_order_id: null,
+    delivered_content: null,
+  });
+  if (insertErr) {
+    console.error("insert order failed", insertErr);
+    throw new Error("Could not create order. Please try again.");
+  }
+
+  const { sendNewOrderEmails } = await import("@/lib/email/notify.server");
+  await sendNewOrderEmails({
+    orderNo,
+    productName: product.name,
+    quantity: data.quantity,
+    total,
+    customerName: data.customer_name,
+    customerEmail: data.customer_email,
+    paymentMethod: data.payment_method,
+    txid: data.txid,
+  });
+
+  return { orderNo, product, total, supabaseAdmin };
+}
+
+/** Start a Pay Kori (bKash / Nagad / Rocket) hosted checkout for one product. */
+export const startPaykoriCheckout = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => orderInput.parse(input))
+  .handler(async ({ data }) => {
+    const { paykoriConfig, createPayment, usdToBdt } = await import("@/lib/paykori.server");
+    const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
+    const cfg = paykoriConfig(await loadPaymentSettings());
+    if (!cfg.enabled) {
+      return { ok: false as const, error: "bKash / Nagad / Rocket payments are not enabled yet.", url: null, order_no: null };
+    }
+
+    const { orderNo, total, supabaseAdmin } = await priceAndCreateOrder({
+      ...data,
+      payment_method: "paykori",
+      txid: "",
+    });
+
+    const { siteBaseUrl } = await import("@/lib/email/resend.server");
+    const base = siteBaseUrl();
+    const query = `order=${encodeURIComponent(orderNo)}&email=${encodeURIComponent(data.customer_email)}`;
+
+    const created = await createPayment(cfg, {
+      amountBdt: usdToBdt(total, cfg.rate),
+      successUrl: `${base}/api/public/paykori/return?${query}`,
+      cancelUrl: `${base}/api/public/paykori/return?${query}&cancel=1`,
+      orderId: orderNo,
+      email: data.customer_email,
+    });
+
+    if (!created.ok) {
+      await supabaseAdmin.from("orders").update({ notes: created.error }).eq("order_no", orderNo);
+      return { ok: false as const, error: created.error, url: null, order_no: orderNo };
+    }
+
+    if (created.transactionId) {
+      await supabaseAdmin.from("orders").update({ txid: created.transactionId }).eq("order_no", orderNo);
+    }
+
+    return { ok: true as const, error: null, url: created.url, order_no: orderNo };
+  });
+
 export const placeWebsiteOrder = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) =>
-    z
-      .object({
-        product_id: z.string().min(1),
-        quantity: z.number().int().min(1).max(20).default(1),
-        customer_name: z.string().min(1).max(120),
-        customer_email: z.string().email(),
-        payment_method: z.string().min(1),
-        txid: z.string().min(1).max(200),
-      })
+    orderInput
+      .extend({ payment_method: z.string().min(1), txid: z.string().min(1).max(200) })
       .parse(input),
   )
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const [productOut, layer] = await Promise.all([
-      getProduct({ data: { id: data.product_id } }),
-      loadLayer(),
-    ]);
-    if (!productOut.ok || !productOut.product) {
-      throw new Error(productOut.error ?? "Product not found.");
-    }
-    const product = applyOverride(
-      mapProduct(productOut.product, layer.margin),
-      layer,
-      layer.overrides.get(data.product_id),
-    );
-    const unitPrice = product.price;
-    const total = Math.round(unitPrice * data.quantity * 100) / 100;
-    const orderNo = generateOrderNo();
-
-    const { error: insertErr } = await supabaseAdmin.from("orders").insert({
-      order_no: orderNo,
-      product_id: data.product_id,
-      product_name: product.name,
-      quantity: data.quantity,
-      unit_price: unitPrice,
-      total,
-      status: "pending",
-      customer_name: data.customer_name,
-      customer_email: data.customer_email,
-      payment_method: data.payment_method,
-      txid: data.txid,
-      qorix_order_id: null,
-      delivered_content: null,
-    });
-    if (insertErr) {
-      console.error("insert order failed", insertErr);
-      throw new Error("Could not create order. Please try again.");
-    }
+    const { orderNo, product, total, supabaseAdmin } = await priceAndCreateOrder(data);
 
     const verified = await verifyAnyPayment({
       method: data.payment_method,
@@ -220,33 +327,23 @@ export const placeWebsiteOrder = createServerFn({ method: "POST" })
       return { ok: false as const, error: verified.error ?? "Payment verification pending. Track your order to see updates.", order_no: orderNo };
     }
 
-    const qorixOut = await placeOrder({
-      data: {
-        product_id: data.product_id,
-        quantity: data.quantity,
-        customer_name: data.customer_name,
-        customer_email: data.customer_email,
-      },
+    const { fulfilPaidOrder } = await import("@/lib/payments/fulfil.server");
+    const done = await fulfilPaidOrder({
+      order_no: orderNo,
+      product_id: data.product_id,
+      product_name: product.name,
+      quantity: data.quantity,
+      total,
+      status: "paid",
+      customer_name: data.customer_name,
+      customer_email: data.customer_email,
+      payment_method: data.payment_method,
+      txid: data.txid,
     });
 
-    if (!qorixOut.ok || !qorixOut.order) {
-      await supabaseAdmin
-        .from("orders")
-        .update({ status: "paid", paid_at: new Date().toISOString(), notes: `Payment verified but QORIX fulfillment failed: ${qorixOut.error ?? ""}` })
-        .eq("order_no", orderNo);
-      return { ok: false as const, error: qorixOut.error ?? "Payment verified, but product delivery failed. Support will fulfill manually.", order_no: orderNo };
+    if (!done.ok) {
+      return { ok: false as const, error: (done as { error?: string }).error ?? "Payment verified, but delivery failed. Support will fulfill manually.", order_no: orderNo };
     }
-
-    const items = qorixOut.order.items ?? [];
-    await supabaseAdmin
-      .from("orders")
-      .update({
-        status: "completed",
-        paid_at: new Date().toISOString(),
-        qorix_order_id: String(qorixOut.order.id ?? qorixOut.order.order_no ?? ""),
-        delivered_content: items,
-      })
-      .eq("order_no", orderNo);
 
     return { ok: true as const, error: null, order_no: orderNo };
   });
@@ -265,15 +362,15 @@ export const getOrderConfirmation = createServerFn({ method: "GET" })
       .limit(1)
       .single();
     if (error || !rows) {
-      return { ok: false as const, error: "Order not found.", order: null as any };
+      return { ok: false as const, error: "Order not found.", order: null as Record<string, unknown> | null };
     }
-    const order = rows as any;
+    const order = rows as Record<string, unknown>;
 
-    if (order.status === "pending") {
+    if (order["status"] === "pending" && String(order["txid"] ?? "")) {
       const verified = await verifyAnyPayment({
-        method: order.payment_method,
-        txid: order.txid,
-        expectedUsd: Number(order.total),
+        method: String(order["payment_method"] ?? ""),
+        txid: String(order["txid"] ?? ""),
+        expectedUsd: Number(order["total"]),
         orderNo: data.order_no,
         isTxUsed: async (tx) => {
           const { data: used } = await supabaseAdmin
@@ -287,33 +384,21 @@ export const getOrderConfirmation = createServerFn({ method: "GET" })
       });
 
       if (verified.ok) {
-        const qorixOut = await placeOrder({
-          data: {
-            product_id: order.product_id,
-            quantity: order.quantity,
-            customer_name: order.customer_name,
-            customer_email: order.customer_email,
-          },
+        const { fulfilPaidOrder } = await import("@/lib/payments/fulfil.server");
+        const done = await fulfilPaidOrder({
+          order_no: String(order["order_no"]),
+          product_id: String(order["product_id"]),
+          product_name: String(order["product_name"]),
+          quantity: Number(order["quantity"]),
+          total: Number(order["total"]),
+          status: "paid",
+          customer_name: (order["customer_name"] as string | null) ?? null,
+          customer_email: (order["customer_email"] as string | null) ?? null,
+          payment_method: (order["payment_method"] as string | null) ?? null,
+          txid: (order["txid"] as string | null) ?? null,
         });
-        if (qorixOut.ok && qorixOut.order) {
-          await supabaseAdmin
-            .from("orders")
-            .update({
-              status: "completed",
-              paid_at: new Date().toISOString(),
-              qorix_order_id: String(qorixOut.order.id ?? qorixOut.order.order_no ?? ""),
-              delivered_content: qorixOut.order.items ?? [],
-            })
-            .eq("order_no", data.order_no);
-          order.status = "completed";
-          order.delivered_content = qorixOut.order.items ?? [];
-        } else {
-          await supabaseAdmin
-            .from("orders")
-            .update({ status: "paid", paid_at: new Date().toISOString(), notes: `Payment verified but QORIX fulfillment failed: ${qorixOut.error ?? ""}` })
-            .eq("order_no", data.order_no);
-          order.status = "paid";
-        }
+        order["status"] = done.status;
+        if (done.items) order["delivered_content"] = done.items;
       }
     }
 

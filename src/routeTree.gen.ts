@@ -21,6 +21,8 @@ import { Route as AdminSiteRouteImport } from './routes/admin/site'
 import { Route as OrderConfirmationRouteImport } from './routes/order.confirmation'
 import { Route as StoreIndexRouteImport } from './routes/store.index'
 import { Route as StoreIdRouteImport } from './routes/store.$id'
+import { Route as ApiPublicPaykoriReturnRouteImport } from './routes/api/public/paykori/return'
+import { Route as ApiPublicPaykoriWebhookRouteImport } from './routes/api/public/paykori/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -82,6 +84,16 @@ const StoreIdRoute = StoreIdRouteImport.update({
   path: '/store/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPaykoriReturnRoute = ApiPublicPaykoriReturnRouteImport.update({
+  id: '/api/public/paykori/return',
+  path: '/api/public/paykori/return',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPaykoriWebhookRoute = ApiPublicPaykoriWebhookRouteImport.update({
+  id: '/api/public/paykori/webhook',
+  path: '/api/public/paykori/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -96,6 +108,8 @@ export interface FileRoutesByFullPath {
   '/store/$id': typeof StoreIdRoute
   '/admin/': typeof AdminIndexRoute
   '/store/': typeof StoreIndexRoute
+  '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
+  '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -109,6 +123,8 @@ export interface FileRoutesByTo {
   '/store/$id': typeof StoreIdRoute
   '/admin': typeof AdminIndexRoute
   '/store': typeof StoreIndexRoute
+  '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
+  '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -124,6 +140,8 @@ export interface FileRoutesById {
   '/store/$id': typeof StoreIdRoute
   '/admin/': typeof AdminIndexRoute
   '/store/': typeof StoreIndexRoute
+  '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
+  '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -140,6 +158,8 @@ export interface FileRouteTypes {
     | '/store/$id'
     | '/admin/'
     | '/store/'
+    | '/api/public/paykori/return'
+    | '/api/public/paykori/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -153,6 +173,8 @@ export interface FileRouteTypes {
     | '/store/$id'
     | '/admin'
     | '/store'
+    | '/api/public/paykori/return'
+    | '/api/public/paykori/webhook'
   id:
     | '__root__'
     | '/'
@@ -167,6 +189,8 @@ export interface FileRouteTypes {
     | '/store/$id'
     | '/admin/'
     | '/store/'
+    | '/api/public/paykori/return'
+    | '/api/public/paykori/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -176,6 +200,8 @@ export interface RootRouteChildren {
   OrderConfirmationRoute: typeof OrderConfirmationRoute
   StoreIdRoute: typeof StoreIdRoute
   StoreIndexRoute: typeof StoreIndexRoute
+  ApiPublicPaykoriReturnRoute: typeof ApiPublicPaykoriReturnRoute
+  ApiPublicPaykoriWebhookRoute: typeof ApiPublicPaykoriWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -264,6 +290,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoreIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/paykori/return': {
+      id: '/api/public/paykori/return'
+      path: '/api/public/paykori/return'
+      fullPath: '/api/public/paykori/return'
+      preLoaderRoute: typeof ApiPublicPaykoriReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/paykori/webhook': {
+      id: '/api/public/paykori/webhook'
+      path: '/api/public/paykori/webhook'
+      fullPath: '/api/public/paykori/webhook'
+      preLoaderRoute: typeof ApiPublicPaykoriWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -296,6 +336,8 @@ const rootRouteChildren: RootRouteChildren = {
   OrderConfirmationRoute: OrderConfirmationRoute,
   StoreIdRoute: StoreIdRoute,
   StoreIndexRoute: StoreIndexRoute,
+  ApiPublicPaykoriReturnRoute: ApiPublicPaykoriReturnRoute,
+  ApiPublicPaykoriWebhookRoute: ApiPublicPaykoriWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
