@@ -362,15 +362,17 @@ export const getOrderConfirmation = createServerFn({ method: "GET" })
       .limit(1)
       .single();
     if (error || !rows) {
-      return { ok: false as const, error: "Order not found.", order: null as Record<string, unknown> | null };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return { ok: false as const, error: "Order not found.", order: null as any };
     }
-    const order = rows as Record<string, unknown>;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const order = rows as any;
 
-    if (order["status"] === "pending" && String(order["txid"] ?? "")) {
+    if (order.status === "pending" && String(order.txid ?? "")) {
       const verified = await verifyAnyPayment({
-        method: String(order["payment_method"] ?? ""),
-        txid: String(order["txid"] ?? ""),
-        expectedUsd: Number(order["total"]),
+        method: String(order.payment_method ?? ""),
+        txid: String(order.txid ?? ""),
+        expectedUsd: Number(order.total),
         orderNo: data.order_no,
         isTxUsed: async (tx) => {
           const { data: used } = await supabaseAdmin
@@ -386,19 +388,19 @@ export const getOrderConfirmation = createServerFn({ method: "GET" })
       if (verified.ok) {
         const { fulfilPaidOrder } = await import("@/lib/payments/fulfil.server");
         const done = await fulfilPaidOrder({
-          order_no: String(order["order_no"]),
-          product_id: String(order["product_id"]),
-          product_name: String(order["product_name"]),
-          quantity: Number(order["quantity"]),
-          total: Number(order["total"]),
+          order_no: String(order.order_no),
+          product_id: String(order.product_id),
+          product_name: String(order.product_name),
+          quantity: Number(order.quantity),
+          total: Number(order.total),
           status: "paid",
-          customer_name: (order["customer_name"] as string | null) ?? null,
-          customer_email: (order["customer_email"] as string | null) ?? null,
-          payment_method: (order["payment_method"] as string | null) ?? null,
-          txid: (order["txid"] as string | null) ?? null,
+          customer_name: order.customer_name ?? null,
+          customer_email: order.customer_email ?? null,
+          payment_method: order.payment_method ?? null,
+          txid: order.txid ?? null,
         });
-        order["status"] = done.status;
-        if (done.items) order["delivered_content"] = done.items;
+        order.status = done.status;
+        if (done.items) order.delivered_content = done.items;
       }
     }
 

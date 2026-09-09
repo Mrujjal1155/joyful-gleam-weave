@@ -83,7 +83,7 @@ function ProductPage() {
   const sold = Number((product as any)?.sold ?? 0);
   const inStock = auto ? stock > 0 : true;
   const claimed = stock + sold > 0 ? Math.round((sold / (stock + sold)) * 100) : 0;
-  const botUser = pay?.["bot_username"] ?? "";
+  const botUser = "";
   const supportContact = (pay?.["support_contact"] ?? "").replace(/^@/, "");
 
   const startCheckout = () => void navigate({ to: "/checkout", search: { id, qty, step: "details" } });
