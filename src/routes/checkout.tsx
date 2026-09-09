@@ -15,7 +15,7 @@ import {
   Wallet,
 } from "lucide-react";
 
-import { getStoreProduct, getStorePayInfo, placeWebsiteOrder } from "@/lib/shop.functions";
+import { getStoreProduct, getStorePayInfo, placeWebsiteOrder } from "@/lib/store.functions";
 import { StoreShell, priceTag } from "@/components/StoreShell";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

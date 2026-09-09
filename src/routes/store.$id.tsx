@@ -22,7 +22,7 @@ import {
   Zap,
 } from "lucide-react";
 
-import { getStoreProduct, getStorePayInfo } from "@/lib/shop.functions";
+import { getStoreProduct, getStorePayInfo } from "@/lib/store.functions";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { useT } from "@/lib/i18n";
 import { StoreShell } from "@/components/StoreShell";
