@@ -14,7 +14,69 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      orders: {
+        Row: {
+          created_at: string
+          customer_email: string | null
+          customer_name: string | null
+          delivered_content: Json | null
+          id: string
+          notes: string | null
+          order_no: string
+          paid_at: string | null
+          payment_method: string | null
+          product_id: string
+          product_name: string
+          qorix_order_id: string | null
+          quantity: number
+          status: string
+          total: number
+          txid: string | null
+          unit_price: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          customer_email?: string | null
+          customer_name?: string | null
+          delivered_content?: Json | null
+          id?: string
+          notes?: string | null
+          order_no: string
+          paid_at?: string | null
+          payment_method?: string | null
+          product_id: string
+          product_name: string
+          qorix_order_id?: string | null
+          quantity?: number
+          status?: string
+          total: number
+          txid?: string | null
+          unit_price: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          customer_email?: string | null
+          customer_name?: string | null
+          delivered_content?: Json | null
+          id?: string
+          notes?: string | null
+          order_no?: string
+          paid_at?: string | null
+          payment_method?: string | null
+          product_id?: string
+          product_name?: string
+          qorix_order_id?: string | null
+          quantity?: number
+          status?: string
+          total?: number
+          txid?: string | null
+          unit_price?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
