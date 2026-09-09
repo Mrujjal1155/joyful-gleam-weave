@@ -122,8 +122,7 @@ function SettingsPage() {
     title: s.title,
     description: s.description,
     icon: s.icon,
-    keywords: s.fields.map((f) => f.label).join(" "),
-    content: (
+    render: () => (
       <div className="space-y-4">
         {s.fields.map((f) =>
           f.type === "switch" ? (
