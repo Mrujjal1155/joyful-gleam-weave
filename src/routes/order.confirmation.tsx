@@ -133,43 +133,8 @@ function ConfirmationPage() {
               </CardContent>
             </Card>
 
-            {wallet && (
-              <Card>
-                <CardHeader className="flex-row items-center gap-2 space-y-0">
-                  <Wallet className="h-4 w-4 text-primary" />
-                  <CardTitle className="text-base">Wallet update</CardTitle>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <Row label="Wallet balance" value={`${money(wallet.balance)} · ${usd(wallet.balance)}`} />
-                  <Row label="Referral earnings" value={`${money(wallet.earnings)} · ${usd(wallet.earnings)}`} />
-                  {wallet.recent?.length ? (
-                    <div className="mt-3 space-y-2">
-                      {wallet.recent.map((t: any) => (
-                        <div key={t.id} className="flex items-center justify-between rounded-lg bg-secondary/40 px-3 py-2 text-xs">
-                          <span className="capitalize text-muted-foreground">{t.note || t.type}</span>
-                          <span className={Number(t.amount) >= 0 ? "text-primary" : "text-destructive"}>
-                            {Number(t.amount) >= 0 ? "+" : "−"}
-                            {money(Math.abs(Number(t.amount)))}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="mt-3 text-xs text-muted-foreground">
-                      Referral commission is added to the wallet once this order is completed.
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-            )}
-
             <div className="flex justify-center gap-3">
               <Button asChild>
-                <Link to="/store">
-                  Keep shopping
-                </Link>
-              </Button>
-              <Button asChild variant="outline">
                 <Link to="/store">Keep shopping</Link>
               </Button>
             </div>
