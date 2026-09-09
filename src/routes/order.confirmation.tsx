@@ -60,7 +60,7 @@ function ConfirmationPage() {
           <Card>
             <CardContent className="py-10 text-center text-sm text-muted-foreground">
               Missing order details.{" "}
-              <Link to="/track" className="text-primary">
+              <Link to="/store" className="text-primary">
                 Track your order
               </Link>
             </CardContent>
