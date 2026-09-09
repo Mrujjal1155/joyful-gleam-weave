@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { MARGIN } from "@/lib/qorix.functions";
 import { getQorixProduct, listQorixProducts, type QorixProduct, type QorixCategory } from "@/lib/qorix.server";
 import { verifyPayment as verifyAnyPayment } from "@/lib/payments/verify.server";
 import { publicDb } from "@/lib/public-db.server";
@@ -18,6 +17,7 @@ type Override = {
 };
 
 type Layer = { overrides: Map<string, Override>; margin: number };
+const DEFAULT_MARGIN_PERCENT = 50;
 
 /** Local admin customisations layered on top of the supplier catalogue. */
 async function loadLayer(): Promise<Layer> {
@@ -76,7 +76,7 @@ export type StoreProduct = {
 
 export type StoreCategory = { id: string; name: string; emoji?: string | null };
 
-function sellingPrice(buyingPrice: number, marginPercent = (MARGIN - 1) * 100) {
+function sellingPrice(buyingPrice: number, marginPercent = DEFAULT_MARGIN_PERCENT) {
   return Math.round(buyingPrice * (1 + marginPercent / 100) * 100) / 100;
 }
 
