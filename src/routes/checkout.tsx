@@ -80,7 +80,11 @@ function CheckoutPage() {
   const [txid, setTxid] = useState("");
 
   const total = Number(product?.price ?? 0) * qty;
-  const address = pay?.[METHODS.find((m) => m.id === method)!.key] ?? "";
+  const methodKey = METHODS.find((m) => m.id === method)!.key;
+  const address =
+    method === "paykori"
+      ? "bKash / Nagad / Rocket (Paykori)"
+      : String(pay?.[methodKey as keyof typeof pay] ?? "");
   const botUser = pay?.["bot_username"] ?? "";
 
   const go = (next: Step) => void navigate({ to: "/checkout", search: { id, qty, step: next } });
