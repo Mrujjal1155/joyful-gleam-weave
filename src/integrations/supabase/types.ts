@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      binance_credentials: {
+        Row: {
+          api_key: string
+          api_secret: string
+          created_at: string
+          id: number
+          updated_at: string
+        }
+        Insert: {
+          api_key: string
+          api_secret: string
+          created_at?: string
+          id?: number
+          updated_at?: string
+        }
+        Update: {
+          api_key?: string
+          api_secret?: string
+          created_at?: string
+          id?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       bot_settings: {
         Row: {
           created_at: string
