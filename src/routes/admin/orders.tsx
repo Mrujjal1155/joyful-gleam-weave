@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import { listAdminOrders, updateOrder } from "@/lib/admin.functions";
 import { AdminShell, AdminPanel, money } from "@/components/AdminShell";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import {
@@ -254,5 +253,3 @@ function Field({ label, value }: { label: string; value: string }) {
   );
 }
 
-// keeps Input imported for future filters without breaking tree-shaking lint
-export const _unused = Input;

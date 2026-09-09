@@ -16,6 +16,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminCurrencyRouteImport } from './routes/admin/currency'
 import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
 import { Route as AdminProductsRouteImport } from './routes/admin/products'
+import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as AdminSiteRouteImport } from './routes/admin/site'
 import { Route as OrderConfirmationRouteImport } from './routes/order.confirmation'
 import { Route as StoreIndexRouteImport } from './routes/store.index'
@@ -56,6 +57,11 @@ const AdminProductsRoute = AdminProductsRouteImport.update({
   path: '/products',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminSiteRoute = AdminSiteRouteImport.update({
   id: '/site',
   path: '/site',
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/admin/currency': typeof AdminCurrencyRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/site': typeof AdminSiteRoute
   '/order/confirmation': typeof OrderConfirmationRoute
   '/store/$id': typeof StoreIdRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/admin/currency': typeof AdminCurrencyRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/site': typeof AdminSiteRoute
   '/order/confirmation': typeof OrderConfirmationRoute
   '/store/$id': typeof StoreIdRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/admin/currency': typeof AdminCurrencyRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/site': typeof AdminSiteRoute
   '/order/confirmation': typeof OrderConfirmationRoute
   '/store/$id': typeof StoreIdRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/admin/currency'
     | '/admin/orders'
     | '/admin/products'
+    | '/admin/settings'
     | '/admin/site'
     | '/order/confirmation'
     | '/store/$id'
@@ -137,6 +147,7 @@ export interface FileRouteTypes {
     | '/admin/currency'
     | '/admin/orders'
     | '/admin/products'
+    | '/admin/settings'
     | '/admin/site'
     | '/order/confirmation'
     | '/store/$id'
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/admin/currency'
     | '/admin/orders'
     | '/admin/products'
+    | '/admin/settings'
     | '/admin/site'
     | '/order/confirmation'
     | '/store/$id'
@@ -217,6 +229,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminProductsRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/site': {
       id: '/admin/site'
       path: '/site'
@@ -252,6 +271,7 @@ interface AdminRouteRouteChildren {
   AdminCurrencyRoute: typeof AdminCurrencyRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
   AdminProductsRoute: typeof AdminProductsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSiteRoute: typeof AdminSiteRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -260,6 +280,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminCurrencyRoute: AdminCurrencyRoute,
   AdminOrdersRoute: AdminOrdersRoute,
   AdminProductsRoute: AdminProductsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
   AdminSiteRoute: AdminSiteRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
