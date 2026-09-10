@@ -21,6 +21,7 @@ import { Route as AdminSiteRouteImport } from './routes/admin/site'
 import { Route as OrderConfirmationRouteImport } from './routes/order.confirmation'
 import { Route as StoreIndexRouteImport } from './routes/store.index'
 import { Route as StoreIdRouteImport } from './routes/store.$id'
+import { Route as ApiPublicAssetSplatRouteImport } from './routes/api/public/asset/$'
 import { Route as ApiPublicPaykoriReturnRouteImport } from './routes/api/public/paykori/return'
 import { Route as ApiPublicPaykoriWebhookRouteImport } from './routes/api/public/paykori/webhook'
 
@@ -84,6 +85,11 @@ const StoreIdRoute = StoreIdRouteImport.update({
   path: '/store/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAssetSplatRoute = ApiPublicAssetSplatRouteImport.update({
+  id: '/api/public/asset/$',
+  path: '/api/public/asset/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaykoriReturnRoute = ApiPublicPaykoriReturnRouteImport.update({
   id: '/api/public/paykori/return',
   path: '/api/public/paykori/return',
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/store/$id': typeof StoreIdRoute
   '/admin/': typeof AdminIndexRoute
   '/store/': typeof StoreIndexRoute
+  '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
   '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
 }
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/store/$id': typeof StoreIdRoute
   '/admin': typeof AdminIndexRoute
   '/store': typeof StoreIndexRoute
+  '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
   '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
 }
@@ -140,6 +148,7 @@ export interface FileRoutesById {
   '/store/$id': typeof StoreIdRoute
   '/admin/': typeof AdminIndexRoute
   '/store/': typeof StoreIndexRoute
+  '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
   '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
 }
@@ -158,6 +167,7 @@ export interface FileRouteTypes {
     | '/store/$id'
     | '/admin/'
     | '/store/'
+    | '/api/public/asset/$'
     | '/api/public/paykori/return'
     | '/api/public/paykori/webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -173,6 +183,7 @@ export interface FileRouteTypes {
     | '/store/$id'
     | '/admin'
     | '/store'
+    | '/api/public/asset/$'
     | '/api/public/paykori/return'
     | '/api/public/paykori/webhook'
   id:
@@ -189,6 +200,7 @@ export interface FileRouteTypes {
     | '/store/$id'
     | '/admin/'
     | '/store/'
+    | '/api/public/asset/$'
     | '/api/public/paykori/return'
     | '/api/public/paykori/webhook'
   fileRoutesById: FileRoutesById
@@ -200,6 +212,7 @@ export interface RootRouteChildren {
   OrderConfirmationRoute: typeof OrderConfirmationRoute
   StoreIdRoute: typeof StoreIdRoute
   StoreIndexRoute: typeof StoreIndexRoute
+  ApiPublicAssetSplatRoute: typeof ApiPublicAssetSplatRoute
   ApiPublicPaykoriReturnRoute: typeof ApiPublicPaykoriReturnRoute
   ApiPublicPaykoriWebhookRoute: typeof ApiPublicPaykoriWebhookRoute
 }
@@ -290,6 +303,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoreIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/asset/$': {
+      id: '/api/public/asset/$'
+      path: '/api/public/asset/$'
+      fullPath: '/api/public/asset/$'
+      preLoaderRoute: typeof ApiPublicAssetSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/paykori/return': {
       id: '/api/public/paykori/return'
       path: '/api/public/paykori/return'
@@ -336,6 +356,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrderConfirmationRoute: OrderConfirmationRoute,
   StoreIdRoute: StoreIdRoute,
   StoreIndexRoute: StoreIndexRoute,
+  ApiPublicAssetSplatRoute: ApiPublicAssetSplatRoute,
   ApiPublicPaykoriReturnRoute: ApiPublicPaykoriReturnRoute,
   ApiPublicPaykoriWebhookRoute: ApiPublicPaykoriWebhookRoute,
 }

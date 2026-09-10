@@ -22,6 +22,7 @@ import {
   Check,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { SiteIcons } from "@/components/SiteIcons";
 import { supabase } from "@/integrations/supabase/client";
 import { ThemeToggle } from "@/components/theme";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -217,6 +218,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <SiteIcons />
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
           <Link to="/" className="flex shrink-0 items-center">
