@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme";
 import {
+  BarChart3,
   Boxes,
   Coins,
   Globe,
@@ -24,6 +25,7 @@ const NAV_GROUPS = [
     label: "Shop",
     items: [
       { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
+      { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
       { to: "/admin/products", label: "Products", icon: Boxes },
       { to: "/admin/orders", label: "Orders", icon: ReceiptText },
     ],
