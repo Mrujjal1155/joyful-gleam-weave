@@ -555,3 +555,176 @@ export const previewEmailTemplate = createServerFn({ method: "POST" })
     const html = built.html.replaceAll(EMAIL_LOGO_SRC, `data:image/png;base64,${EMAIL_LOGO_BASE64}`);
     return { subject: built.subject, html };
   });
+
+/* ─── analytics ───────────────────────────────────────────── */
+
+export type AnalyticsPoint = { bucket: string; revenue: number; profit: number; orders: number };
+export type AnalyticsResult = {
+  from: string;
+  to: string;
+  granularity: "hour" | "day" | "month";
+  marginPercent: number;
+  totals: {
+    revenue: number;
+    cost: number;
+    profit: number;
+    orders: number;
+    paidOrders: number;
+    pending: number;
+    cancelled: number;
+    refunded: number;
+    units: number;
+    aov: number;
+    conversion: number;
+  };
+  previous: { revenue: number; profit: number; orders: number; paidOrders: number };
+  series: AnalyticsPoint[];
+  topProducts: Array<{ name: string; units: number; revenue: number; profit: number }>;
+  byPayment: Array<{ method: string; orders: number; revenue: number }>;
+  byStatus: Array<{ status: string; orders: number; revenue: number }>;
+};
+
+const PAID = new Set(["paid", "completed"]);
+
+export const getAnalytics = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({ from: z.string(), to: z.string() }).parse(input),
+  )
+  .handler(async ({ data, context }): Promise<AnalyticsResult> => {
+    const db = await assertAdmin(context.userId);
+    const from = new Date(data.from);
+    const to = new Date(data.to);
+    const span = Math.max(1, to.getTime() - from.getTime());
+    const prevFrom = new Date(from.getTime() - span);
+
+    const { data: settings } = await db
+      .from("bot_settings")
+      .select("value")
+      .eq("key", "pricing_margin_percent")
+      .maybeSingle();
+    const marginPercent = Number(settings?.value ?? 50) || 0;
+    const costOf = (revenue: number) => revenue / (1 + marginPercent / 100);
+
+    const { data: rows } = await db
+      .from("orders")
+      .select("total, quantity, status, payment_method, product_name, created_at")
+      .gte("created_at", prevFrom.toISOString())
+      .lte("created_at", to.toISOString())
+      .order("created_at", { ascending: true })
+      .limit(5000);
+
+    const all = (rows ?? []).map((r) => ({
+      total: Number(r.total ?? 0),
+      quantity: Number(r.quantity ?? 1),
+      status: String(r.status ?? "pending"),
+      method: String(r.payment_method ?? "unknown"),
+      name: String(r.product_name ?? "—"),
+      at: new Date(String(r.created_at)),
+    }));
+    const current = all.filter((r) => r.at >= from && r.at <= to);
+    const prev = all.filter((r) => r.at >= prevFrom && r.at < from);
+
+    const hours = span / 3_600_000;
+    const granularity: "hour" | "day" | "month" = hours <= 48 ? "hour" : hours <= 24 * 120 ? "day" : "month";
+    const keyOf = (d: Date) => {
+      const iso = d.toISOString();
+      if (granularity === "hour") return iso.slice(0, 13) + ":00";
+      if (granularity === "day") return iso.slice(0, 10);
+      return iso.slice(0, 7);
+    };
+
+    const buckets = new Map<string, AnalyticsPoint>();
+    const step = granularity === "hour" ? 3_600_000 : 86_400_000;
+    if (granularity !== "month") {
+      for (let t = from.getTime(); t <= to.getTime(); t += step) {
+        const k = keyOf(new Date(t));
+        if (!buckets.has(k)) buckets.set(k, { bucket: k, revenue: 0, profit: 0, orders: 0 });
+      }
+    }
+
+    const products = new Map<string, { name: string; units: number; revenue: number; profit: number }>();
+    const payments = new Map<string, { method: string; orders: number; revenue: number }>();
+    const statuses = new Map<string, { status: string; orders: number; revenue: number }>();
+
+    let revenue = 0;
+    let orders = 0;
+    let paidOrders = 0;
+    let pending = 0;
+    let cancelled = 0;
+    let refunded = 0;
+    let units = 0;
+
+    for (const r of current) {
+      orders += 1;
+      const paid = PAID.has(r.status);
+      const rev = paid ? r.total : 0;
+      if (paid) {
+        paidOrders += 1;
+        revenue += rev;
+        units += r.quantity;
+      }
+      if (r.status === "pending") pending += 1;
+      if (r.status === "cancelled") cancelled += 1;
+      if (r.status === "refunded") refunded += 1;
+
+      const k = keyOf(r.at);
+      const b = buckets.get(k) ?? { bucket: k, revenue: 0, profit: 0, orders: 0 };
+      b.orders += 1;
+      b.revenue += rev;
+      b.profit += rev - costOf(rev);
+      buckets.set(k, b);
+
+      if (paid) {
+        const p = products.get(r.name) ?? { name: r.name, units: 0, revenue: 0, profit: 0 };
+        p.units += r.quantity;
+        p.revenue += rev;
+        p.profit += rev - costOf(rev);
+        products.set(r.name, p);
+      }
+
+      const pay = payments.get(r.method) ?? { method: r.method, orders: 0, revenue: 0 };
+      pay.orders += 1;
+      pay.revenue += rev;
+      payments.set(r.method, pay);
+
+      const st = statuses.get(r.status) ?? { status: r.status, orders: 0, revenue: 0 };
+      st.orders += 1;
+      st.revenue += r.total;
+      statuses.set(r.status, st);
+    }
+
+    const prevPaid = prev.filter((r) => PAID.has(r.status));
+    const prevRevenue = prevPaid.reduce((s, r) => s + r.total, 0);
+
+    const cost = costOf(revenue);
+    return {
+      from: from.toISOString(),
+      to: to.toISOString(),
+      granularity,
+      marginPercent,
+      totals: {
+        revenue,
+        cost,
+        profit: revenue - cost,
+        orders,
+        paidOrders,
+        pending,
+        cancelled,
+        refunded,
+        units,
+        aov: paidOrders ? revenue / paidOrders : 0,
+        conversion: orders ? (paidOrders / orders) * 100 : 0,
+      },
+      previous: {
+        revenue: prevRevenue,
+        profit: prevRevenue - costOf(prevRevenue),
+        orders: prev.length,
+        paidOrders: prevPaid.length,
+      },
+      series: [...buckets.values()].sort((a, b) => a.bucket.localeCompare(b.bucket)),
+      topProducts: [...products.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 10),
+      byPayment: [...payments.values()].sort((a, b) => b.revenue - a.revenue),
+      byStatus: [...statuses.values()].sort((a, b) => b.orders - a.orders),
+    };
+  });
