@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
-import bundledLogo from "@/assets/qorix-shop-logo-new.png";
 
 const LOGO_CACHE_KEY = "qorix_brand_logo_url";
 
 /**
  * Renders the current site logo. The last known logo URL is cached in
- * localStorage, so while fresh content loads we instantly show the real
- * current logo. Before any logo has loaded (or if none is configured) we
- * show the bundled QORIX STORE logo — never a placeholder or blank flash.
+ * localStorage so the real logo appears instantly on the next visit.
+ * When no logo is configured we render the brand name as text — never a
+ * placeholder image or an empty box.
  */
 export function BrandLogo({
   src,
@@ -21,6 +20,7 @@ export function BrandLogo({
   textClassName?: string | undefined;
 }) {
   const [cached, setCached] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (src) {
@@ -30,6 +30,7 @@ export function BrandLogo({
         /* ignore */
       }
       setCached(null);
+      setFailed(false);
       return;
     }
     try {
@@ -41,7 +42,21 @@ export function BrandLogo({
   }, [src]);
 
   const label = (name ?? "").trim();
-  const effective = src?.trim() || cached || bundledLogo;
+  const effective = src?.trim() || cached || "";
 
-  return <img src={effective} alt={label ? `${label} logo` : "QORIX STORE logo"} className={className} />;
+  if (!effective || failed) {
+    return (
+      <span className={textClassName ?? "text-xl font-extrabold tracking-tight"}>{label}</span>
+    );
+  }
+
+  return (
+    <img
+      src={effective}
+      alt={label ? `${label} logo` : "Logo"}
+      decoding="async"
+      className={className}
+      onError={() => setFailed(true)}
+    />
+  );
 }
