@@ -22,6 +22,7 @@ import {
   Check,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { SiteIcons } from "@/components/SiteIcons";
 import { supabase } from "@/integrations/supabase/client";
 import { ThemeToggle } from "@/components/theme";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
