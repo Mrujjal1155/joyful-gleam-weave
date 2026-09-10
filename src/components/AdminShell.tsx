@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme";
 import {
+  BarChart3,
   Boxes,
   Coins,
   Globe,
