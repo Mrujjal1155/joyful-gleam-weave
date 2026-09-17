@@ -24,7 +24,6 @@ import {
 
 import { getStoreProduct, getStorePayInfo } from "@/lib/store.functions";
 import { ProductImage } from "@/components/ProductImage";
-import { CategoryIcon } from "@/components/CategoryIcon";
 import { useT } from "@/lib/i18n";
 import { StoreShell } from "@/components/StoreShell";
 import { Button } from "@/components/ui/button";

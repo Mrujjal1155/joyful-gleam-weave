@@ -139,7 +139,7 @@ function OverviewPage() {
                 <div key={i} className="h-11 animate-pulse rounded-lg bg-secondary/60" />
               ))}
             </div>
-          ) : (data.recentOrders?.length ?? 0) === 0 ? (
+          ) : (data?.recentOrders.length ?? 0) === 0 ? (
             <p className="py-10 text-center text-sm text-muted-foreground">No orders yet.</p>
           ) : (
             <ul className="divide-y divide-border/70">
