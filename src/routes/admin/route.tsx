@@ -21,7 +21,7 @@ export const Route = createFileRoute("/admin")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: AdminGate,
+  component: () => <AdminLogin denied={false} />,
 });
 
 type State = "loading" | "login" | "denied" | "claim" | "ok";
