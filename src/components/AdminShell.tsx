@@ -171,14 +171,15 @@ export function AdminShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center gap-2 border-b border-border/70 bg-sidebar px-3 py-3 sm:px-4 lg:px-6">
+        <header className="sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b border-border/70 bg-sidebar/95 px-3 py-3 backdrop-blur supports-[backdrop-filter]:bg-sidebar/80 sm:px-4 lg:px-6">
           <button
             onClick={toggleRail}
             aria-label={collapsed ? "Expand menu" : "Collapse menu"}
-            className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
           </button>
+          <span className="min-w-0 truncate text-sm font-bold tracking-tight sm:text-base">{title}</span>
           <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2 [&_button]:shrink-0">
             <ThemeToggle />
             {actions}

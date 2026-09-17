@@ -12,6 +12,7 @@ import {
 } from "@/lib/admin.functions";
 import { listCurrencyRates } from "@/lib/currency.functions";
 import { AdminShell, AdminPanel } from "@/components/AdminShell";
+import { ProductImage } from "@/components/ProductImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -250,15 +251,12 @@ function ProductsPage() {
                     </td>
                     <td className="py-2.5 pr-3">
                       <div className="flex items-center gap-3">
-                        {(p.image_url ?? p.api_image) ? (
-                          <img
-                            src={p.image_url ?? p.api_image ?? ""}
-                            alt=""
-                            className="size-9 rounded-md border border-border/60 object-contain p-1"
-                          />
-                        ) : (
-                          <span className="size-9 rounded-md bg-muted" />
-                        )}
+                        <ProductImage
+                          src={p.image_url ?? p.api_image}
+                          alt={p.name ?? p.api_name ?? "Product"}
+                          className="size-9 shrink-0 rounded-md border border-border/60 bg-transparent"
+                          imgClassName="object-contain p-1"
+                        />
                         <div className="min-w-0">
                           <p className="truncate font-medium">{p.name ?? p.api_name}</p>
                           <p className="truncate text-xs text-muted-foreground">
