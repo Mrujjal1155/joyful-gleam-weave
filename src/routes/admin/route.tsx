@@ -28,6 +28,7 @@ type State = "loading" | "login" | "denied" | "claim" | "ok";
 
 function AdminGate() {
   const [state, setState] = useState<State>("loading");
+  const [nonce, setNonce] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -77,7 +78,7 @@ function AdminGate() {
       alive = false;
       sub.subscription.unsubscribe();
     };
-  }, []);
+  }, [nonce]);
 
 
   if (state === "ok") return <Outlet />;
@@ -104,7 +105,7 @@ function AdminGate() {
                 try {
                   await claimFirstAdmin();
                   toast.success("You are now the admin");
-                  void check();
+                  setNonce((n) => n + 1);
                 } catch (e) {
                   toast.error(e instanceof Error ? e.message : "Could not claim admin");
                 }
