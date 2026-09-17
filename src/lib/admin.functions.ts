@@ -24,23 +24,29 @@ async function assertAdmin(userId: string) {
 
 /* ─── access ──────────────────────────────────────────────── */
 
-/** True when the signed-in user is an admin; also reports whether any admin exists yet. */
-export const getAdminAccess = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const db = await admin();
-    const { data: mine } = await db
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", context.userId)
-      .eq("role", "admin")
-      .maybeSingle();
-    const { count } = await db
-      .from("user_roles")
-      .select("id", { count: "exact", head: true })
-      .eq("role", "admin");
-    return { isAdmin: !!mine, adminsExist: (count ?? 0) > 0 };
-  });
+/**
+ * True when the signed-in user is an admin; also reports whether any admin
+ * exists yet. Safe to call without a session — returns isAdmin: false instead
+ * of throwing, so the admin gate can render its login form.
+ */
+export const getAdminAccess = createServerFn({ method: "GET" }).handler(async () => {
+  const { optionalUserId } = await import("@/lib/optional-auth.server");
+  const userId = await optionalUserId();
+  const db = await admin();
+  const { count } = await db
+    .from("user_roles")
+    .select("id", { count: "exact", head: true })
+    .eq("role", "admin");
+  const adminsExist = (count ?? 0) > 0;
+  if (!userId) return { isAdmin: false, adminsExist, signedIn: false };
+  const { data: mine } = await db
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("role", "admin")
+    .maybeSingle();
+  return { isAdmin: !!mine, adminsExist, signedIn: true };
+});
 
 /** First signed-in user can claim admin while no admin exists. */
 export const claimFirstAdmin = createServerFn({ method: "POST" })
