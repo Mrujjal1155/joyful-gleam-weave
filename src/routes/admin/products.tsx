@@ -12,6 +12,7 @@ import {
 } from "@/lib/admin.functions";
 import { listCurrencyRates } from "@/lib/currency.functions";
 import { AdminShell, AdminPanel } from "@/components/AdminShell";
+import { ProductImage } from "@/components/ProductImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

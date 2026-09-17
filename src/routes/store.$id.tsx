@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 
 import { getStoreProduct, getStorePayInfo } from "@/lib/store.functions";
+import { ProductImage } from "@/components/ProductImage";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { useT } from "@/lib/i18n";
 import { StoreShell } from "@/components/StoreShell";
@@ -134,13 +135,12 @@ function ProductPage() {
                   </span>
                 )}
               </div>
-              {product?.image_url ? (
-                <img src={product.image_url} alt={product.name} className="aspect-[4/3] w-full object-cover" />
-              ) : (
-                <div className="flex aspect-[4/3] w-full items-center justify-center text-primary">
-                  <CategoryIcon name={product?.name ?? null} className="h-28 w-28" />
-                </div>
-              )}
+              <ProductImage
+                src={product?.image_url}
+                alt={product?.name ?? "Product"}
+                className="aspect-[4/3] w-full bg-transparent"
+                eager
+              />
             </div>
 
             <div className="mt-4 flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground">

@@ -16,6 +16,7 @@ import {
 
 import { getStoreProduct, getStorePayInfo, placeWebsiteOrder, startPaykoriCheckout } from "@/lib/store.functions";
 import { StoreShell, priceTag } from "@/components/StoreShell";
+import { ProductImage } from "@/components/ProductImage";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -190,13 +191,11 @@ function CheckoutPage() {
           <CardContent className="pt-6">
             {/* Order summary — visible on every step */}
             <div className="mb-6 flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
-              {product?.image_url ? (
-                <img src={product.image_url} alt={product.name} className="h-14 w-14 rounded-xl object-cover" />
-              ) : (
-                <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-secondary text-primary">
-                  <CategoryIcon name={product?.name ?? null} className="h-7 w-7" />
-                </span>
-              )}
+              <ProductImage
+                src={product?.image_url}
+                alt={product?.name ?? "Product"}
+                className="h-14 w-14 shrink-0 rounded-xl"
+              />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{product?.name ?? "Loading…"}</p>
                 <p className="text-xs text-muted-foreground">
