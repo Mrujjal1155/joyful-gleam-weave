@@ -14,6 +14,7 @@ import {
   PanelLeftOpen,
   ReceiptText,
   Settings,
+  Shapes,
   Store,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -27,6 +28,7 @@ const NAV_GROUPS = [
       { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
       { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
       { to: "/admin/products", label: "Products", icon: Boxes },
+      { to: "/admin/categories", label: "Categories", icon: Shapes },
       { to: "/admin/orders", label: "Orders", icon: ReceiptText },
     ],
   },

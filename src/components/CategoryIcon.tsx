@@ -19,6 +19,7 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { useState } from "react";
 
 const RULES: Array<[RegExp, LucideIcon]> = [
   [/\b(ai|gpt|chat|bot|claude|gemini)\b/i, Bot],
@@ -46,7 +47,31 @@ export function categoryIcon(name?: string | null): LucideIcon {
   return Boxes;
 }
 
-export function CategoryIcon({ name, className = "h-5 w-5" }: { name?: string | null; className?: string }) {
+export function CategoryIcon({
+  name,
+  iconUrl,
+  className = "h-5 w-5",
+}: {
+  name?: string | null;
+  iconUrl?: string | null | undefined;
+  className?: string;
+}) {
+  const [broken, setBroken] = useState(false);
+  const url = (iconUrl ?? "").trim();
+
+  if (url && !broken) {
+    return (
+      <img
+        src={url}
+        alt={name ?? ""}
+        loading="lazy"
+        decoding="async"
+        onError={() => setBroken(true)}
+        className={`${className} object-contain`}
+      />
+    );
+  }
+
   const Icon = categoryIcon(name);
   return <Icon className={className} />;
 }

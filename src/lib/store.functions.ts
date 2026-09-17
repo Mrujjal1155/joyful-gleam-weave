@@ -74,7 +74,25 @@ export type StoreProduct = {
   quick_guide?: string | null;
 };
 
-export type StoreCategory = { id: string; name: string; emoji?: string | null };
+export type StoreCategory = { id: string; name: string; emoji?: string | null; icon_url?: string | null };
+
+/** Admin-uploaded category logos, stored as bot_settings rows `category_icon:<id>`. */
+export async function loadCategoryIcons(): Promise<Map<string, string>> {
+  try {
+    const { data } = await publicDb()
+      .from("bot_settings")
+      .select("key, value")
+      .like("key", "category_icon:%");
+    const map = new Map<string, string>();
+    for (const row of data ?? []) {
+      const url = (row.value ?? "").toString().trim();
+      if (url) map.set(row.key.slice("category_icon:".length), url);
+    }
+    return map;
+  } catch {
+    return new Map();
+  }
+}
 
 function sellingPrice(buyingPrice: number, marginPercent = DEFAULT_MARGIN_PERCENT) {
   return Math.round(buyingPrice * (1 + marginPercent / 100) * 100) / 100;
@@ -130,11 +148,11 @@ function generateOrderNo() {
 }
 
 export const listStorefront = createServerFn({ method: "GET" }).handler(async () => {
-  const [out, layer] = await Promise.all([listQorixProducts(), loadLayer()]);
+  const [out, layer, icons] = await Promise.all([listQorixProducts(), loadLayer(), loadCategoryIcons()]);
   if (!out.ok) {
     return { ok: false as const, error: out.error ?? "Could not load catalogue.", categories: [] as StoreCategory[], products: [] as StoreProduct[], heroItems: [] as { id: string; name: string; image_url: string | null }[] };
   }
-  const categories = (out.categories ?? []).map(mapCategory);
+  const categories = (out.categories ?? []).map((c) => ({ ...mapCategory(c), icon_url: icons.get(c.id) ?? null }));
   const products = (out.products ?? [])
     .filter((p) => !layer.overrides.get(p.id)?.hidden)
     .map((p) => applyOverride(mapProduct(p, layer.margin), layer, layer.overrides.get(p.id)))
