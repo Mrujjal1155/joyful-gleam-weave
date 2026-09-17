@@ -172,7 +172,9 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const currency: Currency = override ?? LOCALE_CURRENCY[locale] ?? "USD";
+  // Admin-configured default currency (Admin → Currency) wins over the locale guess.
+  const configured = siteDefault && (CURRENCIES as string[]).includes(siteDefault) ? (siteDefault as Currency) : null;
+  const currency: Currency = override ?? configured ?? LOCALE_CURRENCY[locale] ?? "USD";
   const rate = Number(rates[currency]) > 0 ? Number(rates[currency]) : FALLBACK_RATES[currency];
 
   const value = useMemo<Prefs>(
