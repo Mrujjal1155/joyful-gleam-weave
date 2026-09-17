@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin")({
-  ssr: false,
+  // ssr disabled previously caused a client-only hydration hang; keep SSR on (component is guarded by useEffect).
   head: () => ({
     meta: [
       { title: "Admin Console — QORIX Store" },
@@ -28,35 +28,58 @@ type State = "loading" | "login" | "denied" | "claim" | "ok";
 
 function AdminGate() {
   const [state, setState] = useState<State>("loading");
-
-  async function check() {
-    const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) {
-      // Stale session (e.g. left over from another Supabase project) — clear it.
-      await supabase.auth.signOut({ scope: "local" }).catch(() => {});
-      return setState("login");
-    }
-    try {
-      const access = await getAdminAccess();
-      if (!access.signedIn) {
-        await supabase.auth.signOut({ scope: "local" }).catch(() => {});
-        return setState("login");
-      }
-      if (access.isAdmin) return setState("ok");
-      setState(access.adminsExist ? "denied" : "claim");
-    } catch {
-      setState("denied");
-    }
-  }
-
+  const [nonce, setNonce] = useState(0);
 
   useEffect(() => {
+    let alive = true;
+    let clearedStale = false;
+
+    async function clearStaleSession() {
+      // Only ever clear once per mount, otherwise the SIGNED_OUT event re-enters
+      // this check and loops forever (freezing the page).
+      if (clearedStale) return;
+      clearedStale = true;
+      await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+    }
+
+    async function check() {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        if (alive) setState("login");
+        return;
+      }
+      const { data, error } = await supabase.auth.getUser();
+      if (error || !data.user) {
+        // Stale session (e.g. left over from another Supabase project) — clear it.
+        await clearStaleSession();
+        if (alive) setState("login");
+        return;
+      }
+      try {
+        const access = await getAdminAccess();
+        if (!alive) return;
+        if (!access.signedIn) {
+          await clearStaleSession();
+          if (alive) setState("login");
+          return;
+        }
+        if (access.isAdmin) return setState("ok");
+        setState(access.adminsExist ? "denied" : "claim");
+      } catch {
+        if (alive) setState("denied");
+      }
+    }
+
     void check();
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") void check();
     });
-    return () => sub.subscription.unsubscribe();
-  }, []);
+    return () => {
+      alive = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [nonce]);
+
 
   if (state === "ok") return <Outlet />;
   if (state === "loading")
@@ -82,7 +105,7 @@ function AdminGate() {
                 try {
                   await claimFirstAdmin();
                   toast.success("You are now the admin");
-                  void check();
+                  setNonce((n) => n + 1);
                 } catch (e) {
                   toast.error(e instanceof Error ? e.message : "Could not claim admin");
                 }
