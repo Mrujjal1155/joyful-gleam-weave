@@ -14,6 +14,78 @@ export type Database = {
   }
   public: {
     Tables: {
+      binance_credentials: {
+        Row: {
+          api_key: string
+          api_secret: string
+          created_at: string
+          id: number
+          updated_at: string
+        }
+        Insert: {
+          api_key: string
+          api_secret: string
+          created_at?: string
+          id?: number
+          updated_at?: string
+        }
+        Update: {
+          api_key?: string
+          api_secret?: string
+          created_at?: string
+          id?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      bot_settings: {
+        Row: {
+          created_at: string
+          key: string
+          updated_at: string
+          value: string | null
+        }
+        Insert: {
+          created_at?: string
+          key: string
+          updated_at?: string
+          value?: string | null
+        }
+        Update: {
+          created_at?: string
+          key?: string
+          updated_at?: string
+          value?: string | null
+        }
+        Relationships: []
+      }
+      currency_rates: {
+        Row: {
+          code: string
+          created_at: string
+          is_active: boolean
+          locale_tag: string | null
+          rate: number
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          is_active?: boolean
+          locale_tag?: string | null
+          rate?: number
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          is_active?: boolean
+          locale_tag?: string | null
+          rate?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       mail_access_audit_logs: {
         Row: {
           action: string
@@ -156,6 +228,111 @@ export type Database = {
           status?: Database["public"]["Enums"]["mail_account_status"]
           updated_at?: string
           uuid?: string
+        }
+        Relationships: []
+      }
+      orders: {
+        Row: {
+          created_at: string
+          customer_email: string | null
+          customer_name: string | null
+          delivered_content: Json | null
+          id: string
+          notes: string | null
+          order_no: string
+          paid_at: string | null
+          payment_method: string | null
+          product_id: string
+          product_name: string
+          qorix_order_id: string | null
+          quantity: number
+          status: string
+          total: number
+          txid: string | null
+          unit_price: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          customer_email?: string | null
+          customer_name?: string | null
+          delivered_content?: Json | null
+          id?: string
+          notes?: string | null
+          order_no: string
+          paid_at?: string | null
+          payment_method?: string | null
+          product_id: string
+          product_name: string
+          qorix_order_id?: string | null
+          quantity?: number
+          status?: string
+          total: number
+          txid?: string | null
+          unit_price: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          customer_email?: string | null
+          customer_name?: string | null
+          delivered_content?: Json | null
+          id?: string
+          notes?: string | null
+          order_no?: string
+          paid_at?: string | null
+          payment_method?: string | null
+          product_id?: string
+          product_name?: string
+          qorix_order_id?: string | null
+          quantity?: number
+          status?: string
+          total?: number
+          txid?: string | null
+          unit_price?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      product_overrides: {
+        Row: {
+          badge: string | null
+          created_at: string
+          description: string | null
+          featured: boolean
+          hidden: boolean
+          image_url: string | null
+          name: string | null
+          price_usd: number | null
+          product_id: string
+          sort_order: number | null
+          updated_at: string
+        }
+        Insert: {
+          badge?: string | null
+          created_at?: string
+          description?: string | null
+          featured?: boolean
+          hidden?: boolean
+          image_url?: string | null
+          name?: string | null
+          price_usd?: number | null
+          product_id: string
+          sort_order?: number | null
+          updated_at?: string
+        }
+        Update: {
+          badge?: string | null
+          created_at?: string
+          description?: string | null
+          featured?: boolean
+          hidden?: boolean
+          image_url?: string | null
+          name?: string | null
+          price_usd?: number | null
+          product_id?: string
+          sort_order?: number | null
+          updated_at?: string
         }
         Relationships: []
       }
