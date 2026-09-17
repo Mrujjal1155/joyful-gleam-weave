@@ -86,151 +86,6 @@ export type Database = {
         }
         Relationships: []
       }
-      mail_access_audit_logs: {
-        Row: {
-          action: string
-          id: number
-          occurred_at: string
-          success: boolean
-          token_id: string | null
-        }
-        Insert: {
-          action: string
-          id?: never
-          occurred_at?: string
-          success: boolean
-          token_id?: string | null
-        }
-        Update: {
-          action?: string
-          id?: never
-          occurred_at?: string
-          success?: boolean
-          token_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "mail_access_audit_logs_token_id_fkey"
-            columns: ["token_id"]
-            isOneToOne: false
-            referencedRelation: "mail_access_links"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      mail_access_links: {
-        Row: {
-          access_count: number
-          created_at: string
-          expires_at: string | null
-          id: string
-          last_accessed_at: string | null
-          mail_account_id: string
-          public_token_hash: string
-          status: Database["public"]["Enums"]["mail_link_status"]
-        }
-        Insert: {
-          access_count?: number
-          created_at?: string
-          expires_at?: string | null
-          id?: string
-          last_accessed_at?: string | null
-          mail_account_id: string
-          public_token_hash: string
-          status?: Database["public"]["Enums"]["mail_link_status"]
-        }
-        Update: {
-          access_count?: number
-          created_at?: string
-          expires_at?: string | null
-          id?: string
-          last_accessed_at?: string | null
-          mail_account_id?: string
-          public_token_hash?: string
-          status?: Database["public"]["Enums"]["mail_link_status"]
-        }
-        Relationships: [
-          {
-            foreignKeyName: "mail_access_links_mail_account_id_fkey"
-            columns: ["mail_account_id"]
-            isOneToOne: false
-            referencedRelation: "mail_accounts"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      mail_access_rate_limits: {
-        Row: {
-          blocked_until: string | null
-          client_fingerprint: string
-          id: number
-          request_count: number
-          token_fingerprint: string
-          updated_at: string
-          window_started_at: string
-        }
-        Insert: {
-          blocked_until?: string | null
-          client_fingerprint: string
-          id?: never
-          request_count?: number
-          token_fingerprint: string
-          updated_at?: string
-          window_started_at?: string
-        }
-        Update: {
-          blocked_until?: string | null
-          client_fingerprint?: string
-          id?: never
-          request_count?: number
-          token_fingerprint?: string
-          updated_at?: string
-          window_started_at?: string
-        }
-        Relationships: []
-      }
-      mail_accounts: {
-        Row: {
-          access_token_expires_at: string | null
-          client_id_reference: string
-          created_at: string
-          email: string
-          encrypted_credentials: string
-          id: string
-          last_sync_at: string | null
-          provider: string
-          status: Database["public"]["Enums"]["mail_account_status"]
-          updated_at: string
-          uuid: string
-        }
-        Insert: {
-          access_token_expires_at?: string | null
-          client_id_reference: string
-          created_at?: string
-          email: string
-          encrypted_credentials: string
-          id?: string
-          last_sync_at?: string | null
-          provider?: string
-          status?: Database["public"]["Enums"]["mail_account_status"]
-          updated_at?: string
-          uuid?: string
-        }
-        Update: {
-          access_token_expires_at?: string | null
-          client_id_reference?: string
-          created_at?: string
-          email?: string
-          encrypted_credentials?: string
-          id?: string
-          last_sync_at?: string | null
-          provider?: string
-          status?: Database["public"]["Enums"]["mail_account_status"]
-          updated_at?: string
-          uuid?: string
-        }
-        Relationships: []
-      }
       orders: {
         Row: {
           created_at: string
@@ -362,19 +217,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      consume_mail_access_rate_limit: {
-        Args: {
-          _block_seconds?: number
-          _client_fingerprint: string
-          _max_requests?: number
-          _token_fingerprint: string
-          _window_seconds?: number
-        }
-        Returns: {
-          allowed: boolean
-          retry_after_seconds: number
-        }[]
-      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -384,9 +226,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "user"
-      mail_account_status: "active" | "disabled" | "auth_expired"
-      mail_link_status: "active" | "disabled"
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -514,9 +354,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
-      mail_account_status: ["active", "disabled", "auth_expired"],
-      mail_link_status: ["active", "disabled"],
+      app_role: ["admin", "moderator", "user"],
     },
   },
 } as const
