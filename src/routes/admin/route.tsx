@@ -38,13 +38,13 @@ function AdminGate() {
     }
     try {
       const access = await getAdminAccess();
-      if (access.isAdmin) return setState("ok");
-      setState(access.adminsExist ? "denied" : "claim");
-    } catch (e) {
-      if (/unauthorized|invalid token|jwt/i.test(e instanceof Error ? e.message : String(e))) {
+      if (!access.signedIn) {
         await supabase.auth.signOut({ scope: "local" }).catch(() => {});
         return setState("login");
       }
+      if (access.isAdmin) return setState("ok");
+      setState(access.adminsExist ? "denied" : "claim");
+    } catch {
       setState("denied");
     }
   }
