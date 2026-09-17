@@ -104,7 +104,7 @@ async function loadSettings(): Promise<Record<string, string>> {
 export async function getEmailBrand(): Promise<{ siteName: string; logoUrl: string }> {
   const cfg = await loadSettings();
   return {
-    siteName: (cfg["site_brand_name"] || "QORIX Store").trim(),
+    siteName: (cfg["site_brand_name"] || "lovableCredit.com").trim(),
     logoUrl: resolveLogoUrl(cfg["site_brand_logo"]),
   };
 }
@@ -120,7 +120,7 @@ function envFromAddress(): string {
 export async function getEmailConfig(): Promise<EmailConfig> {
   const cfg = await loadSettings();
   const fallbackAddress = envFromAddress();
-  const siteName = (cfg["site_brand_name"] || "QORIX Store").trim();
+  const siteName = (cfg["site_brand_name"] || "lovableCredit.com").trim();
   const fromName = (cfg["email_from_name"] || siteName).trim();
   const fromAddress = (cfg["email_from_address"] || fallbackAddress).trim();
 
