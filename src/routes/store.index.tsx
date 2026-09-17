@@ -126,7 +126,7 @@ function CatPill({
   active: boolean;
   onClick: () => void;
   label: string;
-  iconUrl?: string | null;
+  iconUrl?: string | null | undefined;
 }) {
   return (
     <button

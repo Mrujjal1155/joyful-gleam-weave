@@ -53,7 +53,7 @@ export function CategoryIcon({
   className = "h-5 w-5",
 }: {
   name?: string | null;
-  iconUrl?: string | null;
+  iconUrl?: string | null | undefined;
   className?: string;
 }) {
   const [broken, setBroken] = useState(false);
