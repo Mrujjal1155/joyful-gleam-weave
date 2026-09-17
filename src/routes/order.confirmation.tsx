@@ -17,9 +17,9 @@ export const Route = createFileRoute("/order/confirmation")({
   }),
   head: () => ({
     meta: [
-      { title: "Order confirmation — QORIX Store" },
+      { title: "Order confirmation — Lovable Credit" },
       { name: "description", content: "Your order summary with product details, converted total, payment reference and wallet balance." },
-      { property: "og:title", content: "Order confirmation — QORIX Store" },
+      { property: "og:title", content: "Order confirmation — Lovable Credit" },
       { property: "og:description", content: "Order summary, total amount and wallet update." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

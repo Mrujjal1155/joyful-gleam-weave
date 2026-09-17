@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useI18n, type LocaleCode } from "@/lib/i18n";
 import { listCurrencyRates } from "@/lib/currency.functions";
+import { useSiteContent } from "@/lib/use-site-content";
 
 export type Lang = "en";
 export type Currency = "USD" | "BRL" | "EUR" | "INR" | "PKR" | "BDT" | "NGN" | "SAR";
@@ -140,6 +141,8 @@ function format(value: number, currency: Currency, localeTag?: string) {
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const { locale } = useI18n();
+  const { v } = useSiteContent();
+  const siteDefault = (v("site_default_currency") || "").toUpperCase();
   const [lang] = useState<Lang>("en");
   const [override, setOverride] = useState<Currency | null>(null);
   const [rates, setRates] = useState<Rates>(FALLBACK_RATES);
@@ -172,7 +175,9 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const currency: Currency = override ?? LOCALE_CURRENCY[locale] ?? "USD";
+  // Admin-configured default currency (Admin → Currency) wins over the locale guess.
+  const configured = siteDefault && (CURRENCIES as string[]).includes(siteDefault) ? (siteDefault as Currency) : null;
+  const currency: Currency = override ?? configured ?? LOCALE_CURRENCY[locale] ?? "USD";
   const rate = Number(rates[currency]) > 0 ? Number(rates[currency]) : FALLBACK_RATES[currency];
 
   const value = useMemo<Prefs>(

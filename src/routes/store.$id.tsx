@@ -36,12 +36,12 @@ import { productionUrlFor } from "@/lib/site-url";
 export const Route = createFileRoute("/store/$id")({
   head: ({ params }) => ({
     meta: [
-      { title: "Product — QORIX Store" },
+      { title: "Product — Lovable Credit" },
       {
         name: "description",
         content: "Review the product, pay with Binance Pay or USDT and submit your transaction ID to complete the order.",
       },
-      { property: "og:title", content: "Product — QORIX Store" },
+      { property: "og:title", content: "Product — Lovable Credit" },
       { property: "og:description", content: "Secure crypto checkout for premium digital products." },
       { property: "og:type", content: "product" },
       { name: "twitter:card", content: "summary" },

@@ -368,9 +368,17 @@ export const updateOrder = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const db = await assertAdmin(context.userId);
-    const patch: { status?: string; notes?: string } = {};
+    const patch: { status?: string; notes?: string; paid_at?: string } = {};
     if (data.status) patch.status = data.status;
     if (data.notes !== undefined) patch.notes = data.notes;
+    if (data.status === "paid" || data.status === "completed") {
+      const { data: existing } = await db
+        .from("orders")
+        .select("paid_at")
+        .eq("order_no", data.order_no)
+        .maybeSingle();
+      if (!existing?.paid_at) patch.paid_at = new Date().toISOString();
+    }
     const { error } = await db.from("orders").update(patch).eq("order_no", data.order_no);
     if (error) throw new Error(error.message);
     return { ok: true as const };

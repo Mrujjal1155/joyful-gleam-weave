@@ -42,13 +42,13 @@ const GROUPS: { title: string; desc: string; icon: LucideIcon; fields: Field[] }
       {
         key: "site_brand_logo",
         label: "Site logo (header + footer)",
-        hint: "Used everywhere once uploaded. Leave empty for the default QORIX logo. Best size: 400×120 px PNG (transparent), under 300KB.",
+        hint: "Used everywhere once uploaded. Leave empty for the default Lovable Credit logo. Best size: 400×120 px PNG (transparent), under 300KB.",
         image: true,
       },
       {
         key: "site_favicon",
         label: "Favicon (browser tab icon)",
-        hint: "Square icon shown in the browser tab. Best size: 512×512 px PNG (transparent), min 256×256. Leave empty for the default QORIX favicon.",
+        hint: "Square icon shown in the browser tab. Best size: 512×512 px PNG (transparent), min 256×256. Leave empty for the default Lovable Credit favicon.",
         image: true,
       },
       {
@@ -60,7 +60,7 @@ const GROUPS: { title: string; desc: string; icon: LucideIcon; fields: Field[] }
       {
         key: "site_og_image",
         label: "Social share image (OG image)",
-        hint: "Preview card shown on Facebook / WhatsApp / Telegram / X. Exact size: 1200×630 px PNG or JPG, under 1MB. Leave empty for the default QORIX share image.",
+        hint: "Preview card shown on Facebook / WhatsApp / Telegram / X. Exact size: 1200×630 px PNG or JPG, under 1MB. Leave empty for the default Lovable Credit share image.",
         image: true,
       },
       { key: "site_tagline", label: "Footer tagline", long: true },

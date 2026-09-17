@@ -113,7 +113,7 @@ const SECTIONS: SectionDef[] = [
       { key: "email_receipt_enabled", label: "Send order receipt to customer", type: "switch" },
       { key: "email_delivered_enabled", label: "Send delivery email to customer", type: "switch" },
       { key: "email_admin_notify_enabled", label: "Notify admin about new orders", type: "switch" },
-      { key: "email_from_name", label: "From name", placeholder: "QORIX Store" },
+      { key: "email_from_name", label: "From name", placeholder: "Lovable Credit" },
       { key: "email_from_address", label: "From address", placeholder: "orders@yourdomain.com" },
       { key: "email_reply_to", label: "Reply-to address", placeholder: "support@yourdomain.com" },
       { key: "email_admin_notify", label: "Admin notification address", placeholder: "you@yourdomain.com" },

@@ -20,9 +20,9 @@ export const Route = createFileRoute("/store/")({
   },
   head: () => ({
     meta: [
-      { title: "All Products — QORIX Store" },
+      { title: "All Products — Lovable Credit" },
       { name: "description", content: "Browse AI tools, creative apps, VPN, streaming and productivity subscriptions with instant delivery." },
-      { property: "og:title", content: "All Products — QORIX Store" },
+      { property: "og:title", content: "All Products — Lovable Credit" },
       { property: "og:description", content: "Premium digital subscriptions at the best price, delivered instantly." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -15,13 +15,13 @@ import { useT } from "@/lib/i18n";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "QORIX Store — AI Tools, VPN & Creative Apps at the Best Price" },
+      { title: "Lovable Credit — AI Tools, VPN & Creative Apps at the Best Price" },
       {
         name: "description",
         content:
           "Premium digital subscriptions — AI tools, VPN, creative and productivity apps — delivered instantly on the web or through our Telegram bot.",
       },
-      { property: "og:title", content: "QORIX Store — Premium Digital Subscriptions" },
+      { property: "og:title", content: "Lovable Credit — Premium Digital Subscriptions" },
       { property: "og:description", content: "AI Tools, VPN, Creative Apps & more — at the best price, delivered instantly." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

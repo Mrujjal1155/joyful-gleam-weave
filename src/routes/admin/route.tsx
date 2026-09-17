@@ -12,10 +12,10 @@ export const Route = createFileRoute("/admin")({
   // ssr disabled previously caused a client-only hydration hang; keep SSR on (component is guarded by useEffect).
   head: () => ({
     meta: [
-      { title: "Admin Console — QORIX Store" },
-      { name: "description", content: "Private administration console for the QORIX reseller storefront." },
+      { title: "Admin Console — Lovable Credit" },
+      { name: "description", content: "Private administration console for the Lovable Credit reseller storefront." },
       { name: "robots", content: "noindex, nofollow" },
-      { property: "og:title", content: "Admin Console — QORIX Store" },
+      { property: "og:title", content: "Admin Console — Lovable Credit" },
       { property: "og:description", content: "Private administration console." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

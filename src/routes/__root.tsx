@@ -80,9 +80,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "QORIX Store" },
+      { title: "Lovable Credit" },
       { name: "description", content: "Instant digital subscriptions store." },
-      { property: "og:title", content: "QORIX Store" },
+      { property: "og:title", content: "Lovable Credit" },
       { property: "og:description", content: "Instant digital subscriptions store." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
