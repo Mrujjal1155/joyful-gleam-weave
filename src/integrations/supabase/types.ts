@@ -14,180 +14,148 @@ export type Database = {
   }
   public: {
     Tables: {
-      binance_credentials: {
+      mail_access_audit_logs: {
         Row: {
-          api_key: string
-          api_secret: string
-          created_at: string
+          action: string
           id: number
-          updated_at: string
+          occurred_at: string
+          success: boolean
+          token_id: string | null
         }
         Insert: {
-          api_key: string
-          api_secret: string
-          created_at?: string
-          id?: number
-          updated_at?: string
+          action: string
+          id?: never
+          occurred_at?: string
+          success: boolean
+          token_id?: string | null
         }
         Update: {
-          api_key?: string
-          api_secret?: string
-          created_at?: string
-          id?: number
-          updated_at?: string
+          action?: string
+          id?: never
+          occurred_at?: string
+          success?: boolean
+          token_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "mail_access_audit_logs_token_id_fkey"
+            columns: ["token_id"]
+            isOneToOne: false
+            referencedRelation: "mail_access_links"
+            referencedColumns: ["id"]
+          },
+        ]
       }
-      bot_settings: {
+      mail_access_links: {
         Row: {
+          access_count: number
           created_at: string
-          key: string
-          updated_at: string
-          value: string | null
-        }
-        Insert: {
-          created_at?: string
-          key: string
-          updated_at?: string
-          value?: string | null
-        }
-        Update: {
-          created_at?: string
-          key?: string
-          updated_at?: string
-          value?: string | null
-        }
-        Relationships: []
-      }
-      currency_rates: {
-        Row: {
-          code: string
-          created_at: string
-          is_active: boolean
-          locale_tag: string | null
-          rate: number
-          updated_at: string
-        }
-        Insert: {
-          code: string
-          created_at?: string
-          is_active?: boolean
-          locale_tag?: string | null
-          rate?: number
-          updated_at?: string
-        }
-        Update: {
-          code?: string
-          created_at?: string
-          is_active?: boolean
-          locale_tag?: string | null
-          rate?: number
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      orders: {
-        Row: {
-          created_at: string
-          customer_email: string | null
-          customer_name: string | null
-          delivered_content: Json | null
+          expires_at: string | null
           id: string
-          notes: string | null
-          order_no: string
-          paid_at: string | null
-          payment_method: string | null
-          product_id: string
-          product_name: string
-          qorix_order_id: string | null
-          quantity: number
-          status: string
-          total: number
-          txid: string | null
-          unit_price: number
-          updated_at: string
+          last_accessed_at: string | null
+          mail_account_id: string
+          public_token_hash: string
+          status: Database["public"]["Enums"]["mail_link_status"]
         }
         Insert: {
+          access_count?: number
           created_at?: string
-          customer_email?: string | null
-          customer_name?: string | null
-          delivered_content?: Json | null
+          expires_at?: string | null
           id?: string
-          notes?: string | null
-          order_no: string
-          paid_at?: string | null
-          payment_method?: string | null
-          product_id: string
-          product_name: string
-          qorix_order_id?: string | null
-          quantity?: number
-          status?: string
-          total: number
-          txid?: string | null
-          unit_price: number
-          updated_at?: string
+          last_accessed_at?: string | null
+          mail_account_id: string
+          public_token_hash: string
+          status?: Database["public"]["Enums"]["mail_link_status"]
         }
         Update: {
+          access_count?: number
           created_at?: string
-          customer_email?: string | null
-          customer_name?: string | null
-          delivered_content?: Json | null
+          expires_at?: string | null
           id?: string
-          notes?: string | null
-          order_no?: string
-          paid_at?: string | null
-          payment_method?: string | null
-          product_id?: string
-          product_name?: string
-          qorix_order_id?: string | null
-          quantity?: number
-          status?: string
-          total?: number
-          txid?: string | null
-          unit_price?: number
+          last_accessed_at?: string | null
+          mail_account_id?: string
+          public_token_hash?: string
+          status?: Database["public"]["Enums"]["mail_link_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mail_access_links_mail_account_id_fkey"
+            columns: ["mail_account_id"]
+            isOneToOne: false
+            referencedRelation: "mail_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mail_access_rate_limits: {
+        Row: {
+          blocked_until: string | null
+          client_fingerprint: string
+          id: number
+          request_count: number
+          token_fingerprint: string
+          updated_at: string
+          window_started_at: string
+        }
+        Insert: {
+          blocked_until?: string | null
+          client_fingerprint: string
+          id?: never
+          request_count?: number
+          token_fingerprint: string
           updated_at?: string
+          window_started_at?: string
+        }
+        Update: {
+          blocked_until?: string | null
+          client_fingerprint?: string
+          id?: never
+          request_count?: number
+          token_fingerprint?: string
+          updated_at?: string
+          window_started_at?: string
         }
         Relationships: []
       }
-      product_overrides: {
+      mail_accounts: {
         Row: {
-          badge: string | null
+          access_token_expires_at: string | null
+          client_id_reference: string
           created_at: string
-          description: string | null
-          featured: boolean
-          hidden: boolean
-          image_url: string | null
-          name: string | null
-          price_usd: number | null
-          product_id: string
-          sort_order: number | null
+          email: string
+          encrypted_credentials: string
+          id: string
+          last_sync_at: string | null
+          provider: string
+          status: Database["public"]["Enums"]["mail_account_status"]
           updated_at: string
+          uuid: string
         }
         Insert: {
-          badge?: string | null
+          access_token_expires_at?: string | null
+          client_id_reference: string
           created_at?: string
-          description?: string | null
-          featured?: boolean
-          hidden?: boolean
-          image_url?: string | null
-          name?: string | null
-          price_usd?: number | null
-          product_id: string
-          sort_order?: number | null
+          email: string
+          encrypted_credentials: string
+          id?: string
+          last_sync_at?: string | null
+          provider?: string
+          status?: Database["public"]["Enums"]["mail_account_status"]
           updated_at?: string
+          uuid?: string
         }
         Update: {
-          badge?: string | null
+          access_token_expires_at?: string | null
+          client_id_reference?: string
           created_at?: string
-          description?: string | null
-          featured?: boolean
-          hidden?: boolean
-          image_url?: string | null
-          name?: string | null
-          price_usd?: number | null
-          product_id?: string
-          sort_order?: number | null
+          email?: string
+          encrypted_credentials?: string
+          id?: string
+          last_sync_at?: string | null
+          provider?: string
+          status?: Database["public"]["Enums"]["mail_account_status"]
           updated_at?: string
+          uuid?: string
         }
         Relationships: []
       }
@@ -217,6 +185,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      consume_mail_access_rate_limit: {
+        Args: {
+          _block_seconds?: number
+          _client_fingerprint: string
+          _max_requests?: number
+          _token_fingerprint: string
+          _window_seconds?: number
+        }
+        Returns: {
+          allowed: boolean
+          retry_after_seconds: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -226,7 +207,9 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "moderator" | "user"
+      app_role: "admin" | "user"
+      mail_account_status: "active" | "disabled" | "auth_expired"
+      mail_link_status: "active" | "disabled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -354,7 +337,9 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "moderator", "user"],
+      app_role: ["admin", "user"],
+      mail_account_status: ["active", "disabled", "auth_expired"],
+      mail_link_status: ["active", "disabled"],
     },
   },
 } as const
