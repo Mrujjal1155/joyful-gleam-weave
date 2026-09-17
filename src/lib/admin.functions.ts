@@ -385,16 +385,41 @@ export const getAdminOverview = createServerFn({ method: "GET" })
     const since = new Date();
     since.setHours(0, 0, 0, 0);
 
-    const [orders, apiOut, hiddenCount] = await Promise.all([
+    const [orders, apiOut, hiddenCount, recent] = await Promise.all([
       db.from("orders").select("total, status, created_at").limit(1000),
       listQorixProducts(),
       db.from("product_overrides").select("product_id", { count: "exact", head: true }).eq("hidden", true),
+      db
+        .from("orders")
+        .select("id, order_no, product_name, total, status, customer_email, payment_method, created_at")
+        .order("created_at", { ascending: false })
+        .limit(6),
     ]);
 
     const rows = orders.data ?? [];
-    const revenue = rows
-      .filter((r) => r.status === "completed" || r.status === "paid")
-      .reduce((sum, r) => sum + Number(r.total ?? 0), 0);
+    const paid = (s: unknown) => s === "completed" || s === "paid";
+    const revenue = rows.filter((r) => paid(r.status)).reduce((sum, r) => sum + Number(r.total ?? 0), 0);
+
+    // revenue + order count per day for the last 7 days (real data only)
+    const days: { day: string; revenue: number; orders: number }[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const start = new Date(since);
+      start.setDate(start.getDate() - i);
+      const end = new Date(start);
+      end.setDate(end.getDate() + 1);
+      const inDay = rows.filter((r) => {
+        const d = new Date(String(r.created_at));
+        return d >= start && d < end;
+      });
+      days.push({
+        day: start.toISOString().slice(0, 10),
+        revenue: inDay.filter((r) => paid(r.status)).reduce((s, r) => s + Number(r.total ?? 0), 0),
+        orders: inDay.length,
+      });
+    }
+
+    const totalProducts = (apiOut.products ?? []).length;
+    const hidden = hiddenCount.count ?? 0;
 
     return {
       revenue,
@@ -402,8 +427,21 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       ordersToday: rows.filter((r) => new Date(String(r.created_at)) >= since).length,
       pending: rows.filter((r) => r.status === "pending").length,
       completed: rows.filter((r) => r.status === "completed").length,
-      products: (apiOut.products ?? []).length,
-      hidden: hiddenCount.count ?? 0,
+      failed: rows.filter((r) => r.status === "failed" || r.status === "cancelled").length,
+      products: totalProducts,
+      visible: Math.max(totalProducts - hidden, 0),
+      hidden,
+      days,
+      recentOrders: (recent.data ?? []).map((r) => ({
+        id: String(r.id),
+        orderNo: String(r.order_no ?? ""),
+        product: String(r.product_name ?? ""),
+        total: Number(r.total ?? 0),
+        status: String(r.status ?? ""),
+        email: r.customer_email ? String(r.customer_email) : null,
+        method: r.payment_method ? String(r.payment_method) : null,
+        createdAt: String(r.created_at ?? ""),
+      })),
       catalogueOk: apiOut.ok,
       catalogueError: apiOut.error,
     };
