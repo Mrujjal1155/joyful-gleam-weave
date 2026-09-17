@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin")({
-  ssr: false,
+  // ssr disabled previously caused a client-only hydration hang; keep SSR on (component is guarded by useEffect).
   head: () => ({
     meta: [
       { title: "Admin Console — QORIX Store" },
