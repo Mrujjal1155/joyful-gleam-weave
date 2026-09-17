@@ -780,3 +780,62 @@ export const getAnalytics = createServerFn({ method: "GET" })
       byStatus: [...statuses.values()].sort((a, b) => b.orders - a.orders),
     };
   });
+
+/* ─── category logos ──────────────────────────────────────── */
+
+export type AdminCategory = {
+  id: string;
+  name: string;
+  product_count: number;
+  icon_url: string | null;
+};
+
+/** Supplier categories with the admin-uploaded logo for each one. */
+export const listAdminCategories = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = await assertAdmin(context.userId);
+
+    const [{ data: settings }, out] = await Promise.all([
+      db.from("bot_settings").select("key, value").like("key", "category_icon:%"),
+      listQorixProducts(),
+    ]);
+
+    const icons = new Map<string, string>();
+    for (const row of settings ?? []) {
+      const url = (row.value ?? "").toString().trim();
+      if (url) icons.set(row.key.slice("category_icon:".length), url);
+    }
+
+    const counts = new Map<string, number>();
+    for (const p of (out.products ?? []) as QorixProduct[]) {
+      const cid = p.category_id ?? null;
+      if (cid) counts.set(cid, (counts.get(cid) ?? 0) + 1);
+    }
+
+    const categories: AdminCategory[] = (
+      (out.categories ?? []) as Array<{ id: string; name: string }>
+    ).map((c) => ({
+      id: c.id,
+      name: c.name,
+      product_count: counts.get(c.id) ?? 0,
+      icon_url: icons.get(c.id) ?? null,
+    }));
+
+    return { ok: out.ok, error: out.error, categories };
+  });
+
+/** Save (or clear) the logo for one category. */
+export const saveCategoryIcon = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({ category_id: z.string().min(1), icon_url: z.string().max(2000) }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const db = await assertAdmin(context.userId);
+    const { error } = await db
+      .from("bot_settings")
+      .upsert({ key: `category_icon:${data.category_id}`, value: data.icon_url.trim() }, { onConflict: "key" });
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
+  });
