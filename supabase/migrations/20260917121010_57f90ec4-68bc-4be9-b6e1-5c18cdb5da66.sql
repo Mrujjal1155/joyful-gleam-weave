@@ -1,0 +1,1 @@
+CREATE POLICY "No direct access to binance credentials" ON public.binance_credentials AS PERMISSIVE FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
