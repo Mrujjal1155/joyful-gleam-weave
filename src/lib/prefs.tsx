@@ -140,6 +140,8 @@ function format(value: number, currency: Currency, localeTag?: string) {
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const { locale } = useI18n();
+  const { v } = useSiteContent();
+  const siteDefault = (v("site_default_currency") || "").toUpperCase();
   const [lang] = useState<Lang>("en");
   const [override, setOverride] = useState<Currency | null>(null);
   const [rates, setRates] = useState<Rates>(FALLBACK_RATES);
