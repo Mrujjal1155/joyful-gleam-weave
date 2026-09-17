@@ -85,7 +85,7 @@ export function AdminShell({
   const labelCls = collapsed ? "lg:hidden" : "";
 
   return (
-    <div className="admin-theme flex min-h-screen">
+    <div className="admin-theme flex min-h-screen overflow-x-hidden">
       {mobileOpen && (
         <button
           type="button"
