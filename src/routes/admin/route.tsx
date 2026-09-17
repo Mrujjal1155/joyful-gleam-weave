@@ -30,16 +30,25 @@ function AdminGate() {
   const [state, setState] = useState<State>("loading");
 
   async function check() {
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) return setState("login");
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) {
+      // Stale session (e.g. left over from another Supabase project) — clear it.
+      await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+      return setState("login");
+    }
     try {
       const access = await getAdminAccess();
       if (access.isAdmin) return setState("ok");
       setState(access.adminsExist ? "denied" : "claim");
-    } catch {
+    } catch (e) {
+      if (/unauthorized|invalid token|jwt/i.test(e instanceof Error ? e.message : String(e))) {
+        await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+        return setState("login");
+      }
       setState("denied");
     }
   }
+
 
   useEffect(() => {
     void check();
