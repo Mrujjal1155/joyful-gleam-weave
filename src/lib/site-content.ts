@@ -22,7 +22,7 @@ export const SITE_DEFAULTS: Record<string, string> = {
   site_footer_support: "Products|/store\nFAQ|/store\nRefund Policy|/store\nTerms of Service|/store\nPrivacy Policy|/store",
 
   site_footer_contact_title: "Contact",
-  site_contact_email: "support@qorixlab.com",
+  site_contact_email: "support@lovablecredit.com",
   site_contact_phone: "+8801860036852",
   site_contact_address: "Chattogram, Bangladesh",
   // one per line: Label|Value|link(optional)|icon(mail|phone|whatsapp|map|telegram|clock)
@@ -38,7 +38,7 @@ export const SITE_DEFAULTS: Record<string, string> = {
     "bKash|#e2136e\nNagad|#f60\nBINANCE|#0b0e11|#f0b90b\nUddoktaPay|#00a8ff\nNOWPayments|#0b1b2b\nskrill|#862165\nRocket|#8c3494\nUBA|#111\neasypay|#f5820b\nUPI|#1b1b1b",
   site_payments_label: "We accept:",
 
-  site_copyright: "© {year} qorixlab.com. All rights reserved. Made with ❤️ in Bangladesh.",
+  site_copyright: "© {year} lovableCredit.com. All rights reserved. Made with ❤️ in Bangladesh.",
 
   // Floating buttons
   site_whatsapp: "https://wa.me/8801860036852",

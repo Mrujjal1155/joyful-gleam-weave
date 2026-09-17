@@ -112,7 +112,7 @@ const GROUPS: { title: string; desc: string; icon: LucideIcon; fields: Field[] }
       {
         key: "site_footer_contact_items",
         label: "Custom contact rows — one per line: Label|Value|link|icon",
-        hint: "Leave empty to auto-show Email / WhatsApp / Address from the fields above. Icons: mail, phone, whatsapp, map, telegram, clock. Example: Email Support|support@qorixlab.com|mailto:support@qorixlab.com|mail",
+        hint: "Leave empty to auto-show Email / WhatsApp / Address from the fields above. Icons: mail, phone, whatsapp, map, telegram, clock. Example: Email Support|support@lovablecredit.com|mailto:support@lovablecredit.com|mail",
         long: true,
       },
     ],

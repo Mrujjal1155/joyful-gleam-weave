@@ -1,6 +1,6 @@
 /**
  * Single place where a verified payment turns into a delivered order:
- * mark paid → order from QORIX → store the delivery → email the customer.
+ * mark paid → order from the supplier → store the delivery → email the customer.
  * Safe to call twice: an already completed order is never re-fulfilled.
  */
 import { placeQorixOrder } from "@/lib/qorix.server";
@@ -38,7 +38,7 @@ export async function fulfilPaidOrder(order: OrderRow) {
       .update({
         status: "paid",
         paid_at: new Date().toISOString(),
-        notes: `Payment verified but QORIX fulfillment failed: ${out.error ?? ""}`,
+        notes: `Payment verified but lovableCredit.com fulfillment failed: ${out.error ?? ""}`,
       })
       .eq("order_no", order.order_no);
     return { ok: false as const, status: "paid" as const, error: out.error ?? "Fulfillment failed", items: null };

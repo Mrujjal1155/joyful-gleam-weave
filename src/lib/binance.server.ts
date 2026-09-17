@@ -72,7 +72,7 @@ async function signedGet(path: string, params: Record<string, string | number>, 
         headers: {
           "X-MBX-APIKEY": creds.apiKey,
           // Some edges reject requests without a browser-ish UA.
-          "User-Agent": "Mozilla/5.0 (compatible; QorixBot/1.0)",
+          "User-Agent": "Mozilla/5.0 (compatible; LovableCredit/1.0)",
           Accept: "application/json",
         },
       });
