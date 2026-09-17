@@ -2,7 +2,7 @@
    key/value table under a `site_*` key, so admins can edit everything. */
 
 export const SITE_DEFAULTS: Record<string, string> = {
-  site_brand_name: "QORIX",
+  site_brand_name: "Lovable Credit",
   site_brand_suffix: ".shop",
   site_tagline: "Premium digital products and subscriptions at unbeatable prices.",
 
@@ -43,10 +43,10 @@ export const SITE_DEFAULTS: Record<string, string> = {
   // Floating buttons
   site_whatsapp: "https://wa.me/8801860036852",
   site_whatsapp_icon: "", // optional image URL for the floating WhatsApp button
-  site_brand_logo: "", // optional uploaded logo (empty = bundled QORIX logo)
-  site_favicon: "", // browser tab icon (empty = bundled QORIX favicon)
+  site_brand_logo: "", // optional uploaded logo (empty = bundled Lovable Credit logo)
+  site_favicon: "", // browser tab icon (empty = bundled Lovable Credit favicon)
   site_apple_icon: "", // iOS home-screen icon (empty = favicon)
-  site_og_image: "", // social share image (empty = bundled QORIX share image)
+  site_og_image: "", // social share image (empty = bundled Lovable Credit share image)
   site_show_scrolltop: "1",
 
   // ── Pages (all editable from /admin/site) ─────────────────────────
