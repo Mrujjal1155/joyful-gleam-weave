@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useI18n, type LocaleCode } from "@/lib/i18n";
 import { listCurrencyRates } from "@/lib/currency.functions";
+import { useSiteContent } from "@/lib/use-site-content";
 
 export type Lang = "en";
 export type Currency = "USD" | "BRL" | "EUR" | "INR" | "PKR" | "BDT" | "NGN" | "SAR";
