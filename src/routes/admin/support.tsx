@@ -125,3 +125,59 @@ function AdminSupportPage() {
     </AdminShell>
   );
 }
+
+function OrderDetails({ orderNo }: { orderNo: string }) {
+  const fetchOrder = useServerFn(getSupportOrder);
+  const { data, isLoading } = useQuery({
+    queryKey: ["support-order", orderNo],
+    queryFn: () => fetchOrder({ data: { order_no: orderNo } }),
+  });
+
+  return (
+    <Card className="rounded-2xl">
+      <CardHeader className="py-3">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Package className="h-4 w-4 text-primary" /> Order {orderNo}
+        </CardTitle>
+        <CardDescription>Details of the order this ticket is about.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        {isLoading ? (
+          <p className="text-muted-foreground">Loading order…</p>
+        ) : !data ? (
+          <p className="text-muted-foreground">Order not found.</p>
+        ) : (
+          <>
+            <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+              <Row label="Product" value={`${data.product_name} × ${data.quantity}`} />
+              <Row label="Status" value={data.status} />
+              <Row label="Total" value={`$${data.total.toFixed(2)}`} />
+              <Row label="Discount" value={data.discount ? `-$${data.discount.toFixed(2)}${data.coupon_code ? ` (${data.coupon_code})` : ""}` : "—"} />
+              <Row label="Payment" value={data.payment_method ?? "—"} />
+              <Row label="TXID" value={data.txid ?? "—"} />
+              <Row label="Customer" value={data.customer_email ?? data.customer_name ?? "—"} />
+              <Row label="Placed" value={new Date(data.created_at).toLocaleString()} />
+              <Row label="Paid at" value={data.paid_at ? new Date(data.paid_at).toLocaleString() : "—"} />
+            </div>
+            {data.notes ? <Row label="Notes" value={data.notes} /> : null}
+            {data.delivered_content ? (
+              <div className="space-y-1">
+                <p className="text-xs uppercase text-muted-foreground">Delivered content</p>
+                <pre className="max-h-40 overflow-auto rounded-xl bg-secondary/40 p-3 text-xs">{data.delivered_content}</pre>
+              </div>
+            ) : null}
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-xs uppercase text-muted-foreground">{label}</p>
+      <p className="break-words font-medium">{value}</p>
+    </div>
+  );
+}
