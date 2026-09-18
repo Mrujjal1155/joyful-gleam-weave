@@ -172,7 +172,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
     },
   });
 
-  const emailOk = /\S+@\S+\.\S+/.test(email);
+  const emailOk = !emailError;
 
   return (
     <StoreShell>
@@ -223,9 +223,12 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                onBlur={() => setTouched(true)}
                 placeholder="your@email.com"
                 className="h-14 rounded-2xl text-center"
+                aria-invalid={touched && !!emailError}
               />
+              {touched && emailError ? <p className="text-xs text-destructive">{emailError}</p> : null}
               <div className="space-y-1.5 text-left">
                 <Label htmlFor="wa">হোয়াটসঅ্যাপ নম্বর</Label>
                 <Input
@@ -237,10 +240,22 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                 />
                 <p className="text-center text-xs text-muted-foreground">ডেলিভারি ও সাপোর্টের জন্য প্রয়োজন</p>
               </div>
+              {stockError ? (
+                <p className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+                  {stockError}
+                </p>
+              ) : null}
               <Button
                 className="wizard-gradient h-14 w-full rounded-full text-base font-bold text-white"
-                disabled={!emailOk}
-                onClick={() => setStep(2)}
+                disabled={!!stockError}
+                onClick={() => {
+                  setTouched(true);
+                  if (!emailOk) {
+                    toast.error(emailError ?? "ইমেইল দিন।");
+                    return;
+                  }
+                  setStep(2);
+                }}
               >
                 এগিয়ে যান — প্রায় শেষ!
               </Button>
