@@ -357,6 +357,9 @@ function EditDialog({
   const [hidden, setHidden] = useState(product.hidden);
   const [featured, setFeatured] = useState(product.featured);
   const [serial, setSerial] = useState(product.sort_order == null ? "" : String(product.sort_order));
+  const [orderTheme, setOrderTheme] = useState<"default" | "wizard">(
+    product.order_theme === "wizard" ? "wizard" : "default",
+  );
   const [saving, setSaving] = useState(false);
 
   const usd = priceBdt.trim() === "" ? null : Math.round((Number(priceBdt) / bdtRate) * 100) / 100;
@@ -379,6 +382,7 @@ function EditDialog({
           hidden,
           featured,
           sort_order: serial.trim() === "" || !Number.isFinite(Number(serial)) ? null : Math.round(Number(serial)),
+          order_theme: orderTheme,
         },
       });
       toast.success("Product saved");
