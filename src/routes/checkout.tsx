@@ -73,6 +73,7 @@ function CheckoutPage() {
   const fetchPay = useServerFn(getStorePayInfo);
   const submit = useServerFn(placeWebsiteOrder);
   const startPaykori = useServerFn(startPaykoriCheckout);
+  const verifyCoupon = useServerFn(checkCoupon);
   const { money, usd, currency } = usePrefs();
 
   const { data: product } = useQuery({
