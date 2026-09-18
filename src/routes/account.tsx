@@ -117,6 +117,29 @@ function Detail({ label, value, mono }: { label: string; value: string | null; m
   );
 }
 
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  tone = "default",
+}: {
+  icon: typeof ReceiptText;
+  label: string;
+  value: string | number;
+  tone?: "default" | "success" | "warn";
+}) {
+  const toneCls = { default: "text-primary", success: "text-emerald-500", warn: "text-amber-500" }[tone];
+  return (
+    <div className="rounded-xl border border-border bg-card p-4">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-medium text-muted-foreground">{label}</span>
+        <Icon className={cn("h-4 w-4", toneCls)} />
+      </div>
+      <div className="mt-2 text-2xl font-semibold">{value}</div>
+    </div>
+  );
+}
+
 function MyOrders() {
   const fetchOrders = useServerFn(listMyOrders);
   const { data, isLoading } = useQuery({ queryKey: ["my-orders"], queryFn: () => fetchOrders() });
