@@ -49,6 +49,7 @@ const CURRENCY_FLAG: Record<Currency, string> = {
 import { useT } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useSiteContent } from "@/lib/use-site-content";
+import { useCart } from "@/lib/cart";
 import { siteContacts, sitePayments, type SiteLink } from "@/lib/site-content";
 import { Clock } from "lucide-react";
 
@@ -196,6 +197,7 @@ function FooterColumn({ title, links }: { title: string; links: SiteLink[] }) {
 
 export function StoreShell({ children }: { children: ReactNode }) {
   const signedIn = useSignedIn();
+  const { count: cartCount } = useCart();
   const t = useT();
   const { site, v, links } = useSiteContent();
   const [showTop, setShowTop] = useState(false);
@@ -246,7 +248,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
             <ThemeToggle />
             {signedIn ? (
               <Link
-                to="/store"
+                to="/account"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 aria-label={t("My account")}
               >
@@ -254,7 +256,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
               </Link>
             ) : (
               <Link
-                to="/store"
+                to="/auth"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 aria-label={t("Log in")}
               >
@@ -262,18 +264,23 @@ export function StoreShell({ children }: { children: ReactNode }) {
               </Link>
             )}
             <Link
-              to="/store"
+              to="/track"
               className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               aria-label={t("Track order")}
             >
               <PackageSearch className="h-4 w-4" />
             </Link>
             <Link
-              to="/store"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              aria-label={t("Open the store")}
+              to="/cart"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              aria-label={t("Cart")}
             >
               <ShoppingCart className="h-4 w-4" />
+              {cartCount > 0 ? (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                  {cartCount}
+                </span>
+              ) : null}
             </Link>
           </div>
 
@@ -367,14 +374,14 @@ export function StoreShell({ children }: { children: ReactNode }) {
                       <Search className="h-4 w-4 text-muted-foreground" /> {t("Search")}
                     </Link>
                     <Link
-                      to="/store"
+                      to="/cart"
                       onClick={() => setMenuOpen(false)}
                       className="inline-flex items-center gap-2 rounded-xl border border-border bg-secondary/50 px-3 py-2.5 text-sm font-medium"
                     >
-                      <ShoppingCart className="h-4 w-4 text-muted-foreground" /> {t("Cart")}
+                      <ShoppingCart className="h-4 w-4 text-muted-foreground" /> {t("Cart")}{cartCount > 0 ? ` (${cartCount})` : ""}
                     </Link>
                     <Link
-                      to="/store"
+                      to="/track"
                       onClick={() => setMenuOpen(false)}
                       className="inline-flex items-center gap-2 rounded-xl border border-border bg-secondary/50 px-3 py-2.5 text-sm font-medium"
                     >
@@ -382,7 +389,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
                     </Link>
                     {signedIn ? (
                       <Link
-                        to="/store"
+                        to="/account"
                         onClick={() => setMenuOpen(false)}
                         className="inline-flex items-center gap-2 rounded-xl border border-border bg-secondary/50 px-3 py-2.5 text-sm font-medium"
                       >
@@ -390,7 +397,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
                       </Link>
                     ) : (
                       <Link
-                        to="/store"
+                        to="/auth"
                         onClick={() => setMenuOpen(false)}
                         className="inline-flex items-center gap-2 rounded-xl border border-border bg-secondary/50 px-3 py-2.5 text-sm font-medium"
                       >
