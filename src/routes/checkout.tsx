@@ -493,7 +493,15 @@ function CheckoutPage() {
               <div className="space-y-4">
                 <div className="space-y-1">
                   <Label>Transaction ID</Label>
-                  <Input value={txid} onChange={(e) => setTxid(e.target.value)} placeholder="Paste TXID / Binance order id" />
+                  <Input
+                    value={txid}
+                    onChange={(e) => {
+                      setTxid(e.target.value);
+                      setSubmitError(null);
+                    }}
+                    placeholder="Paste TXID / Binance order id"
+                    aria-invalid={!txid.trim() && !!submitError}
+                  />
                   <p className="text-xs text-muted-foreground">
                     We verify the transaction automatically and deliver to {email || "your email"}.
                   </p>
@@ -506,13 +514,19 @@ function CheckoutPage() {
                     <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Track your order any time from the tracking page
                   </li>
                 </ul>
+                {submitError ? (
+                  <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+                    <p className="font-semibold">Your order was not placed</p>
+                    <p className="mt-1 text-xs">{submitError}</p>
+                  </div>
+                ) : null}
                 <div className="flex gap-3">
                   <Button variant="outline" onClick={() => go("pay")}>
                     <ArrowLeft className="h-4 w-4" /> Back
                   </Button>
                   <Button
                     className="flex-1"
-                    disabled={!product || !name.trim() || !email.trim() || !txid.trim() || mut.isPending}
+                    disabled={!product || !txid.trim() || !!stockError || mut.isPending}
                     onClick={() => mut.mutate()}
                   >
                     {mut.isPending ? "Placing order…" : `Place order · ${priceTag(total)}`}
