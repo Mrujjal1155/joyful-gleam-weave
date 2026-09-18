@@ -25,6 +25,7 @@ import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
 import { Route as AdminProductsRouteImport } from './routes/admin/products'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as AdminSiteRouteImport } from './routes/admin/site'
+import { Route as AdminSupportRouteImport } from './routes/admin/support'
 import { Route as OrderConfirmationRouteImport } from './routes/order.confirmation'
 import { Route as StoreIndexRouteImport } from './routes/store.index'
 import { Route as StoreIdRouteImport } from './routes/store.$id'
@@ -112,6 +113,11 @@ const AdminSiteRoute = AdminSiteRouteImport.update({
   path: '/site',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminSupportRoute = AdminSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const OrderConfirmationRoute = OrderConfirmationRouteImport.update({
   id: '/order/confirmation',
   path: '/order/confirmation',
@@ -159,6 +165,7 @@ export interface FileRoutesByFullPath {
   '/admin/products': typeof AdminProductsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/site': typeof AdminSiteRoute
+  '/admin/support': typeof AdminSupportRoute
   '/order/confirmation': typeof OrderConfirmationRoute
   '/store/$id': typeof StoreIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -182,6 +189,7 @@ export interface FileRoutesByTo {
   '/admin/products': typeof AdminProductsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/site': typeof AdminSiteRoute
+  '/admin/support': typeof AdminSupportRoute
   '/order/confirmation': typeof OrderConfirmationRoute
   '/store/$id': typeof StoreIdRoute
   '/admin': typeof AdminIndexRoute
@@ -207,6 +215,7 @@ export interface FileRoutesById {
   '/admin/products': typeof AdminProductsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/site': typeof AdminSiteRoute
+  '/admin/support': typeof AdminSupportRoute
   '/order/confirmation': typeof OrderConfirmationRoute
   '/store/$id': typeof StoreIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/admin/products'
     | '/admin/settings'
     | '/admin/site'
+    | '/admin/support'
     | '/order/confirmation'
     | '/store/$id'
     | '/admin/'
@@ -256,6 +266,7 @@ export interface FileRouteTypes {
     | '/admin/products'
     | '/admin/settings'
     | '/admin/site'
+    | '/admin/support'
     | '/order/confirmation'
     | '/store/$id'
     | '/admin'
@@ -280,6 +291,7 @@ export interface FileRouteTypes {
     | '/admin/products'
     | '/admin/settings'
     | '/admin/site'
+    | '/admin/support'
     | '/order/confirmation'
     | '/store/$id'
     | '/admin/'
@@ -419,6 +431,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSiteRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/support': {
+      id: '/admin/support'
+      path: '/support'
+      fullPath: '/admin/support'
+      preLoaderRoute: typeof AdminSupportRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/order/confirmation': {
       id: '/order/confirmation'
       path: '/order/confirmation'
@@ -473,6 +492,7 @@ interface AdminRouteRouteChildren {
   AdminProductsRoute: typeof AdminProductsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSiteRoute: typeof AdminSiteRoute
+  AdminSupportRoute: typeof AdminSupportRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -485,6 +505,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminProductsRoute: AdminProductsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminSiteRoute: AdminSiteRoute,
+  AdminSupportRoute: AdminSupportRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 

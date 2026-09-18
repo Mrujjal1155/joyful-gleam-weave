@@ -50,7 +50,7 @@ function AdminSupportPage() {
   const active = tickets.find((t) => t.id === activeId) ?? null;
 
   return (
-    <AdminShell title="Support" description="Live tickets from customers with an account.">
+    <AdminShell title="Support" subtitle="Live tickets from customers with an account.">
       <div className="grid gap-4 lg:grid-cols-[340px,1fr]">
         <Card className="rounded-2xl">
           <CardHeader>
