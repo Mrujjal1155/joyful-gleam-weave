@@ -21,6 +21,7 @@ import {
   UserRound,
   Check,
 } from "lucide-react";
+import { LiveOrders } from "@/components/LiveOrders";
 import { BrandLogo } from "@/components/BrandLogo";
 import { SiteIcons } from "@/components/SiteIcons";
 import { supabase } from "@/integrations/supabase/client";
@@ -405,6 +406,8 @@ export function StoreShell({ children }: { children: ReactNode }) {
       </header>
 
       <main className="flex-1">{children}</main>
+
+      <LiveOrders />
 
       <footer className="border-t border-border/70 bg-background pb-24 lg:pb-0">
         <div className="mx-auto max-w-7xl px-6 py-14">
