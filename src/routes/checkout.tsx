@@ -55,6 +55,11 @@ export const Route = createFileRoute("/checkout")({
     id: String(search["id"] ?? ""),
     qty: Math.max(1, Math.min(20, Math.floor(Number(search["qty"] ?? 1) || 1))),
     step: (STEPS.includes(search["step"] as Step) ? (search["step"] as Step) : "details") as Step,
+    // Admin-only preview override for the order theme; does not change stored data.
+    theme: (search["theme"] === "wizard" ? "wizard" : search["theme"] === "default" ? "default" : "") as
+      | "wizard"
+      | "default"
+      | "",
   }),
   component: CheckoutPage,
 });
