@@ -2,10 +2,16 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Clock, CreditCard, Mail, Minus, Plus, ShieldCheck, Wallet, Zap } from "lucide-react";
+import { ArrowLeft, Clock, CreditCard, Mail, Minus, Plus, ShieldCheck, TicketPercent, Wallet, Zap } from "lucide-react";
 import { toast } from "sonner";
 
-import { getStorePayInfo, placeWebsiteOrder, startPaykoriCheckout, type StoreProduct } from "@/lib/store.functions";
+import {
+  checkCoupon,
+  getStorePayInfo,
+  placeWebsiteOrder,
+  startPaykoriCheckout,
+  type StoreProduct,
+} from "@/lib/store.functions";
 import { StoreShell } from "@/components/StoreShell";
 import { ProductImage } from "@/components/ProductImage";
 import { Button } from "@/components/ui/button";
