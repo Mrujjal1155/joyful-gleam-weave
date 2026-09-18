@@ -253,6 +253,7 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          image_url: string | null
           sender: string
           ticket_id: string
           user_id: string | null
@@ -261,6 +262,7 @@ export type Database = {
           body: string
           created_at?: string
           id?: string
+          image_url?: string | null
           sender?: string
           ticket_id: string
           user_id?: string | null
@@ -269,6 +271,7 @@ export type Database = {
           body?: string
           created_at?: string
           id?: string
+          image_url?: string | null
           sender?: string
           ticket_id?: string
           user_id?: string | null
@@ -288,6 +291,7 @@ export type Database = {
           created_at: string
           email: string
           id: string
+          order_id: string | null
           order_no: string | null
           status: string
           subject: string
@@ -298,6 +302,7 @@ export type Database = {
           created_at?: string
           email: string
           id?: string
+          order_id?: string | null
           order_no?: string | null
           status?: string
           subject: string
@@ -308,6 +313,7 @@ export type Database = {
           created_at?: string
           email?: string
           id?: string
+          order_id?: string | null
           order_no?: string | null
           status?: string
           subject?: string
