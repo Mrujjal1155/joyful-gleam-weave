@@ -55,17 +55,15 @@ function SidebarContent({
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2 border-b border-border px-4 py-4">
-        <BrandLogo
-          src={brandLogo}
-          name={brandName}
-          className="h-8 w-8 shrink-0 rounded-lg object-contain"
-          textClassName="text-xs"
-        />
-        <div className="min-w-0">
-          <div className="truncate text-sm font-semibold">My Account</div>
-          <div className="truncate text-[11px] text-muted-foreground">{brandName}</div>
-        </div>
+      <div className="border-b border-border px-4 py-4">
+        <Link to="/" onClick={onNavigate} aria-label={brandName}>
+          <BrandLogo
+            src={brandLogo}
+            name={brandName}
+            className="h-auto max-h-10 w-full rounded-lg object-contain"
+            textClassName="text-lg"
+          />
+        </Link>
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto p-3">
