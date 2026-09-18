@@ -233,6 +233,7 @@ export const saveProductOverride = createServerFn({ method: "POST" })
         hidden: z.boolean().optional(),
         featured: z.boolean().optional(),
         sort_order: z.number().int().nullable().optional(),
+        order_theme: z.enum(["default", "wizard"]).optional(),
       })
       .parse(input),
   )
