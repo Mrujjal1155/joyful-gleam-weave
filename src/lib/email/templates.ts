@@ -3,7 +3,7 @@
  * Each builder returns { subject, html, text } for the Resend helper.
  */
 
-const BRAND = "#6d5bd8";
+const BRAND = "#8B2BFF";
 const MUTED = "#6b7280";
 const BORDER = "#e5e7eb";
 
