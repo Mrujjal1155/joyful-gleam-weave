@@ -9,6 +9,7 @@ import {
   Coins,
   Globe,
   LayoutDashboard,
+  LifeBuoy,
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
@@ -32,6 +33,7 @@ const NAV_GROUPS = [
       { to: "/admin/categories", label: "Categories", icon: Shapes },
       { to: "/admin/orders", label: "Orders", icon: ReceiptText },
       { to: "/admin/coupons", label: "Coupons", icon: TicketPercent },
+      { to: "/admin/support", label: "Support", icon: LifeBuoy },
     ],
   },
   {

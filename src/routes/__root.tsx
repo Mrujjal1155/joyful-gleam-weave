@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "@/lib/i18n";
 import { PrefsProvider } from "@/lib/prefs";
+import { CartProvider } from "@/lib/cart";
 
 function NotFoundComponent() {
   return (
@@ -122,8 +123,10 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         <PrefsProvider>
-          <Outlet />
-          <Toaster position="top-center" richColors />
+          <CartProvider>
+            <Outlet />
+            <Toaster position="top-center" richColors />
+          </CartProvider>
         </PrefsProvider>
       </I18nProvider>
     </QueryClientProvider>
