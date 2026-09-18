@@ -74,6 +74,8 @@ export type StoreProduct = {
   details?: { label: string; value: string }[];
   important_note?: string | null;
   quick_guide?: string | null;
+  /** Checkout flow for this product: "default" or "wizard". */
+  order_theme?: string;
 };
 
 export type StoreCategory = { id: string; name: string; emoji?: string | null; icon_url?: string | null };
