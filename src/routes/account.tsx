@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { ChevronDown, LogOut, Plus } from "lucide-react";
+import { CheckCircle2, ChevronDown, Clock, Plus, ReceiptText, Wallet } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { listMyOrders } from "@/lib/account.functions";
@@ -80,21 +80,9 @@ function AccountPage() {
   return (
     <AccountShell
       title={tab === "orders" ? "My orders" : "Support tickets"}
-      subtitle={email}
       tab={tab}
       onTab={setTab}
-      actions={
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={async () => {
-            await supabase.auth.signOut();
-            void navigate({ to: "/" });
-          }}
-        >
-          <LogOut className="h-4 w-4" /> Sign out
-        </Button>
-      }
+      userEmail={email}
     >
       {tab === "orders" ? <MyOrders /> : <SupportPanel userId={userId} email={email} />}
     </AccountShell>
@@ -129,6 +117,29 @@ function Detail({ label, value, mono }: { label: string; value: string | null; m
   );
 }
 
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  tone = "default",
+}: {
+  icon: typeof ReceiptText;
+  label: string;
+  value: string | number;
+  tone?: "default" | "success" | "warn";
+}) {
+  const toneCls = { default: "text-primary", success: "text-emerald-500", warn: "text-amber-500" }[tone];
+  return (
+    <div className="rounded-xl border border-border bg-card p-4">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-medium text-muted-foreground">{label}</span>
+        <Icon className={cn("h-4 w-4", toneCls)} />
+      </div>
+      <div className="mt-2 text-2xl font-semibold">{value}</div>
+    </div>
+  );
+}
+
 function MyOrders() {
   const fetchOrders = useServerFn(listMyOrders);
   const { data, isLoading } = useQuery({ queryKey: ["my-orders"], queryFn: () => fetchOrders() });
@@ -148,25 +159,13 @@ function MyOrders() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Card className="rounded-2xl"><CardContent className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Total orders</p>
-          <p className="text-2xl font-extrabold">{totals.count}</p>
-        </CardContent></Card>
-        <Card className="rounded-2xl"><CardContent className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Completed</p>
-          <p className="text-2xl font-extrabold text-primary">{totals.completed}</p>
-        </CardContent></Card>
-        <Card className="rounded-2xl"><CardContent className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Pending</p>
-          <p className="text-2xl font-extrabold text-warning">{totals.pending}</p>
-        </CardContent></Card>
-        <Card className="rounded-2xl"><CardContent className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Total spent</p>
-          <p className="text-2xl font-extrabold">${totals.spent.toFixed(2)}</p>
-        </CardContent></Card>
+        <StatCard icon={ReceiptText} label="Total orders" value={totals.count} />
+        <StatCard icon={CheckCircle2} label="Completed" value={totals.completed} tone="success" />
+        <StatCard icon={Clock} label="Pending" value={totals.pending} tone="warn" />
+        <StatCard icon={Wallet} label="Total spent" value={`$${totals.spent.toFixed(2)}`} />
       </div>
 
-      <Card className="rounded-2xl">
+      <Card className="rounded-xl">
         <CardHeader>
           <CardTitle>Order history</CardTitle>
           <CardDescription>Every order placed with your account email — tap one to see full details.</CardDescription>
