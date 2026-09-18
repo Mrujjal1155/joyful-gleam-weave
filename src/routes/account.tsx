@@ -1,9 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { LogOut, Plus } from "lucide-react";
+import { ChevronDown, LogOut, Plus } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { listMyOrders } from "@/lib/account.functions";
@@ -101,47 +101,171 @@ function AccountPage() {
   );
 }
 
+function formatStatus(status: string) {
+  return status.replace(/_/g, " ");
+}
+
+function formatMethod(method: string | null) {
+  if (!method) return "—";
+  return method.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function formatContent(value: unknown): string | null {
+  if (value == null) return null;
+  if (typeof value === "string") return value;
+  try {
+    return JSON.stringify(value, null, 2);
+  } catch {
+    return String(value);
+  }
+}
+
+function Detail({ label, value, mono }: { label: string; value: string | null; mono?: boolean }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className={cn("truncate text-sm font-medium", mono && "font-mono text-xs")}>{value || "—"}</p>
+    </div>
+  );
+}
+
 function MyOrders() {
   const fetchOrders = useServerFn(listMyOrders);
   const { data, isLoading } = useQuery({ queryKey: ["my-orders"], queryFn: () => fetchOrders() });
   const orders = data?.orders ?? [];
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  const totals = useMemo(() => {
+    const paid = orders.filter((o) => o.status === "paid" || o.status === "completed" || o.status === "delivered");
+    return {
+      count: orders.length,
+      spent: paid.reduce((s, o) => s + o.total, 0),
+      completed: paid.length,
+      pending: orders.filter((o) => o.status === "pending").length,
+    };
+  }, [orders]);
 
   return (
-    <Card className="rounded-2xl">
-      <CardHeader>
-        <CardTitle>My orders</CardTitle>
-        <CardDescription>Every order placed with your account email.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
-        ) : orders.length === 0 ? (
-          <div className="space-y-3 py-6 text-center">
-            <p className="text-sm text-muted-foreground">No orders yet.</p>
-            <Button asChild size="sm">
-              <Link to="/store">Browse products</Link>
-            </Button>
-          </div>
-        ) : (
-          orders.map((o) => (
-            <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-secondary/30 p-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold">{o.product_name} × {o.quantity}</p>
-                <p className="text-xs text-muted-foreground">
-                  {o.order_no} · {new Date(o.created_at).toLocaleString()}
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-sm font-bold text-primary">${o.total.toFixed(2)}</span>
-                <span className="rounded-full bg-primary/15 px-3 py-1 text-[11px] font-bold uppercase text-primary">
-                  {o.status}
-                </span>
-              </div>
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Card className="rounded-2xl"><CardContent className="p-4">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Total orders</p>
+          <p className="text-2xl font-extrabold">{totals.count}</p>
+        </CardContent></Card>
+        <Card className="rounded-2xl"><CardContent className="p-4">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Completed</p>
+          <p className="text-2xl font-extrabold text-primary">{totals.completed}</p>
+        </CardContent></Card>
+        <Card className="rounded-2xl"><CardContent className="p-4">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Pending</p>
+          <p className="text-2xl font-extrabold text-warning">{totals.pending}</p>
+        </CardContent></Card>
+        <Card className="rounded-2xl"><CardContent className="p-4">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Total spent</p>
+          <p className="text-2xl font-extrabold">${totals.spent.toFixed(2)}</p>
+        </CardContent></Card>
+      </div>
+
+      <Card className="rounded-2xl">
+        <CardHeader>
+          <CardTitle>Order history</CardTitle>
+          <CardDescription>Every order placed with your account email — tap one to see full details.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {isLoading ? (
+            <p className="text-sm text-muted-foreground">Loading…</p>
+          ) : orders.length === 0 ? (
+            <div className="space-y-3 py-6 text-center">
+              <p className="text-sm text-muted-foreground">No orders yet.</p>
+              <Button asChild size="sm">
+                <Link to="/store">Browse products</Link>
+              </Button>
             </div>
-          ))
-        )}
-      </CardContent>
-    </Card>
+          ) : (
+            orders.map((o) => {
+              const open = openId === o.id;
+              const delivered = formatContent(o.delivered_content);
+              const canTrack = o.status !== "pending" && o.status !== "failed" && o.status !== "cancelled";
+              return (
+                <div key={o.id} className="rounded-xl border border-border bg-secondary/30">
+                  <button
+                    type="button"
+                    onClick={() => setOpenId(open ? null : o.id)}
+                    className="flex w-full flex-wrap items-center justify-between gap-2 p-3 text-left"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold">
+                        {o.product_name} × {o.quantity}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {o.order_no} · {new Date(o.created_at).toLocaleString()}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-bold text-primary">${o.total.toFixed(2)}</span>
+                      <span className="rounded-full bg-primary/15 px-3 py-1 text-[11px] font-bold uppercase text-primary">
+                        {formatStatus(o.status)}
+                      </span>
+                      <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
+                    </div>
+                  </button>
+
+                  {open && (
+                    <div className="space-y-4 border-t border-border p-4">
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                        <Detail label="Order ID" value={o.order_no} mono />
+                        <Detail label="Product" value={o.product_name} />
+                        <Detail label="Quantity" value={String(o.quantity)} />
+                        <Detail label="Unit price" value={`$${o.unit_price.toFixed(2)}`} />
+                        <Detail label="Discount" value={o.discount > 0 ? `-$${o.discount.toFixed(2)}` : "—"} />
+                        <Detail label="Coupon" value={o.coupon_code} mono />
+                        <Detail label="Total" value={`$${o.total.toFixed(2)}`} />
+                        <Detail label="Status" value={formatStatus(o.status)} />
+                        <Detail label="Payment method" value={formatMethod(o.payment_method)} />
+                        <Detail label="Transaction ID" value={o.txid} mono />
+                        <Detail label="Ordered at" value={new Date(o.created_at).toLocaleString()} />
+                        <Detail label="Paid at" value={o.paid_at ? new Date(o.paid_at).toLocaleString() : null} />
+                        <Detail label="Name" value={o.customer_name} />
+                        <Detail label="Email" value={o.customer_email} />
+                      </div>
+                      {o.notes && (
+                        <div className="rounded-lg border border-border bg-background/60 p-3">
+                          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Notes</p>
+                          <p className="whitespace-pre-wrap text-sm">{o.notes}</p>
+                        </div>
+                      )}
+                      {delivered && (
+                        <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
+                          <p className="text-[11px] font-bold uppercase tracking-wide text-primary">Delivered content</p>
+                          <pre className="mt-1 whitespace-pre-wrap break-all font-mono text-xs">{delivered}</pre>
+                        </div>
+                      )}
+                      <div className="flex flex-wrap gap-2">
+                        <Button asChild variant="secondary" size="sm">
+                          <Link to="/track" search={{ order: o.order_no }}>Track order</Link>
+                        </Button>
+                        {canTrack && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              void navigator.clipboard?.writeText(o.order_no);
+                              toast.success("Order ID copied");
+                            }}
+                          >
+                            Copy order ID
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 
