@@ -845,3 +845,96 @@ export const saveCategoryIcon = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true as const };
   });
+
+/* ─── coupons ─────────────────────────────────────────────── */
+
+export type AdminCoupon = {
+  id: string;
+  code: string;
+  discount_type: string;
+  discount_value: number;
+  min_total: number;
+  max_uses: number | null;
+  used_count: number;
+  product_id: string | null;
+  note: string | null;
+  active: boolean;
+  expires_at: string | null;
+  created_at: string;
+};
+
+const couponInput = z.object({
+  id: z.string().uuid().optional(),
+  code: z.string().min(3).max(40),
+  discount_type: z.enum(["percent", "fixed"]),
+  discount_value: z.number().positive(),
+  min_total: z.number().min(0).default(0),
+  max_uses: z.number().int().min(1).nullable().optional(),
+  product_id: z.string().max(200).nullable().optional(),
+  note: z.string().max(300).nullable().optional(),
+  active: z.boolean().default(true),
+  expires_at: z.string().nullable().optional(),
+});
+
+/** All coupon codes, newest first. */
+export const listCoupons = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = await assertAdmin(context.userId);
+    const { data, error } = await db
+      .from("coupons")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return { coupons: (data ?? []) as unknown as AdminCoupon[] };
+  });
+
+/** Create or update one coupon. */
+export const saveCoupon = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => couponInput.parse(input))
+  .handler(async ({ data, context }) => {
+    const db = await assertAdmin(context.userId);
+    const row = {
+      code: data.code.trim().toUpperCase(),
+      discount_type: data.discount_type,
+      discount_value: data.discount_value,
+      min_total: data.min_total ?? 0,
+      max_uses: data.max_uses ?? null,
+      product_id: data.product_id?.trim() ? data.product_id.trim() : null,
+      note: data.note?.trim() ? data.note.trim() : null,
+      active: data.active,
+      expires_at: data.expires_at?.trim() ? new Date(data.expires_at).toISOString() : null,
+    };
+    const q = data.id
+      ? db.from("coupons").update(row).eq("id", data.id)
+      : db.from("coupons").insert(row);
+    const { error } = await q;
+    if (error) {
+      throw new Error(
+        error.code === "23505" ? "That coupon code already exists." : error.message,
+      );
+    }
+    return { ok: true as const };
+  });
+
+/** Turn a coupon on or off without deleting it. */
+export const toggleCoupon = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid(), active: z.boolean() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const db = await assertAdmin(context.userId);
+    const { error } = await db.from("coupons").update({ active: data.active }).eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
+  });
+
+export const deleteCoupon = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const db = await assertAdmin(context.userId);
+    const { error } = await db.from("coupons").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
+  });
