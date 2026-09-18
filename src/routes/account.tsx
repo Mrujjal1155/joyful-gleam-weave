@@ -152,6 +152,9 @@ function SupportPanel({ userId, email }: { userId: string; email: string }) {
   const [subject, setSubject] = useState("");
   const [orderNo, setOrderNo] = useState("");
   const [body, setBody] = useState("");
+  const fetchOrders = useServerFn(listMyOrders);
+  const { data: ordersData } = useQuery({ queryKey: ["my-orders"], queryFn: () => fetchOrders() });
+  const myOrders = ordersData?.orders ?? [];
 
   async function loadTickets() {
     const { data } = await supabase
