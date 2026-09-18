@@ -108,6 +108,7 @@ function AdminSupportPage() {
                 {active.status === "closed" ? "Reopen ticket" : "Close ticket"}
               </Button>
             </div>
+            {active.order_no ? <OrderDetails orderNo={active.order_no} /> : null}
             <TicketChat ticketId={active.id} userId={userId} sender="admin" />
           </div>
         ) : (
