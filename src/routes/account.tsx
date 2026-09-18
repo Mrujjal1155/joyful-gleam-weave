@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { ChevronDown, LogOut, Plus } from "lucide-react";
+import { CheckCircle2, ChevronDown, Clock, Plus, ReceiptText, Wallet } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { listMyOrders } from "@/lib/account.functions";
@@ -80,21 +80,9 @@ function AccountPage() {
   return (
     <AccountShell
       title={tab === "orders" ? "My orders" : "Support tickets"}
-      subtitle={email}
       tab={tab}
       onTab={setTab}
-      actions={
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={async () => {
-            await supabase.auth.signOut();
-            void navigate({ to: "/" });
-          }}
-        >
-          <LogOut className="h-4 w-4" /> Sign out
-        </Button>
-      }
+      userEmail={email}
     >
       {tab === "orders" ? <MyOrders /> : <SupportPanel userId={userId} email={email} />}
     </AccountShell>
