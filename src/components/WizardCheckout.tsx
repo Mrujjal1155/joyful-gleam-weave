@@ -37,6 +37,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
   const fetchPay = useServerFn(getStorePayInfo);
   const submit = useServerFn(placeWebsiteOrder);
   const startPaykori = useServerFn(startPaykoriCheckout);
+  const verifyCoupon = useServerFn(checkCoupon);
   const { money } = usePrefs();
 
   const { data: pay } = useQuery({ queryKey: ["store-pay"], queryFn: () => fetchPay() });
