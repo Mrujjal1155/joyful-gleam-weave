@@ -124,7 +124,7 @@ export function AccountShell({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { dark, setDark } = useTheme();
+  const { theme, toggle } = useTheme();
   const { v } = useSiteContent();
   const brandLogo = v("site_brand_logo");
   const brandName = v("site_brand_name") || "lovableCredit.com";
@@ -164,8 +164,8 @@ export function AccountShell({
           </Sheet>
           <h1 className="truncate text-base font-semibold sm:text-lg">{title}</h1>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            <Button variant="ghost" size="icon" aria-label="Theme" onClick={() => setDark(!dark)}>
-              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            <Button variant="ghost" size="icon" aria-label="Theme" onClick={toggle}>
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
             {actions}
             {email && (
