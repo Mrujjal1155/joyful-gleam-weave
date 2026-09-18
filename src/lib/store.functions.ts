@@ -542,3 +542,45 @@ export const getOrderConfirmation = createServerFn({ method: "GET" })
 
     return { ok: true as const, error: null, order };
   });
+
+/**
+ * Public "live orders" ticker for the storefront footer.
+ * Privacy: emails are masked server-side and no order number, transaction id,
+ * customer name, amount or delivered content ever leaves the server.
+ */
+function maskEmail(raw: string | null | undefined) {
+  const email = String(raw ?? "").trim();
+  const at = email.indexOf("@");
+  if (at < 1) return "g***@gmail.com";
+  const local = email.slice(0, at);
+  const domain = email.slice(at + 1);
+  return `${local.slice(0, 2)}***@${domain}`;
+}
+
+export type LiveOrderItem = {
+  id: string;
+  email: string;
+  product: string;
+  quantity: number;
+  created_at: string;
+  state: "done" | "timeout";
+};
+
+export const listLiveOrders = createServerFn({ method: "GET" }).handler(async () => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin
+    .from("orders")
+    .select("id, customer_email, product_name, quantity, status, created_at")
+    .order("created_at", { ascending: false })
+    .limit(12);
+  if (error || !data) return { items: [] as LiveOrderItem[] };
+  const items: LiveOrderItem[] = data.map((o) => ({
+    id: String(o.id),
+    email: maskEmail(o.customer_email),
+    product: String(o.product_name ?? ""),
+    quantity: Number(o.quantity ?? 1),
+    created_at: String(o.created_at),
+    state: ["paid", "delivered", "completed"].includes(String(o.status)) ? "done" : "timeout",
+  }));
+  return { items };
+});

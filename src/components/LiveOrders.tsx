@@ -1,0 +1,87 @@
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Activity, CheckCircle2, Clock, Package, TrendingUp } from "lucide-react";
+
+import { listLiveOrders } from "@/lib/store.functions";
+
+function timeAgo(iso: string) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const m = Math.max(1, Math.floor(diff / 60000));
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  const d = Math.floor(h / 24);
+  return `${d}d ago`;
+}
+
+/**
+ * Footer "live orders" feed. Reads a server function that returns only masked
+ * emails, the product name and a coarse state — never full customer data.
+ */
+export function LiveOrders() {
+  const fetchLive = useServerFn(listLiveOrders);
+  const { data } = useQuery({
+    queryKey: ["live-orders"],
+    queryFn: () => fetchLive(),
+    refetchInterval: 60_000,
+  });
+
+  const items = data?.items ?? [];
+  if (!items.length) return null;
+
+  return (
+    <section className="border-t border-border/70 bg-background py-14">
+      <div className="mx-auto max-w-3xl px-4">
+        <div className="flex flex-col items-center text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-success/40 bg-success/10 px-4 py-1.5 text-xs font-semibold text-success">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-70" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
+            </span>
+            <TrendingUp className="h-3.5 w-3.5" /> লাইভ অর্ডার চলছে
+          </span>
+          <h2 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">
+            এইমাত্র <span className="text-primary">অর্ডার হচ্ছে</span>
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">অন্যরা নিচ্ছে — আপনি কি পিছিয়ে থাকবেন?</p>
+        </div>
+
+        <ul className="mt-8 space-y-3">
+          {items.map((o) => (
+            <li
+              key={o.id}
+              className="flex items-center gap-3 rounded-2xl border border-border/70 bg-card px-4 py-3 transition-colors hover:border-primary/40"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <Package className="h-4.5 w-4.5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">
+                  {o.email} <span className="text-muted-foreground">·</span>{" "}
+                  <span className="text-primary">
+                    {o.product}
+                    {o.quantity > 1 ? ` ×${o.quantity}` : ""}
+                  </span>
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{timeAgo(o.created_at)}</p>
+              </div>
+              {o.state === "done" ? (
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-success/40 bg-success/10 px-3 py-1.5 text-xs font-semibold text-success">
+                  <CheckCircle2 className="h-3.5 w-3.5" /> সম্পন্ন
+                </span>
+              ) : (
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-muted/40 px-3 py-1.5 text-xs font-semibold text-muted-foreground">
+                  <Clock className="h-3.5 w-3.5" /> টাইম আউট
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
+          <Activity className="h-3.5 w-3.5" /> গোপনীয়তার জন্য ইমেইল আংশিক লুকানো — কোনো ব্যক্তিগত তথ্য প্রকাশ করা হয় না
+        </p>
+      </div>
+    </section>
+  );
+}
