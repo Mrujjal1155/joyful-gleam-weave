@@ -162,6 +162,8 @@ export type AdminProduct = {
   featured: boolean;
   sort_order: number | null;
   selling_price: number;
+  /** Which checkout flow this product uses: "default" or "wizard". */
+  order_theme: string;
 };
 
 export const listAdminProducts = createServerFn({ method: "GET" })
@@ -204,6 +206,7 @@ export const listAdminProducts = createServerFn({ method: "GET" })
         featured: o?.featured ?? false,
         sort_order: o?.sort_order ?? null,
         selling_price: selling,
+        order_theme: (o as { order_theme?: string } | undefined)?.order_theme ?? "default",
       };
     });
 
