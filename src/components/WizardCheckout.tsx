@@ -293,6 +293,55 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                   <span className="text-sm text-muted-foreground">ইমেইল</span>
                   <span className="truncate text-sm">{email}</span>
                 </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm text-muted-foreground">সাবটোটাল</span>
+                  <span className="text-sm">{money(subtotal)}</span>
+                </div>
+
+                {/* coupon */}
+                <div className="space-y-1.5 border-t border-border/60 pt-3">
+                  <div className="flex gap-2">
+                    <Input
+                      value={coupon}
+                      onChange={(e) => {
+                        setCoupon(e.target.value.toUpperCase());
+                        setCouponError(null);
+                      }}
+                      placeholder="কুপন কোড থাকলে দিন"
+                      className="h-12 rounded-2xl"
+                      disabled={!!applied}
+                    />
+                    {applied ? (
+                      <Button
+                        variant="outline"
+                        className="h-12 rounded-2xl"
+                        onClick={() => {
+                          setApplied(null);
+                          setCoupon("");
+                        }}
+                      >
+                        বাতিল
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        className="h-12 rounded-2xl"
+                        disabled={!coupon.trim() || couponMut.isPending}
+                        onClick={() => couponMut.mutate()}
+                      >
+                        <TicketPercent className="h-4 w-4" /> {couponMut.isPending ? "…" : "প্রয়োগ"}
+                      </Button>
+                    )}
+                  </div>
+                  {couponError ? <p className="text-xs text-destructive">{couponError}</p> : null}
+                  {applied ? (
+                    <p className="flex items-center justify-between text-xs font-semibold text-success">
+                      <span>কুপন {applied.code}</span>
+                      <span>− {money(discount)}</span>
+                    </p>
+                  ) : null}
+                </div>
+
                 <div className="flex items-center justify-between border-t border-border/60 pt-3">
                   <span className="font-bold">সর্বমোট</span>
                   <span className="text-2xl font-extrabold text-primary">{money(total)}</span>
