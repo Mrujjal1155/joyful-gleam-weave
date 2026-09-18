@@ -39,7 +39,7 @@ function TrackPage() {
   const { v } = useSiteContent();
   const whatsapp = v("site_whatsapp");
   const { order: orderParam } = Route.useSearch();
-  const [orderNo, setOrderNo] = useState(orderParam);
+  const [orderNo, setOrderNo] = useState(orderParam ?? "");
   const [email, setEmail] = useState("");
 
   const m = useMutation({
