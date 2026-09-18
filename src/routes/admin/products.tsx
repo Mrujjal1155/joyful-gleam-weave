@@ -155,6 +155,7 @@ function ProductsPage() {
           hidden: !p.hidden,
           featured: p.featured,
           sort_order: p.sort_order,
+          order_theme: p.order_theme === "wizard" ? "wizard" : "default",
         },
       });
       void refresh();
