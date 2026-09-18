@@ -37,10 +37,10 @@ function SidebarContent({
   brandLogo,
   brandName,
 }: {
-  tab?: AccountTab;
-  onTab?: (tab: AccountTab) => void;
-  onNavigate?: () => void;
-  brandLogo?: string | null;
+  tab?: AccountTab | undefined;
+  onTab?: ((tab: AccountTab) => void) | undefined;
+  onNavigate?: (() => void) | undefined;
+  brandLogo?: string | null | undefined;
   brandName: string;
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
