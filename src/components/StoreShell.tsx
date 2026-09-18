@@ -569,12 +569,17 @@ export function StoreShell({ children }: { children: ReactNode }) {
             Products
           </Link>
           <Link
-            to="/store"
-            className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${
-              pathname.startsWith("/track") ? "text-primary" : "text-muted-foreground"
+            to="/cart"
+            className={`relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${
+              pathname.startsWith("/cart") ? "text-primary" : "text-muted-foreground"
             }`}
           >
             <ShoppingCart className="h-5 w-5" />
+            {cartCount > 0 ? (
+              <span className="absolute right-4 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                {cartCount}
+              </span>
+            ) : null}
             Cart
           </Link>
           <button

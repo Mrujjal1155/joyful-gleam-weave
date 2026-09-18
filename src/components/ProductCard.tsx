@@ -4,6 +4,8 @@ import { ProductImage } from "@/components/ProductImage";
 import { Button } from "@/components/ui/button";
 import { usePrefs } from "@/lib/prefs";
 import { useT } from "@/lib/i18n";
+import { useCart } from "@/lib/cart";
+import { toast } from "sonner";
 
 export type StoreProduct = {
   id: string;
@@ -30,6 +32,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
   const t = useT();
   const off = discountPct(product);
   const { money, usd, currency } = usePrefs();
+  const { add } = useCart();
   const auto = product.delivery_type === "auto";
   const sold = Number(product.sold ?? 0);
 
@@ -95,6 +98,18 @@ export function ProductCard({ product }: { product: StoreProduct }) {
             <Link to="/store/$id" params={{ id: product.id }} search={{ buy: false }}>
               <Eye className="h-4 w-4" /> {t("View Details")}
             </Link>
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            className="shrink-0 rounded-lg"
+            aria-label={t("Add to cart")}
+            onClick={() => {
+              add({ id: product.id, name: product.name, price: product.price, image_url: product.image_url ?? null });
+              toast.success(t("Added to cart"));
+            }}
+          >
+            <ShoppingCart className="h-4 w-4" />
           </Button>
           <span
             className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold ${
