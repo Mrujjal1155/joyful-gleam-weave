@@ -244,8 +244,43 @@ function SupportPanel({ userId, email }: { userId: string; email: string }) {
               <Input id="subject" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Order not delivered" />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="orderno">Order ID (optional)</Label>
-              <Input id="orderno" value={orderNo} onChange={(e) => setOrderNo(e.target.value)} placeholder="QX-XXXXXX" />
+              <Label>Which order is this about?</Label>
+              {myOrders.length === 0 ? (
+                <p className="rounded-xl border border-border bg-secondary/30 p-3 text-xs text-muted-foreground">
+                  No orders found on your account yet.
+                </p>
+              ) : (
+                <div className="max-h-60 space-y-2 overflow-y-auto pr-1">
+                  {myOrders.map((o) => (
+                    <button
+                      type="button"
+                      key={o.id}
+                      onClick={() => setOrderNo(orderNo === o.order_no ? "" : o.order_no)}
+                      className={cn(
+                        "flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors",
+                        orderNo === o.order_no
+                          ? "border-primary bg-primary/10"
+                          : "border-border bg-secondary/30 hover:border-primary/50",
+                      )}
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold">
+                          {o.product_name} × {o.quantity}
+                        </span>
+                        <span className="block text-xs text-muted-foreground">
+                          {o.order_no} · {new Date(o.created_at).toLocaleDateString()}
+                        </span>
+                      </span>
+                      <span className="shrink-0 rounded-full bg-primary/15 px-2.5 py-1 text-[10px] font-bold uppercase text-primary">
+                        {o.status}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Optional — pick the order you need help with, or leave it unselected.
+              </p>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="body">Message</Label>
