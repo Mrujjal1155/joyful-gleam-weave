@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { productionUrlFor } from "@/lib/site-url";
+import { useSiteContent } from "@/lib/use-site-content";
 
 export const Route = createFileRoute("/track")({
   head: () => ({
@@ -32,6 +33,8 @@ export const Route = createFileRoute("/track")({
 
 function TrackPage() {
   const lookup = useServerFn(getOrderConfirmation);
+  const { v } = useSiteContent();
+  const whatsapp = v("site_whatsapp");
   const [orderNo, setOrderNo] = useState("");
   const [email, setEmail] = useState("");
 
@@ -114,6 +117,25 @@ function TrackPage() {
             ) : null}
           </CardContent>
         </Card>
+        <div className="mt-6 rounded-2xl border border-border bg-secondary/30 p-5 text-sm">
+          <p className="font-bold">Need help?</p>
+          <p className="mt-1 text-muted-foreground">
+            Ordered as a guest? Message us on WhatsApp with your order number and we will sort it out. With an account
+            you can also open a live support ticket.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {whatsapp ? (
+              <Button asChild size="sm">
+                <a href={whatsapp} target="_blank" rel="noreferrer">
+                  Chat on WhatsApp
+                </a>
+              </Button>
+            ) : null}
+            <Button asChild size="sm" variant="secondary">
+              <Link to="/account">Support tickets</Link>
+            </Button>
+          </div>
+        </div>
       </div>
     </StoreShell>
   );
