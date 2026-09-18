@@ -2,10 +2,16 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Clock, CreditCard, Mail, Minus, Plus, ShieldCheck, Wallet, Zap } from "lucide-react";
+import { ArrowLeft, Clock, CreditCard, Mail, Minus, Plus, ShieldCheck, TicketPercent, Wallet, Zap } from "lucide-react";
 import { toast } from "sonner";
 
-import { getStorePayInfo, placeWebsiteOrder, startPaykoriCheckout, type StoreProduct } from "@/lib/store.functions";
+import {
+  checkCoupon,
+  getStorePayInfo,
+  placeWebsiteOrder,
+  startPaykoriCheckout,
+  type StoreProduct,
+} from "@/lib/store.functions";
 import { StoreShell } from "@/components/StoreShell";
 import { ProductImage } from "@/components/ProductImage";
 import { Button } from "@/components/ui/button";
@@ -31,6 +37,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
   const fetchPay = useServerFn(getStorePayInfo);
   const submit = useServerFn(placeWebsiteOrder);
   const startPaykori = useServerFn(startPaykoriCheckout);
+  const verifyCoupon = useServerFn(checkCoupon);
   const { money } = usePrefs();
 
   const { data: pay } = useQuery({ queryKey: ["store-pay"], queryFn: () => fetchPay() });
@@ -42,8 +49,29 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
   const [method, setMethod] = useState<string>("paykori");
   const [txid, setTxid] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(30 * 60);
+  const [coupon, setCoupon] = useState("");
+  const [applied, setApplied] = useState<{ code: string; discount: number; label: string } | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [touched, setTouched] = useState(false);
 
-  const total = Number(product.price) * qty;
+  const subtotal = Math.round(Number(product.price) * qty * 100) / 100;
+  const discount = applied ? Math.min(applied.discount, subtotal) : 0;
+  const total = Math.round((subtotal - discount) * 100) / 100;
+
+  const emailError = !email.trim()
+    ? "ইমেইল দিন।"
+    : !/\S+@\S+\.\S+/.test(email.trim())
+      ? "ইমেইল ঠিকানাটি সঠিক নয়।"
+      : null;
+  const stock = Number(product.stock ?? 0);
+  const autoDelivery = product.delivery_type === "auto";
+  const stockError =
+    autoDelivery && stock <= 0
+      ? "এই প্রোডাক্টটি এখন স্টকে নেই।"
+      : autoDelivery && qty > stock
+        ? `স্টকে আছে মাত্র ${stock} টি — পরিমাণ কমান।`
+        : null;
 
   const methods = useMemo(
     () =>
@@ -70,25 +98,64 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }, [step]);
 
+  // Quantity changes invalidate any applied coupon — the amount must be re-checked.
+  useEffect(() => {
+    setApplied(null);
+  }, [qty]);
+
   const mmss = `${String(Math.floor(secondsLeft / 60)).padStart(2, "0")} : ${String(secondsLeft % 60).padStart(2, "0")}`;
   const isPaykori = method === "paykori";
   const addressKey =
     method === "binance" ? "binance_pay_id" : method === "usdt_bep20" ? "usdt_bep20_address" : "usdt_trc20_address";
   const address = isPaykori ? "" : String(pay?.[addressKey as keyof typeof pay] ?? "");
 
+  const couponMut = useMutation({
+    mutationFn: () => verifyCoupon({ data: { code: coupon, product_id: product.id, quantity: qty } }),
+    onSuccess: (r) => {
+      if (r.ok && r.code) {
+        setApplied({ code: r.code, discount: r.discount, label: r.label ?? "" });
+        setCouponError(null);
+        toast.success(`কুপন ${r.code} প্রয়োগ হয়েছে`);
+      } else {
+        setApplied(null);
+        setCouponError(r.error ?? "কুপন কোডটি সঠিক নয়।");
+      }
+    },
+    onError: (e: Error) => setCouponError(e.message),
+  });
+
   const paykoriMut = useMutation({
-    mutationFn: () =>
-      startPaykori({ data: { product_id: product.id, quantity: qty, customer_name: email, customer_email: email, whatsapp } }),
+    mutationFn: () => {
+      if (stockError) throw new Error(stockError);
+      return startPaykori({
+        data: {
+          product_id: product.id,
+          quantity: qty,
+          customer_name: email,
+          customer_email: email,
+          whatsapp,
+          ...(applied ? { coupon_code: applied.code } : {}),
+        },
+      });
+    },
     onSuccess: (r) => {
       if (r.ok && r.url) window.location.href = r.url;
-      else toast.error(r.error ?? "পেমেন্ট শুরু করা যায়নি।");
+      else {
+        setSubmitError(r.error ?? "পেমেন্ট শুরু করা যায়নি।");
+        toast.error(r.error ?? "পেমেন্ট শুরু করা যায়নি।");
+      }
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      setSubmitError(e.message);
+      toast.error(e.message);
+    },
   });
 
   const orderMut = useMutation({
-    mutationFn: () =>
-      submit({
+    mutationFn: () => {
+      if (!txid.trim()) throw new Error("ট্রানজেকশন আইডি দিন।");
+      if (stockError) throw new Error(stockError);
+      return submit({
         data: {
           product_id: product.id,
           quantity: qty,
@@ -97,16 +164,22 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
           whatsapp,
           payment_method: method,
           txid,
+          ...(applied ? { coupon_code: applied.code } : {}),
         },
-      }),
+      });
+    },
     onSuccess: (r) => {
+      setSubmitError(null);
       toast.success(`অর্ডার #${r.order_no} জমা হয়েছে`);
       void navigate({ to: "/order/confirmation", search: { order: String(r.order_no), email } });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      setSubmitError(e.message || "অর্ডারটি জমা হয়নি। আবার চেষ্টা করুন।");
+      toast.error(e.message);
+    },
   });
 
-  const emailOk = /\S+@\S+\.\S+/.test(email);
+  const emailOk = !emailError;
 
   return (
     <StoreShell>
@@ -157,9 +230,12 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                onBlur={() => setTouched(true)}
                 placeholder="your@email.com"
                 className="h-14 rounded-2xl text-center"
+                aria-invalid={touched && !!emailError}
               />
+              {touched && emailError ? <p className="text-xs text-destructive">{emailError}</p> : null}
               <div className="space-y-1.5 text-left">
                 <Label htmlFor="wa">হোয়াটসঅ্যাপ নম্বর</Label>
                 <Input
@@ -171,10 +247,22 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                 />
                 <p className="text-center text-xs text-muted-foreground">ডেলিভারি ও সাপোর্টের জন্য প্রয়োজন</p>
               </div>
+              {stockError ? (
+                <p className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+                  {stockError}
+                </p>
+              ) : null}
               <Button
                 className="wizard-gradient h-14 w-full rounded-full text-base font-bold text-white"
-                disabled={!emailOk}
-                onClick={() => setStep(2)}
+                disabled={!!stockError}
+                onClick={() => {
+                  setTouched(true);
+                  if (!emailOk) {
+                    toast.error(emailError ?? "ইমেইল দিন।");
+                    return;
+                  }
+                  setStep(2);
+                }}
               >
                 এগিয়ে যান — প্রায় শেষ!
               </Button>
@@ -212,6 +300,55 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                   <span className="text-sm text-muted-foreground">ইমেইল</span>
                   <span className="truncate text-sm">{email}</span>
                 </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm text-muted-foreground">সাবটোটাল</span>
+                  <span className="text-sm">{money(subtotal)}</span>
+                </div>
+
+                {/* coupon */}
+                <div className="space-y-1.5 border-t border-border/60 pt-3">
+                  <div className="flex gap-2">
+                    <Input
+                      value={coupon}
+                      onChange={(e) => {
+                        setCoupon(e.target.value.toUpperCase());
+                        setCouponError(null);
+                      }}
+                      placeholder="কুপন কোড থাকলে দিন"
+                      className="h-12 rounded-2xl"
+                      disabled={!!applied}
+                    />
+                    {applied ? (
+                      <Button
+                        variant="outline"
+                        className="h-12 rounded-2xl"
+                        onClick={() => {
+                          setApplied(null);
+                          setCoupon("");
+                        }}
+                      >
+                        বাতিল
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        className="h-12 rounded-2xl"
+                        disabled={!coupon.trim() || couponMut.isPending}
+                        onClick={() => couponMut.mutate()}
+                      >
+                        <TicketPercent className="h-4 w-4" /> {couponMut.isPending ? "…" : "প্রয়োগ"}
+                      </Button>
+                    )}
+                  </div>
+                  {couponError ? <p className="text-xs text-destructive">{couponError}</p> : null}
+                  {applied ? (
+                    <p className="flex items-center justify-between text-xs font-semibold text-success">
+                      <span>কুপন {applied.code}</span>
+                      <span>− {money(discount)}</span>
+                    </p>
+                  ) : null}
+                </div>
+
                 <div className="flex items-center justify-between border-t border-border/60 pt-3">
                   <span className="font-bold">সর্বমোট</span>
                   <span className="text-2xl font-extrabold text-primary">{money(total)}</span>
@@ -301,13 +438,22 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
               </div>
               <Input
                 value={txid}
-                onChange={(e) => setTxid(e.target.value)}
+                onChange={(e) => {
+                  setTxid(e.target.value);
+                  setSubmitError(null);
+                }}
                 placeholder="TXID / Binance order id"
                 className="h-14 rounded-2xl text-center"
               />
               <p className="inline-flex items-center gap-2 text-xs text-muted-foreground">
                 <ShieldCheck className="h-3.5 w-3.5 text-primary" /> অর্ডারটি যেকোনো সময় ট্র্যাক করতে পারবেন
               </p>
+              {submitError ? (
+                <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+                  <p className="font-semibold">অর্ডারটি জমা হয়নি</p>
+                  <p className="mt-1 text-xs">{submitError}</p>
+                </div>
+              ) : null}
               <Button
                 className="wizard-gradient h-14 w-full rounded-full text-base font-bold text-white"
                 disabled={!txid.trim() || orderMut.isPending}

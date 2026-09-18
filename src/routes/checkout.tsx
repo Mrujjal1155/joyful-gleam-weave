@@ -11,10 +11,17 @@ import {
   Copy,
   CreditCard,
   ShieldCheck,
+  TicketPercent,
   Wallet,
 } from "lucide-react";
 
-import { getStoreProduct, getStorePayInfo, placeWebsiteOrder, startPaykoriCheckout } from "@/lib/store.functions";
+import {
+  checkCoupon,
+  getStoreProduct,
+  getStorePayInfo,
+  placeWebsiteOrder,
+  startPaykoriCheckout,
+} from "@/lib/store.functions";
 import { StoreShell, priceTag } from "@/components/StoreShell";
 import { WizardCheckout } from "@/components/WizardCheckout";
 import { ProductImage } from "@/components/ProductImage";
@@ -44,10 +51,16 @@ export const Route = createFileRoute("/checkout")({
     ],
     links: [{ rel: "canonical", href: productionUrlFor("/checkout") }],
   }),
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { id: string; qty: number; step: Step; theme?: "wizard" | "default" } => ({
     id: String(search["id"] ?? ""),
     qty: Math.max(1, Math.min(20, Math.floor(Number(search["qty"] ?? 1) || 1))),
     step: (STEPS.includes(search["step"] as Step) ? (search["step"] as Step) : "details") as Step,
+    // Admin-only preview override for the order theme; does not change stored data.
+    ...(search["theme"] === "wizard" || search["theme"] === "default"
+      ? { theme: search["theme"] as "wizard" | "default" }
+      : {}),
   }),
   component: CheckoutPage,
 });
@@ -60,12 +73,13 @@ const METHODS = [
 ] as const;
 
 function CheckoutPage() {
-  const { id, qty, step } = Route.useSearch();
+  const { id, qty, step, theme } = Route.useSearch();
   const navigate = useNavigate();
   const fetchProduct = useServerFn(getStoreProduct);
   const fetchPay = useServerFn(getStorePayInfo);
   const submit = useServerFn(placeWebsiteOrder);
   const startPaykori = useServerFn(startPaykoriCheckout);
+  const verifyCoupon = useServerFn(checkCoupon);
   const { money, usd, currency } = usePrefs();
 
   const { data: product } = useQuery({
@@ -79,11 +93,36 @@ function CheckoutPage() {
   const [email, setEmail] = useState("");
   const [method, setMethod] = useState<string>("binance");
   const [txid, setTxid] = useState("");
+  const [touched, setTouched] = useState(false);
+  const [coupon, setCoupon] = useState("");
+  const [applied, setApplied] = useState<{ code: string; discount: number; label: string } | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const total = Number(product?.price ?? 0) * qty;
+  const subtotal = Math.round(Number(product?.price ?? 0) * qty * 100) / 100;
+  const discount = applied ? Math.min(applied.discount, subtotal) : 0;
+  const total = Math.round((subtotal - discount) * 100) / 100;
   const methodKey = METHODS.find((m) => m.id === method)!.key;
   const address = method === "paykori" ? "" : String(pay?.[methodKey as keyof typeof pay] ?? "");
   const isPaykori = method === "paykori";
+
+  // Field-level validation, shown once the customer tries to move on.
+  const nameError = !name.trim() ? "Please enter your name." : null;
+  const emailError = !email.trim()
+    ? "Please enter your email address."
+    : !/\S+@\S+\.\S+/.test(email.trim())
+      ? "That email address does not look right."
+      : null;
+  const stock = Number(product?.stock ?? 0);
+  const autoDelivery = product?.delivery_type === "auto";
+  const stockError = !product
+    ? null
+    : autoDelivery && stock <= 0
+      ? "This product is out of stock right now."
+      : autoDelivery && qty > stock
+        ? `Only ${stock} unit${stock === 1 ? "" : "s"} left — please lower the quantity.`
+        : null;
+  const detailsInvalid = !!(nameError || emailError || stockError);
 
   // Only offer the methods the admin has switched on.
   const methods = METHODS.filter((m) => {
@@ -99,32 +138,88 @@ function CheckoutPage() {
 
   const go = (next: Step) => void navigate({ to: "/checkout", search: { id, qty, step: next } });
 
+  function continueToPayment() {
+    setTouched(true);
+    if (detailsInvalid) {
+      toast.error(nameError ?? emailError ?? stockError ?? "Please check the form.");
+      return;
+    }
+    go("pay");
+  }
+
   useEffect(() => {
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }, [step]);
 
-  const mut = useMutation({
-    mutationFn: () =>
-      submit({
-        data: { product_id: id, quantity: qty, customer_name: name, customer_email: email, payment_method: method, txid },
-      }),
+  // Coupons are always re-checked on the server; the browser only shows the result.
+  const couponMut = useMutation({
+    mutationFn: () => verifyCoupon({ data: { code: coupon, product_id: id, quantity: qty } }),
     onSuccess: (r) => {
+      if (r.ok && r.code) {
+        setApplied({ code: r.code, discount: r.discount, label: r.label ?? "" });
+        setCouponError(null);
+        toast.success(`Coupon ${r.code} applied`);
+      } else {
+        setApplied(null);
+        setCouponError(r.error ?? "This coupon code is not valid.");
+      }
+    },
+    onError: (e: Error) => setCouponError(e.message),
+  });
+
+  const mut = useMutation({
+    mutationFn: () => {
+      if (!txid.trim()) throw new Error("Please paste the transaction ID of your payment.");
+      if (stockError) throw new Error(stockError);
+      return submit({
+        data: {
+          product_id: id,
+          quantity: qty,
+          customer_name: name,
+          customer_email: email,
+          payment_method: method,
+          txid,
+          ...(applied ? { coupon_code: applied.code } : {}),
+        },
+      });
+    },
+    onSuccess: (r) => {
+      setSubmitError(null);
       toast.success(`Order #${r.order_no} placed`);
       void navigate({ to: "/order/confirmation", search: { order: String(r.order_no), email } });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      setSubmitError(e.message || "We could not place your order. Please try again.");
+      toast.error(e.message);
+    },
   });
 
   // Pay Kori uses a hosted checkout: create the order, then send the customer
   // to the gateway. The webhook/return route settles and delivers the order.
   const paykoriMut = useMutation({
-    mutationFn: () =>
-      startPaykori({ data: { product_id: id, quantity: qty, customer_name: name, customer_email: email } }),
+    mutationFn: () => {
+      if (stockError) throw new Error(stockError);
+      return startPaykori({
+        data: {
+          product_id: id,
+          quantity: qty,
+          customer_name: name,
+          customer_email: email,
+          ...(applied ? { coupon_code: applied.code } : {}),
+        },
+      });
+    },
     onSuccess: (r) => {
       if (r.ok && r.url) window.location.href = r.url;
-      else toast.error(r.error ?? "Could not start the payment.");
+      else {
+        setSubmitError(r.error ?? "Could not start the payment.");
+        toast.error(r.error ?? "Could not start the payment.");
+      }
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      setSubmitError(e.message);
+      toast.error(e.message);
+    },
   });
 
   function copy(v: string) {
@@ -147,7 +242,8 @@ function CheckoutPage() {
   }
 
   // Products can opt into the step-by-step checkout theme from the admin panel.
-  if (product && product.order_theme === "wizard") {
+  const effectiveTheme = theme || product?.order_theme || "default";
+  if (product && effectiveTheme === "wizard") {
     return <WizardCheckout product={product} qty={qty} />;
   }
 
@@ -195,34 +291,112 @@ function CheckoutPage() {
 
           <CardContent className="pt-6">
             {/* Order summary — visible on every step */}
-            <div className="mb-6 flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
-              <ProductImage
-                src={product?.image_url}
-                alt={product?.name ?? "Product"}
-                className="h-14 w-14 shrink-0 rounded-xl"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">{product?.name ?? "Loading…"}</p>
-                <p className="text-xs text-muted-foreground">
-                  Quantity: {qty} · {product?.delivery_type === "auto" ? "Automatic delivery" : "Manual delivery"}
-                </p>
+            <div className="mb-6 rounded-2xl border border-border bg-card p-3">
+              <div className="flex items-center gap-3">
+                <ProductImage
+                  src={product?.image_url}
+                  alt={product?.name ?? "Product"}
+                  className="h-14 w-14 shrink-0 rounded-xl"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold">{product?.name ?? "Loading…"}</p>
+                  <p className="text-xs text-muted-foreground">
+                    Quantity: {qty} · {product?.delivery_type === "auto" ? "Automatic delivery" : "Manual delivery"}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-base font-extrabold text-primary">{money(total)}</p>
+                  {currency !== "USD" ? <p className="text-[11px] text-muted-foreground">≈ {usd(total)} USD</p> : null}
+                </div>
               </div>
-              <div className="text-right">
-                <p className="text-base font-extrabold text-primary">{money(total)}</p>
-                {currency !== "USD" ? <p className="text-[11px] text-muted-foreground">≈ {usd(total)} USD</p> : null}
-              </div>
+              {discount > 0 ? (
+                <div className="mt-3 space-y-1 border-t border-border/60 pt-3 text-xs">
+                  <p className="flex justify-between text-muted-foreground">
+                    <span>Subtotal</span>
+                    <span>{money(subtotal)}</span>
+                  </p>
+                  <p className="flex justify-between font-semibold text-success">
+                    <span>Coupon {applied?.code}</span>
+                    <span>− {money(discount)}</span>
+                  </p>
+                </div>
+              ) : null}
             </div>
+
+            {stockError ? (
+              <p className="mb-4 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+                {stockError}
+              </p>
+            ) : null}
 
             {step === "details" && (
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-1">
                   <Label>Your name</Label>
-                  <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="John Doe" />
+                  <Input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    onBlur={() => setTouched(true)}
+                    placeholder="John Doe"
+                    aria-invalid={touched && !!nameError}
+                  />
+                  {touched && nameError ? <p className="text-xs text-destructive">{nameError}</p> : null}
                 </div>
                 <div className="space-y-1">
                   <Label>Email (delivery + tracking)</Label>
-                  <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@mail.com" />
+                  <Input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    onBlur={() => setTouched(true)}
+                    placeholder="you@mail.com"
+                    aria-invalid={touched && !!emailError}
+                  />
+                  {touched && emailError ? <p className="text-xs text-destructive">{emailError}</p> : null}
                 </div>
+
+                <div className="space-y-1 md:col-span-2">
+                  <Label>Coupon code (optional)</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      value={coupon}
+                      onChange={(e) => {
+                        setCoupon(e.target.value.toUpperCase());
+                        setCouponError(null);
+                      }}
+                      placeholder="Enter a discount code"
+                      disabled={!!applied}
+                    />
+                    {applied ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          setApplied(null);
+                          setCoupon("");
+                        }}
+                      >
+                        Remove
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={!coupon.trim() || couponMut.isPending}
+                        onClick={() => couponMut.mutate()}
+                      >
+                        <TicketPercent className="h-4 w-4" /> {couponMut.isPending ? "Checking…" : "Apply"}
+                      </Button>
+                    )}
+                  </div>
+                  {couponError ? <p className="text-xs text-destructive">{couponError}</p> : null}
+                  {applied ? (
+                    <p className="text-xs text-success">
+                      {applied.code} applied — {applied.label}. You save {money(discount)}.
+                    </p>
+                  ) : null}
+                </div>
+
                 <div className="space-y-2 md:col-span-2">
                   <Label>Payment method</Label>
                   <div className="grid gap-3 sm:grid-cols-3">
@@ -250,8 +424,13 @@ function CheckoutPage() {
                       );
                     })}
                   </div>
+                  {methods.length === 0 ? (
+                    <p className="text-xs text-destructive">
+                      No payment method is switched on right now. Please contact support.
+                    </p>
+                  ) : null}
                 </div>
-                <Button className="md:col-span-2" disabled={!name.trim() || !email.trim()} onClick={() => go("pay")}>
+                <Button className="md:col-span-2" disabled={!!stockError} onClick={continueToPayment}>
                   Continue to payment <ArrowRight className="h-4 w-4" />
                 </Button>
               </div>
@@ -329,7 +508,15 @@ function CheckoutPage() {
               <div className="space-y-4">
                 <div className="space-y-1">
                   <Label>Transaction ID</Label>
-                  <Input value={txid} onChange={(e) => setTxid(e.target.value)} placeholder="Paste TXID / Binance order id" />
+                  <Input
+                    value={txid}
+                    onChange={(e) => {
+                      setTxid(e.target.value);
+                      setSubmitError(null);
+                    }}
+                    placeholder="Paste TXID / Binance order id"
+                    aria-invalid={!txid.trim() && !!submitError}
+                  />
                   <p className="text-xs text-muted-foreground">
                     We verify the transaction automatically and deliver to {email || "your email"}.
                   </p>
@@ -342,13 +529,19 @@ function CheckoutPage() {
                     <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Track your order any time from the tracking page
                   </li>
                 </ul>
+                {submitError ? (
+                  <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+                    <p className="font-semibold">Your order was not placed</p>
+                    <p className="mt-1 text-xs">{submitError}</p>
+                  </div>
+                ) : null}
                 <div className="flex gap-3">
                   <Button variant="outline" onClick={() => go("pay")}>
                     <ArrowLeft className="h-4 w-4" /> Back
                   </Button>
                   <Button
                     className="flex-1"
-                    disabled={!product || !name.trim() || !email.trim() || !txid.trim() || mut.isPending}
+                    disabled={!product || !txid.trim() || !!stockError || mut.isPending}
                     onClick={() => mut.mutate()}
                   >
                     {mut.isPending ? "Placing order…" : `Place order · ${priceTag(total)}`}

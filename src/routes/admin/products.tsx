@@ -27,7 +27,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Eye, EyeOff, Pencil, RotateCcw, Search, ArrowUp, ArrowDown, ListOrdered } from "lucide-react";
+import { Eye, EyeOff, Pencil, RotateCcw, Search, ArrowUp, ArrowDown, ListOrdered, ExternalLink } from "lucide-react";
+import { OrderThemePreview } from "@/components/OrderThemePreview";
 
 export const Route = createFileRoute("/admin/products")({
   head: () => ({
@@ -453,7 +454,7 @@ function EditDialog({
               <Input id="p-badge" value={badge} placeholder="Featured / Hot" onChange={(e) => setBadge(e.target.value)} />
             </div>
           </div>
-          <div className="space-y-1.5 rounded-lg border border-border/60 px-3 py-3">
+          <div className="space-y-2.5 rounded-lg border border-border/60 px-3 py-3">
             <Label htmlFor="p-theme">Order theme</Label>
             <select
               id="p-theme"
@@ -467,6 +468,22 @@ function EditDialog({
             <p className="text-xs text-muted-foreground">
               Only this product uses the selected flow. Payments, pricing and delivery stay the same.
             </p>
+            <OrderThemePreview
+              theme={orderTheme}
+              name={name || product.api_name}
+              image={image || product.api_image}
+              priceLabel={`৳${Math.round(
+                priceBdt.trim() === "" ? product.selling_price * bdtRate : Number(priceBdt) || 0,
+              ).toLocaleString("en-US")}`}
+            />
+            <a
+              href={`/checkout?id=${encodeURIComponent(product.id)}&qty=1&theme=${orderTheme}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+            >
+              <ExternalLink className="h-3.5 w-3.5" /> Open the real checkout preview
+            </a>
           </div>
           <div className="flex items-center justify-between rounded-lg border border-border/60 px-3 py-2">
             <Label htmlFor="p-hidden">Hide from the store</Label>
