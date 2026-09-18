@@ -14,6 +14,7 @@ type Override = {
   hidden: boolean;
   featured: boolean;
   sort_order: number | null;
+  order_theme?: string | null;
 };
 
 type Layer = { overrides: Map<string, Override>; margin: number };
@@ -49,6 +50,7 @@ function applyOverride(p: StoreProduct, layer: Layer, o?: Override): StoreProduc
     sort_order: o?.sort_order ?? null,
     price,
     old_price: p.old_price != null && p.old_price > price ? p.old_price : null,
+    order_theme: o?.order_theme === "wizard" ? "wizard" : "default",
   };
 }
 
@@ -72,6 +74,8 @@ export type StoreProduct = {
   details?: { label: string; value: string }[];
   important_note?: string | null;
   quick_guide?: string | null;
+  /** Checkout flow for this product: "default" or "wizard". */
+  order_theme?: string;
 };
 
 export type StoreCategory = { id: string; name: string; emoji?: string | null; icon_url?: string | null };
@@ -220,6 +224,8 @@ const orderInput = z.object({
   quantity: z.number().int().min(1).max(20).default(1),
   customer_name: z.string().min(1).max(120),
   customer_email: z.string().email(),
+  /** Optional WhatsApp number collected by the step-by-step checkout. */
+  whatsapp: z.string().max(40).optional(),
 });
 
 async function priceAndCreateOrder(data: z.infer<typeof orderInput> & { payment_method: string; txid: string }) {
@@ -255,6 +261,7 @@ async function priceAndCreateOrder(data: z.infer<typeof orderInput> & { payment_
     txid: data.txid,
     qorix_order_id: null,
     delivered_content: null,
+    notes: data.whatsapp?.trim() ? `WhatsApp: ${data.whatsapp.trim()}` : null,
   });
   if (insertErr) {
     console.error("insert order failed", insertErr);

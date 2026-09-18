@@ -16,6 +16,7 @@ import {
 
 import { getStoreProduct, getStorePayInfo, placeWebsiteOrder, startPaykoriCheckout } from "@/lib/store.functions";
 import { StoreShell, priceTag } from "@/components/StoreShell";
+import { WizardCheckout } from "@/components/WizardCheckout";
 import { ProductImage } from "@/components/ProductImage";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -143,6 +144,11 @@ function CheckoutPage() {
         </section>
       </StoreShell>
     );
+  }
+
+  // Products can opt into the step-by-step checkout theme from the admin panel.
+  if (product && product.order_theme === "wizard") {
+    return <WizardCheckout product={product} qty={qty} />;
   }
 
   const stepIndex = STEPS.indexOf(step);

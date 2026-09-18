@@ -1,0 +1,324 @@
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Clock, CreditCard, Mail, Minus, Plus, ShieldCheck, Wallet, Zap } from "lucide-react";
+import { toast } from "sonner";
+
+import { getStorePayInfo, placeWebsiteOrder, startPaykoriCheckout, type StoreProduct } from "@/lib/store.functions";
+import { StoreShell } from "@/components/StoreShell";
+import { ProductImage } from "@/components/ProductImage";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { usePrefs } from "@/lib/prefs";
+
+const METHODS = [
+  { id: "paykori", label: "bKash / Nagad / Rocket", hint: "Pay Kori gateway", icon: Wallet },
+  { id: "binance", label: "Binance Pay", hint: "Pay ID transfer", icon: CreditCard },
+  { id: "usdt_bep20", label: "USDT · BEP-20", hint: "BNB Smart Chain", icon: CreditCard },
+  { id: "usdt_trc20", label: "USDT · TRC-20", hint: "Tron network", icon: CreditCard },
+] as const;
+
+const TOTAL_STEPS = 4;
+
+/**
+ * Step-by-step ("wizard") checkout theme. Admins switch this on per product;
+ * it uses exactly the same order + payment logic as the default checkout.
+ */
+export function WizardCheckout({ product, qty: initialQty }: { product: StoreProduct; qty: number }) {
+  const navigate = useNavigate();
+  const fetchPay = useServerFn(getStorePayInfo);
+  const submit = useServerFn(placeWebsiteOrder);
+  const startPaykori = useServerFn(startPaykoriCheckout);
+  const { money } = usePrefs();
+
+  const { data: pay } = useQuery({ queryKey: ["store-pay"], queryFn: () => fetchPay() });
+
+  const [step, setStep] = useState(1);
+  const [qty, setQty] = useState(Math.max(1, initialQty));
+  const [email, setEmail] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [method, setMethod] = useState<string>("paykori");
+  const [txid, setTxid] = useState("");
+  const [secondsLeft, setSecondsLeft] = useState(30 * 60);
+
+  const total = Number(product.price) * qty;
+
+  const methods = useMemo(
+    () =>
+      METHODS.filter((m) => {
+        if (!pay) return true;
+        if (m.id === "binance") return pay.binance_pay_enabled;
+        if (m.id === "paykori") return pay.paykori_enabled;
+        return pay.crypto_enabled;
+      }),
+    [pay],
+  );
+
+  useEffect(() => {
+    if (methods.length && !methods.some((m) => m.id === method)) setMethod(methods[0]!.id);
+  }, [methods, method]);
+
+  useEffect(() => {
+    if (step < 3) return;
+    const t = setInterval(() => setSecondsLeft((s) => (s > 0 ? s - 1 : 0)), 1000);
+    return () => clearInterval(t);
+  }, [step]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [step]);
+
+  const mmss = `${String(Math.floor(secondsLeft / 60)).padStart(2, "0")} : ${String(secondsLeft % 60).padStart(2, "0")}`;
+  const isPaykori = method === "paykori";
+  const addressKey =
+    method === "binance" ? "binance_pay_id" : method === "usdt_bep20" ? "usdt_bep20_address" : "usdt_trc20_address";
+  const address = isPaykori ? "" : String(pay?.[addressKey as keyof typeof pay] ?? "");
+
+  const paykoriMut = useMutation({
+    mutationFn: () =>
+      startPaykori({ data: { product_id: product.id, quantity: qty, customer_name: email, customer_email: email, whatsapp } }),
+    onSuccess: (r) => {
+      if (r.ok && r.url) window.location.href = r.url;
+      else toast.error(r.error ?? "পেমেন্ট শুরু করা যায়নি।");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const orderMut = useMutation({
+    mutationFn: () =>
+      submit({
+        data: {
+          product_id: product.id,
+          quantity: qty,
+          customer_name: email,
+          customer_email: email,
+          whatsapp,
+          payment_method: method,
+          txid,
+        },
+      }),
+    onSuccess: (r) => {
+      toast.success(`অর্ডার #${r.order_no} জমা হয়েছে`);
+      void navigate({ to: "/order/confirmation", search: { order: String(r.order_no), email } });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const emailOk = /\S+@\S+\.\S+/.test(email);
+
+  return (
+    <StoreShell>
+      <section className="mx-auto max-w-xl px-4 py-8">
+        {step === 1 ? (
+          <Link
+            to="/store/$id"
+            params={{ id: product.id }}
+            search={{ buy: false }}
+            className="mx-auto flex w-max items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="h-4 w-4" /> পেছনে
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setStep((s) => s - 1)}
+            className="mx-auto flex w-max items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="h-4 w-4" /> পেছনে
+          </button>
+        )}
+
+        {/* progress */}
+        <div className="mx-auto mt-5 flex w-max items-center gap-2">
+          {Array.from({ length: TOTAL_STEPS }).map((_, i) => (
+            <span
+              key={i}
+              className={`h-1 w-14 rounded-full ${i < step ? "wizard-gradient" : "bg-muted"}`}
+              aria-hidden
+            />
+          ))}
+        </div>
+
+        <div className="mt-6 rounded-3xl border border-border bg-card p-6 shadow-lg">
+          {step === 1 && (
+            <div className="space-y-5 text-center">
+              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-warning/15 text-warning">
+                <Mail className="h-7 w-7" />
+              </span>
+              <div>
+                <h1 className="text-2xl font-extrabold">কোথায় ডেলিভারি পাঠাবো?</h1>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  যে ইমেইলে {product.name} পেতে চান, সেটি দিন
+                </p>
+              </div>
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="your@email.com"
+                className="h-14 rounded-2xl text-center"
+              />
+              <div className="space-y-1.5 text-left">
+                <Label htmlFor="wa">হোয়াটসঅ্যাপ নম্বর</Label>
+                <Input
+                  id="wa"
+                  value={whatsapp}
+                  onChange={(e) => setWhatsapp(e.target.value)}
+                  placeholder="যেমন: ০১৭xxxxxxxx"
+                  className="h-14 rounded-2xl text-center"
+                />
+                <p className="text-center text-xs text-muted-foreground">ডেলিভারি ও সাপোর্টের জন্য প্রয়োজন</p>
+              </div>
+              <Button
+                className="wizard-gradient h-14 w-full rounded-full text-base font-bold text-white"
+                disabled={!emailOk}
+                onClick={() => setStep(2)}
+              >
+                এগিয়ে যান — প্রায় শেষ!
+              </Button>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-5">
+              <div className="text-center">
+                <h1 className="text-2xl font-extrabold">আপনার অর্ডার রেডি!</h1>
+                <p className="mt-1 text-sm text-muted-foreground">সব ঠিক আছে তো? তাহলে পেমেন্টে যান!</p>
+              </div>
+
+              <div className="space-y-4 rounded-2xl border border-border bg-background/40 p-4">
+                <div className="flex items-center gap-3">
+                  <ProductImage src={product.image_url} alt={product.name} className="h-12 w-12 shrink-0 rounded-xl" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs text-muted-foreground">প্যাকেজ</p>
+                    <p className="truncate font-bold">{product.name}</p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">পরিমাণ</span>
+                  <div className="flex items-center gap-3">
+                    <Button size="icon" variant="outline" className="h-9 w-9 rounded-xl" onClick={() => setQty((q) => Math.max(1, q - 1))}>
+                      <Minus className="h-4 w-4" />
+                    </Button>
+                    <span className="w-6 text-center font-bold">{qty}</span>
+                    <Button size="icon" variant="outline" className="h-9 w-9 rounded-xl" onClick={() => setQty((q) => Math.min(20, q + 1))}>
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm text-muted-foreground">ইমেইল</span>
+                  <span className="truncate text-sm">{email}</span>
+                </div>
+                <div className="flex items-center justify-between border-t border-border/60 pt-3">
+                  <span className="font-bold">সর্বমোট</span>
+                  <span className="text-2xl font-extrabold text-primary">{money(total)}</span>
+                </div>
+              </div>
+
+              <Button
+                className="wizard-gradient h-14 w-full rounded-full text-base font-bold text-white"
+                onClick={() => setStep(3)}
+              >
+                পেমেন্ট করুন — মাত্র ১ স্টেপ বাকি!
+              </Button>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="space-y-5">
+              <div className="text-center">
+                <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-warning/15 text-warning">
+                  <CreditCard className="h-7 w-7" />
+                </span>
+                <h1 className="mt-4 text-2xl font-extrabold">পেমেন্ট করুন</h1>
+                <p className="mt-1 text-sm text-muted-foreground">মাত্র {money(total)} পাঠান — ডেলিভারি চলে আসবে!</p>
+              </div>
+
+              <div className="flex items-center justify-center gap-2 rounded-2xl border border-warning/40 bg-warning/5 py-3 text-sm">
+                <Clock className="h-4 w-4 text-warning" />
+                <span className="text-muted-foreground">বাকি সময়:</span>
+                <span className="font-bold tabular-nums text-warning">{mmss}</span>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                {methods.map((m) => {
+                  const on = method === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setMethod(m.id)}
+                      className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition-all ${
+                        on ? "border-warning bg-warning/10" : "border-border bg-background/40"
+                      }`}
+                    >
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-muted text-foreground">
+                        <m.icon className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold">{m.label}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{m.hint}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-2xl border border-border bg-background/40 p-4 text-sm">
+                <p className="inline-flex items-center gap-2 font-semibold text-success">
+                  <span className="h-2 w-2 rounded-full bg-success" /> অটো পেমেন্ট চালু
+                </p>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {isPaykori
+                    ? `${money(total)} পে করুন। সিকিউর পেমেন্ট পেজে রিডাইরেক্ট হবেন।`
+                    : `নিচের ঠিকানায় ঠিক ${total.toFixed(2)} USDT পাঠান, তারপর ট্রানজেকশন আইডি দিন।`}
+                </p>
+                {!isPaykori && (
+                  <p className="mt-2 break-all rounded-xl bg-muted/60 p-3 font-mono text-xs">
+                    {address || "এখনো সেট করা হয়নি — সাপোর্টে যোগাযোগ করুন"}
+                  </p>
+                )}
+              </div>
+
+              <Button
+                className="wizard-gradient h-14 w-full rounded-full text-base font-bold text-white"
+                disabled={paykoriMut.isPending}
+                onClick={() => (isPaykori ? paykoriMut.mutate() : setStep(4))}
+              >
+                {paykoriMut.isPending ? "পেমেন্ট খোলা হচ্ছে…" : "পেমেন্ট নিশ্চিত করুন"} <Zap className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="space-y-5">
+              <div className="text-center">
+                <h1 className="text-2xl font-extrabold">ট্রানজেকশন আইডি দিন</h1>
+                <p className="mt-1 text-sm text-muted-foreground">অটো ভেরিফাই হয়ে {email} এ ডেলিভারি যাবে</p>
+              </div>
+              <Input
+                value={txid}
+                onChange={(e) => setTxid(e.target.value)}
+                placeholder="TXID / Binance order id"
+                className="h-14 rounded-2xl text-center"
+              />
+              <p className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+                <ShieldCheck className="h-3.5 w-3.5 text-primary" /> অর্ডারটি যেকোনো সময় ট্র্যাক করতে পারবেন
+              </p>
+              <Button
+                className="wizard-gradient h-14 w-full rounded-full text-base font-bold text-white"
+                disabled={!txid.trim() || orderMut.isPending}
+                onClick={() => orderMut.mutate()}
+              >
+                {orderMut.isPending ? "অর্ডার জমা হচ্ছে…" : `অর্ডার সম্পন্ন করুন · ${money(total)}`}
+              </Button>
+            </div>
+          )}
+        </div>
+      </section>
+    </StoreShell>
+  );
+}

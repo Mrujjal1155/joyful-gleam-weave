@@ -155,6 +155,7 @@ function ProductsPage() {
           hidden: !p.hidden,
           featured: p.featured,
           sort_order: p.sort_order,
+          order_theme: p.order_theme === "wizard" ? "wizard" : "default",
         },
       });
       void refresh();
@@ -356,6 +357,9 @@ function EditDialog({
   const [hidden, setHidden] = useState(product.hidden);
   const [featured, setFeatured] = useState(product.featured);
   const [serial, setSerial] = useState(product.sort_order == null ? "" : String(product.sort_order));
+  const [orderTheme, setOrderTheme] = useState<"default" | "wizard">(
+    product.order_theme === "wizard" ? "wizard" : "default",
+  );
   const [saving, setSaving] = useState(false);
 
   const usd = priceBdt.trim() === "" ? null : Math.round((Number(priceBdt) / bdtRate) * 100) / 100;
@@ -378,6 +382,7 @@ function EditDialog({
           hidden,
           featured,
           sort_order: serial.trim() === "" || !Number.isFinite(Number(serial)) ? null : Math.round(Number(serial)),
+          order_theme: orderTheme,
         },
       });
       toast.success("Product saved");
@@ -447,6 +452,21 @@ function EditDialog({
               <Label htmlFor="p-badge">Badge</Label>
               <Input id="p-badge" value={badge} placeholder="Featured / Hot" onChange={(e) => setBadge(e.target.value)} />
             </div>
+          </div>
+          <div className="space-y-1.5 rounded-lg border border-border/60 px-3 py-3">
+            <Label htmlFor="p-theme">Order theme</Label>
+            <select
+              id="p-theme"
+              value={orderTheme}
+              onChange={(e) => setOrderTheme(e.target.value as "default" | "wizard")}
+              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="default">Default checkout (details → pay → confirm)</option>
+              <option value="wizard">Step-by-step checkout (Bangla, one question per screen)</option>
+            </select>
+            <p className="text-xs text-muted-foreground">
+              Only this product uses the selected flow. Payments, pricing and delivery stay the same.
+            </p>
           </div>
           <div className="flex items-center justify-between rounded-lg border border-border/60 px-3 py-2">
             <Label htmlFor="p-hidden">Hide from the store</Label>

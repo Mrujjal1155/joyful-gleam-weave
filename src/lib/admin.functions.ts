@@ -162,6 +162,8 @@ export type AdminProduct = {
   featured: boolean;
   sort_order: number | null;
   selling_price: number;
+  /** Which checkout flow this product uses: "default" or "wizard". */
+  order_theme: string;
 };
 
 export const listAdminProducts = createServerFn({ method: "GET" })
@@ -204,6 +206,7 @@ export const listAdminProducts = createServerFn({ method: "GET" })
         featured: o?.featured ?? false,
         sort_order: o?.sort_order ?? null,
         selling_price: selling,
+        order_theme: (o as { order_theme?: string } | undefined)?.order_theme ?? "default",
       };
     });
 
@@ -230,6 +233,7 @@ export const saveProductOverride = createServerFn({ method: "POST" })
         hidden: z.boolean().optional(),
         featured: z.boolean().optional(),
         sort_order: z.number().int().nullable().optional(),
+        order_theme: z.enum(["default", "wizard"]).optional(),
       })
       .parse(input),
   )
@@ -247,6 +251,7 @@ export const saveProductOverride = createServerFn({ method: "POST" })
         hidden: data.hidden ?? false,
         featured: data.featured ?? false,
         sort_order: data.sort_order ?? null,
+        order_theme: data.order_theme ?? "default",
       },
       { onConflict: "product_id" },
     );
@@ -286,6 +291,7 @@ export const saveProductOrder = createServerFn({ method: "POST" })
         hidden: prev?.hidden ?? false,
         featured: prev?.featured ?? false,
         sort_order: i.sort_order,
+        order_theme: (prev as { order_theme?: string } | undefined)?.order_theme ?? "default",
       };
     });
 
