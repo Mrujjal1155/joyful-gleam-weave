@@ -158,6 +158,7 @@ export type Database = {
           hidden: boolean
           image_url: string | null
           name: string | null
+          order_theme: string
           price_usd: number | null
           product_id: string
           sort_order: number | null
@@ -171,6 +172,7 @@ export type Database = {
           hidden?: boolean
           image_url?: string | null
           name?: string | null
+          order_theme?: string
           price_usd?: number | null
           product_id: string
           sort_order?: number | null
@@ -184,6 +186,7 @@ export type Database = {
           hidden?: boolean
           image_url?: string | null
           name?: string | null
+          order_theme?: string
           price_usd?: number | null
           product_id?: string
           sort_order?: number | null
