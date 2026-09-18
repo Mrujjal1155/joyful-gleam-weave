@@ -16,6 +16,7 @@ import {
   Settings,
   Shapes,
   Store,
+  TicketPercent,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -30,6 +31,7 @@ const NAV_GROUPS = [
       { to: "/admin/products", label: "Products", icon: Boxes },
       { to: "/admin/categories", label: "Categories", icon: Shapes },
       { to: "/admin/orders", label: "Orders", icon: ReceiptText },
+      { to: "/admin/coupons", label: "Coupons", icon: TicketPercent },
     ],
   },
   {
