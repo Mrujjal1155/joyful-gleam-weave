@@ -136,25 +136,13 @@ function MyOrders() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Card className="rounded-2xl"><CardContent className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Total orders</p>
-          <p className="text-2xl font-extrabold">{totals.count}</p>
-        </CardContent></Card>
-        <Card className="rounded-2xl"><CardContent className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Completed</p>
-          <p className="text-2xl font-extrabold text-primary">{totals.completed}</p>
-        </CardContent></Card>
-        <Card className="rounded-2xl"><CardContent className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Pending</p>
-          <p className="text-2xl font-extrabold text-warning">{totals.pending}</p>
-        </CardContent></Card>
-        <Card className="rounded-2xl"><CardContent className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Total spent</p>
-          <p className="text-2xl font-extrabold">${totals.spent.toFixed(2)}</p>
-        </CardContent></Card>
+        <StatCard icon={ReceiptText} label="Total orders" value={totals.count} />
+        <StatCard icon={CheckCircle2} label="Completed" value={totals.completed} tone="success" />
+        <StatCard icon={Clock} label="Pending" value={totals.pending} tone="warn" />
+        <StatCard icon={Wallet} label="Total spent" value={`$${totals.spent.toFixed(2)}`} />
       </div>
 
-      <Card className="rounded-2xl">
+      <Card className="rounded-xl">
         <CardHeader>
           <CardTitle>Order history</CardTitle>
           <CardDescription>Every order placed with your account email — tap one to see full details.</CardDescription>
