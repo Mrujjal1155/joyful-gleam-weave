@@ -414,7 +414,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
 
       <main className="flex-1">{children}</main>
 
-      <LiveOrders />
+      {pathname === "/" && <LiveOrders />}
 
       <footer className="border-t border-border/70 bg-background pb-24 lg:pb-0">
         <div className="mx-auto max-w-7xl px-6 py-14">
