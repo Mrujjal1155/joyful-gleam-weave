@@ -27,7 +27,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Eye, EyeOff, Pencil, RotateCcw, Search, ArrowUp, ArrowDown, ListOrdered } from "lucide-react";
+import { Eye, EyeOff, Pencil, RotateCcw, Search, ArrowUp, ArrowDown, ListOrdered, ExternalLink } from "lucide-react";
+import { OrderThemePreview } from "@/components/OrderThemePreview";
 
 export const Route = createFileRoute("/admin/products")({
   head: () => ({
