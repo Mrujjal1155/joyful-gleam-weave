@@ -14,9 +14,8 @@ import { productionUrlFor } from "@/lib/site-url";
 import { useSiteContent } from "@/lib/use-site-content";
 
 export const Route = createFileRoute("/track")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    order: typeof search["order"] === "string" ? (search["order"] as string) : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { order?: string } =>
+    typeof search["order"] === "string" && search["order"] ? { order: search["order"] as string } : {},
   head: () => ({
     meta: [
       { title: "Track your order — Lovable Credit" },
