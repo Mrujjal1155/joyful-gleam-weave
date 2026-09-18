@@ -453,6 +453,21 @@ function EditDialog({
               <Input id="p-badge" value={badge} placeholder="Featured / Hot" onChange={(e) => setBadge(e.target.value)} />
             </div>
           </div>
+          <div className="space-y-1.5 rounded-lg border border-border/60 px-3 py-3">
+            <Label htmlFor="p-theme">Order theme</Label>
+            <select
+              id="p-theme"
+              value={orderTheme}
+              onChange={(e) => setOrderTheme(e.target.value as "default" | "wizard")}
+              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="default">Default checkout (details → pay → confirm)</option>
+              <option value="wizard">Step-by-step checkout (Bangla, one question per screen)</option>
+            </select>
+            <p className="text-xs text-muted-foreground">
+              Only this product uses the selected flow. Payments, pricing and delivery stay the same.
+            </p>
+          </div>
           <div className="flex items-center justify-between rounded-lg border border-border/60 px-3 py-2">
             <Label htmlFor="p-hidden">Hide from the store</Label>
             <Switch id="p-hidden" checked={hidden} onCheckedChange={setHidden} />
