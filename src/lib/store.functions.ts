@@ -261,6 +261,7 @@ async function priceAndCreateOrder(data: z.infer<typeof orderInput> & { payment_
     txid: data.txid,
     qorix_order_id: null,
     delivered_content: null,
+    notes: data.whatsapp?.trim() ? `WhatsApp: ${data.whatsapp.trim()}` : null,
   });
   if (insertErr) {
     console.error("insert order failed", insertErr);
