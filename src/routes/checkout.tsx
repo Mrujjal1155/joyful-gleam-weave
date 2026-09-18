@@ -276,34 +276,112 @@ function CheckoutPage() {
 
           <CardContent className="pt-6">
             {/* Order summary — visible on every step */}
-            <div className="mb-6 flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
-              <ProductImage
-                src={product?.image_url}
-                alt={product?.name ?? "Product"}
-                className="h-14 w-14 shrink-0 rounded-xl"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">{product?.name ?? "Loading…"}</p>
-                <p className="text-xs text-muted-foreground">
-                  Quantity: {qty} · {product?.delivery_type === "auto" ? "Automatic delivery" : "Manual delivery"}
-                </p>
+            <div className="mb-6 rounded-2xl border border-border bg-card p-3">
+              <div className="flex items-center gap-3">
+                <ProductImage
+                  src={product?.image_url}
+                  alt={product?.name ?? "Product"}
+                  className="h-14 w-14 shrink-0 rounded-xl"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold">{product?.name ?? "Loading…"}</p>
+                  <p className="text-xs text-muted-foreground">
+                    Quantity: {qty} · {product?.delivery_type === "auto" ? "Automatic delivery" : "Manual delivery"}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-base font-extrabold text-primary">{money(total)}</p>
+                  {currency !== "USD" ? <p className="text-[11px] text-muted-foreground">≈ {usd(total)} USD</p> : null}
+                </div>
               </div>
-              <div className="text-right">
-                <p className="text-base font-extrabold text-primary">{money(total)}</p>
-                {currency !== "USD" ? <p className="text-[11px] text-muted-foreground">≈ {usd(total)} USD</p> : null}
-              </div>
+              {discount > 0 ? (
+                <div className="mt-3 space-y-1 border-t border-border/60 pt-3 text-xs">
+                  <p className="flex justify-between text-muted-foreground">
+                    <span>Subtotal</span>
+                    <span>{money(subtotal)}</span>
+                  </p>
+                  <p className="flex justify-between font-semibold text-success">
+                    <span>Coupon {applied?.code}</span>
+                    <span>− {money(discount)}</span>
+                  </p>
+                </div>
+              ) : null}
             </div>
+
+            {stockError ? (
+              <p className="mb-4 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+                {stockError}
+              </p>
+            ) : null}
 
             {step === "details" && (
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-1">
                   <Label>Your name</Label>
-                  <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="John Doe" />
+                  <Input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    onBlur={() => setTouched(true)}
+                    placeholder="John Doe"
+                    aria-invalid={touched && !!nameError}
+                  />
+                  {touched && nameError ? <p className="text-xs text-destructive">{nameError}</p> : null}
                 </div>
                 <div className="space-y-1">
                   <Label>Email (delivery + tracking)</Label>
-                  <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@mail.com" />
+                  <Input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    onBlur={() => setTouched(true)}
+                    placeholder="you@mail.com"
+                    aria-invalid={touched && !!emailError}
+                  />
+                  {touched && emailError ? <p className="text-xs text-destructive">{emailError}</p> : null}
                 </div>
+
+                <div className="space-y-1 md:col-span-2">
+                  <Label>Coupon code (optional)</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      value={coupon}
+                      onChange={(e) => {
+                        setCoupon(e.target.value.toUpperCase());
+                        setCouponError(null);
+                      }}
+                      placeholder="Enter a discount code"
+                      disabled={!!applied}
+                    />
+                    {applied ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          setApplied(null);
+                          setCoupon("");
+                        }}
+                      >
+                        Remove
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={!coupon.trim() || couponMut.isPending}
+                        onClick={() => couponMut.mutate()}
+                      >
+                        <TicketPercent className="h-4 w-4" /> {couponMut.isPending ? "Checking…" : "Apply"}
+                      </Button>
+                    )}
+                  </div>
+                  {couponError ? <p className="text-xs text-destructive">{couponError}</p> : null}
+                  {applied ? (
+                    <p className="text-xs text-success">
+                      {applied.code} applied — {applied.label}. You save {money(discount)}.
+                    </p>
+                  ) : null}
+                </div>
+
                 <div className="space-y-2 md:col-span-2">
                   <Label>Payment method</Label>
                   <div className="grid gap-3 sm:grid-cols-3">
@@ -331,8 +409,13 @@ function CheckoutPage() {
                       );
                     })}
                   </div>
+                  {methods.length === 0 ? (
+                    <p className="text-xs text-destructive">
+                      No payment method is switched on right now. Please contact support.
+                    </p>
+                  ) : null}
                 </div>
-                <Button className="md:col-span-2" disabled={!name.trim() || !email.trim()} onClick={() => go("pay")}>
+                <Button className="md:col-span-2" disabled={!!stockError} onClick={continueToPayment}>
                   Continue to payment <ArrowRight className="h-4 w-4" />
                 </Button>
               </div>
