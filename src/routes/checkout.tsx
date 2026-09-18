@@ -145,6 +145,11 @@ function CheckoutPage() {
     );
   }
 
+  // Products can opt into the step-by-step checkout theme from the admin panel.
+  if (product && product.order_theme === "wizard") {
+    return <WizardCheckout product={product} qty={qty} />;
+  }
+
   const stepIndex = STEPS.indexOf(step);
 
   return (
