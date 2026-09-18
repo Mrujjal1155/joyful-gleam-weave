@@ -14,6 +14,7 @@ type Override = {
   hidden: boolean;
   featured: boolean;
   sort_order: number | null;
+  order_theme?: string | null;
 };
 
 type Layer = { overrides: Map<string, Override>; margin: number };
@@ -49,6 +50,7 @@ function applyOverride(p: StoreProduct, layer: Layer, o?: Override): StoreProduc
     sort_order: o?.sort_order ?? null,
     price,
     old_price: p.old_price != null && p.old_price > price ? p.old_price : null,
+    order_theme: o?.order_theme === "wizard" ? "wizard" : "default",
   };
 }
 
