@@ -79,11 +79,36 @@ function CheckoutPage() {
   const [email, setEmail] = useState("");
   const [method, setMethod] = useState<string>("binance");
   const [txid, setTxid] = useState("");
+  const [touched, setTouched] = useState(false);
+  const [coupon, setCoupon] = useState("");
+  const [applied, setApplied] = useState<{ code: string; discount: number; label: string } | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const total = Number(product?.price ?? 0) * qty;
+  const subtotal = Math.round(Number(product?.price ?? 0) * qty * 100) / 100;
+  const discount = applied ? Math.min(applied.discount, subtotal) : 0;
+  const total = Math.round((subtotal - discount) * 100) / 100;
   const methodKey = METHODS.find((m) => m.id === method)!.key;
   const address = method === "paykori" ? "" : String(pay?.[methodKey as keyof typeof pay] ?? "");
   const isPaykori = method === "paykori";
+
+  // Field-level validation, shown once the customer tries to move on.
+  const nameError = !name.trim() ? "Please enter your name." : null;
+  const emailError = !email.trim()
+    ? "Please enter your email address."
+    : !/\S+@\S+\.\S+/.test(email.trim())
+      ? "That email address does not look right."
+      : null;
+  const stock = Number(product?.stock ?? 0);
+  const autoDelivery = product?.delivery_type === "auto";
+  const stockError = !product
+    ? null
+    : autoDelivery && stock <= 0
+      ? "This product is out of stock right now."
+      : autoDelivery && qty > stock
+        ? `Only ${stock} unit${stock === 1 ? "" : "s"} left — please lower the quantity.`
+        : null;
+  const detailsInvalid = !!(nameError || emailError || stockError);
 
   // Only offer the methods the admin has switched on.
   const methods = METHODS.filter((m) => {
@@ -99,32 +124,88 @@ function CheckoutPage() {
 
   const go = (next: Step) => void navigate({ to: "/checkout", search: { id, qty, step: next } });
 
+  function continueToPayment() {
+    setTouched(true);
+    if (detailsInvalid) {
+      toast.error(nameError ?? emailError ?? stockError ?? "Please check the form.");
+      return;
+    }
+    go("pay");
+  }
+
   useEffect(() => {
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }, [step]);
 
-  const mut = useMutation({
-    mutationFn: () =>
-      submit({
-        data: { product_id: id, quantity: qty, customer_name: name, customer_email: email, payment_method: method, txid },
-      }),
+  // Coupons are always re-checked on the server; the browser only shows the result.
+  const couponMut = useMutation({
+    mutationFn: () => verifyCoupon({ data: { code: coupon, product_id: id, quantity: qty } }),
     onSuccess: (r) => {
+      if (r.ok && r.code) {
+        setApplied({ code: r.code, discount: r.discount, label: r.label ?? "" });
+        setCouponError(null);
+        toast.success(`Coupon ${r.code} applied`);
+      } else {
+        setApplied(null);
+        setCouponError(r.error ?? "This coupon code is not valid.");
+      }
+    },
+    onError: (e: Error) => setCouponError(e.message),
+  });
+
+  const mut = useMutation({
+    mutationFn: () => {
+      if (!txid.trim()) throw new Error("Please paste the transaction ID of your payment.");
+      if (stockError) throw new Error(stockError);
+      return submit({
+        data: {
+          product_id: id,
+          quantity: qty,
+          customer_name: name,
+          customer_email: email,
+          payment_method: method,
+          txid,
+          ...(applied ? { coupon_code: applied.code } : {}),
+        },
+      });
+    },
+    onSuccess: (r) => {
+      setSubmitError(null);
       toast.success(`Order #${r.order_no} placed`);
       void navigate({ to: "/order/confirmation", search: { order: String(r.order_no), email } });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      setSubmitError(e.message || "We could not place your order. Please try again.");
+      toast.error(e.message);
+    },
   });
 
   // Pay Kori uses a hosted checkout: create the order, then send the customer
   // to the gateway. The webhook/return route settles and delivers the order.
   const paykoriMut = useMutation({
-    mutationFn: () =>
-      startPaykori({ data: { product_id: id, quantity: qty, customer_name: name, customer_email: email } }),
+    mutationFn: () => {
+      if (stockError) throw new Error(stockError);
+      return startPaykori({
+        data: {
+          product_id: id,
+          quantity: qty,
+          customer_name: name,
+          customer_email: email,
+          ...(applied ? { coupon_code: applied.code } : {}),
+        },
+      });
+    },
     onSuccess: (r) => {
       if (r.ok && r.url) window.location.href = r.url;
-      else toast.error(r.error ?? "Could not start the payment.");
+      else {
+        setSubmitError(r.error ?? "Could not start the payment.");
+        toast.error(r.error ?? "Could not start the payment.");
+      }
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      setSubmitError(e.message);
+      toast.error(e.message);
+    },
   });
 
   function copy(v: string) {
