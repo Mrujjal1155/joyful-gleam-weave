@@ -42,8 +42,29 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
   const [method, setMethod] = useState<string>("paykori");
   const [txid, setTxid] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(30 * 60);
+  const [coupon, setCoupon] = useState("");
+  const [applied, setApplied] = useState<{ code: string; discount: number; label: string } | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [touched, setTouched] = useState(false);
 
-  const total = Number(product.price) * qty;
+  const subtotal = Math.round(Number(product.price) * qty * 100) / 100;
+  const discount = applied ? Math.min(applied.discount, subtotal) : 0;
+  const total = Math.round((subtotal - discount) * 100) / 100;
+
+  const emailError = !email.trim()
+    ? "ইমেইল দিন।"
+    : !/\S+@\S+\.\S+/.test(email.trim())
+      ? "ইমেইল ঠিকানাটি সঠিক নয়।"
+      : null;
+  const stock = Number(product.stock ?? 0);
+  const autoDelivery = product.delivery_type === "auto";
+  const stockError =
+    autoDelivery && stock <= 0
+      ? "এই প্রোডাক্টটি এখন স্টকে নেই।"
+      : autoDelivery && qty > stock
+        ? `স্টকে আছে মাত্র ${stock} টি — পরিমাণ কমান।`
+        : null;
 
   const methods = useMemo(
     () =>
@@ -70,25 +91,64 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }, [step]);
 
+  // Quantity changes invalidate any applied coupon — the amount must be re-checked.
+  useEffect(() => {
+    setApplied(null);
+  }, [qty]);
+
   const mmss = `${String(Math.floor(secondsLeft / 60)).padStart(2, "0")} : ${String(secondsLeft % 60).padStart(2, "0")}`;
   const isPaykori = method === "paykori";
   const addressKey =
     method === "binance" ? "binance_pay_id" : method === "usdt_bep20" ? "usdt_bep20_address" : "usdt_trc20_address";
   const address = isPaykori ? "" : String(pay?.[addressKey as keyof typeof pay] ?? "");
 
+  const couponMut = useMutation({
+    mutationFn: () => verifyCoupon({ data: { code: coupon, product_id: product.id, quantity: qty } }),
+    onSuccess: (r) => {
+      if (r.ok && r.code) {
+        setApplied({ code: r.code, discount: r.discount, label: r.label ?? "" });
+        setCouponError(null);
+        toast.success(`কুপন ${r.code} প্রয়োগ হয়েছে`);
+      } else {
+        setApplied(null);
+        setCouponError(r.error ?? "কুপন কোডটি সঠিক নয়।");
+      }
+    },
+    onError: (e: Error) => setCouponError(e.message),
+  });
+
   const paykoriMut = useMutation({
-    mutationFn: () =>
-      startPaykori({ data: { product_id: product.id, quantity: qty, customer_name: email, customer_email: email, whatsapp } }),
+    mutationFn: () => {
+      if (stockError) throw new Error(stockError);
+      return startPaykori({
+        data: {
+          product_id: product.id,
+          quantity: qty,
+          customer_name: email,
+          customer_email: email,
+          whatsapp,
+          ...(applied ? { coupon_code: applied.code } : {}),
+        },
+      });
+    },
     onSuccess: (r) => {
       if (r.ok && r.url) window.location.href = r.url;
-      else toast.error(r.error ?? "পেমেন্ট শুরু করা যায়নি।");
+      else {
+        setSubmitError(r.error ?? "পেমেন্ট শুরু করা যায়নি।");
+        toast.error(r.error ?? "পেমেন্ট শুরু করা যায়নি।");
+      }
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      setSubmitError(e.message);
+      toast.error(e.message);
+    },
   });
 
   const orderMut = useMutation({
-    mutationFn: () =>
-      submit({
+    mutationFn: () => {
+      if (!txid.trim()) throw new Error("ট্রানজেকশন আইডি দিন।");
+      if (stockError) throw new Error(stockError);
+      return submit({
         data: {
           product_id: product.id,
           quantity: qty,
@@ -97,13 +157,19 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
           whatsapp,
           payment_method: method,
           txid,
+          ...(applied ? { coupon_code: applied.code } : {}),
         },
-      }),
+      });
+    },
     onSuccess: (r) => {
+      setSubmitError(null);
       toast.success(`অর্ডার #${r.order_no} জমা হয়েছে`);
       void navigate({ to: "/order/confirmation", search: { order: String(r.order_no), email } });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      setSubmitError(e.message || "অর্ডারটি জমা হয়নি। আবার চেষ্টা করুন।");
+      toast.error(e.message);
+    },
   });
 
   const emailOk = /\S+@\S+\.\S+/.test(email);
