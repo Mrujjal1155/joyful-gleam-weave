@@ -217,6 +217,89 @@ export const getStorePayInfo = createServerFn({ method: "GET" }).handler(async (
   };
 });
 
+/* ─── coupons ─────────────────────────────────────────────── */
+
+type CouponResult = { code: string; discount: number; label: string } | { error: string };
+
+/**
+ * Look a coupon up and work out the discount for one subtotal. Runs with the
+ * admin client so coupon codes are never readable from the browser.
+ */
+async function resolveCoupon(rawCode: string, productId: string, subtotal: number): Promise<CouponResult> {
+  const code = rawCode.trim().toUpperCase();
+  if (!code) return { error: "Enter a coupon code." };
+
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data } = await supabaseAdmin.from("coupons").select("*").eq("code", code).maybeSingle();
+  const c = data as unknown as {
+    code: string;
+    discount_type: string;
+    discount_value: number;
+    min_total: number;
+    max_uses: number | null;
+    used_count: number;
+    product_id: string | null;
+    active: boolean;
+    expires_at: string | null;
+  } | null;
+
+  if (!c || !c.active) return { error: "This coupon code is not valid." };
+  if (c.expires_at && new Date(c.expires_at).getTime() < Date.now()) return { error: "This coupon has expired." };
+  if (c.max_uses != null && Number(c.used_count) >= Number(c.max_uses)) {
+    return { error: "This coupon has reached its usage limit." };
+  }
+  if (c.product_id && c.product_id !== productId) return { error: "This coupon is not valid for this product." };
+  if (Number(c.min_total) > subtotal) {
+    return { error: `This coupon needs a minimum order of $${Number(c.min_total).toFixed(2)}.` };
+  }
+
+  const raw =
+    c.discount_type === "percent"
+      ? (subtotal * Number(c.discount_value)) / 100
+      : Number(c.discount_value);
+  const discount = Math.min(Math.round(raw * 100) / 100, Math.round(subtotal * 100) / 100);
+  if (discount <= 0) return { error: "This coupon gives no discount on this order." };
+
+  const label = c.discount_type === "percent" ? `${Number(c.discount_value)}% off` : `$${Number(c.discount_value).toFixed(2)} off`;
+  return { code: c.code, discount, label };
+}
+
+/** Checkout coupon check — returns only the resulting discount, never coupon data. */
+export const checkCoupon = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        code: z.string().min(1).max(40),
+        product_id: z.string().min(1),
+        quantity: z.number().int().min(1).max(20).default(1),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data }) => {
+    const [productOut, layer] = await Promise.all([getQorixProduct(data.product_id), loadLayer()]);
+    if (!productOut.ok || !productOut.product) {
+      return { ok: false as const, error: "Product not found.", discount: 0, total: 0, code: null, label: null };
+    }
+    const product = applyOverride(
+      mapProduct(productOut.product, layer.margin),
+      layer,
+      layer.overrides.get(data.product_id),
+    );
+    const subtotal = Math.round(product.price * data.quantity * 100) / 100;
+    const res = await resolveCoupon(data.code, data.product_id, subtotal);
+    if ("error" in res) {
+      return { ok: false as const, error: res.error, discount: 0, total: subtotal, code: null, label: null };
+    }
+    return {
+      ok: true as const,
+      error: null,
+      discount: res.discount,
+      total: Math.round((subtotal - res.discount) * 100) / 100,
+      code: res.code,
+      label: res.label,
+    };
+  });
+
 /* ─── order creation ──────────────────────────────────────── */
 
 const orderInput = z.object({
@@ -226,6 +309,8 @@ const orderInput = z.object({
   customer_email: z.string().email(),
   /** Optional WhatsApp number collected by the step-by-step checkout. */
   whatsapp: z.string().max(40).optional(),
+  /** Optional discount code entered at checkout. */
+  coupon_code: z.string().max(40).optional(),
 });
 
 async function priceAndCreateOrder(data: z.infer<typeof orderInput> & { payment_method: string; txid: string }) {
@@ -244,7 +329,20 @@ async function priceAndCreateOrder(data: z.infer<typeof orderInput> & { payment_
     layer.overrides.get(data.product_id),
   );
   const unitPrice = product.price;
-  const total = Math.round(unitPrice * data.quantity * 100) / 100;
+  const subtotal = Math.round(unitPrice * data.quantity * 100) / 100;
+
+  // The discount is always recalculated here — never trusted from the browser.
+  let discount = 0;
+  let couponCode: string | null = null;
+  if (data.coupon_code?.trim()) {
+    const res = await resolveCoupon(data.coupon_code, data.product_id, subtotal);
+    if (!("error" in res)) {
+      discount = res.discount;
+      couponCode = res.code;
+    }
+  }
+
+  const total = Math.round((subtotal - discount) * 100) / 100;
   const orderNo = generateOrderNo();
 
   const { error: insertErr } = await supabaseAdmin.from("orders").insert({
@@ -261,11 +359,23 @@ async function priceAndCreateOrder(data: z.infer<typeof orderInput> & { payment_
     txid: data.txid,
     qorix_order_id: null,
     delivered_content: null,
+    coupon_code: couponCode,
+    discount,
     notes: data.whatsapp?.trim() ? `WhatsApp: ${data.whatsapp.trim()}` : null,
   });
   if (insertErr) {
     console.error("insert order failed", insertErr);
     throw new Error("Could not create order. Please try again.");
+  }
+
+  if (couponCode) {
+    const { data: row } = await supabaseAdmin
+      .from("coupons")
+      .select("used_count")
+      .eq("code", couponCode)
+      .maybeSingle();
+    const used = Number((row as { used_count?: number } | null)?.used_count ?? 0) + 1;
+    await supabaseAdmin.from("coupons").update({ used_count: used }).eq("code", couponCode);
   }
 
   const { sendNewOrderEmails } = await import("@/lib/email/notify.server");
