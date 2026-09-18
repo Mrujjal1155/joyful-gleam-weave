@@ -3,11 +3,11 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { LifeBuoy, LogOut, Plus, ReceiptText, UserRound } from "lucide-react";
+import { LogOut, Plus } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { listMyOrders } from "@/lib/account.functions";
-import { StoreShell } from "@/components/StoreShell";
+import { AccountShell } from "@/components/AccountShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -71,48 +71,33 @@ function AccountPage() {
 
   if (!ready || !userId) {
     return (
-      <StoreShell>
-        <div className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-muted-foreground">Loading your account…</div>
-      </StoreShell>
+      <AccountShell title="My account">
+        <div className="py-16 text-center text-sm text-muted-foreground">Loading your account…</div>
+      </AccountShell>
     );
   }
 
   return (
-    <StoreShell>
-      <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-10">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/15 text-primary">
-              <UserRound className="h-5 w-5" />
-            </span>
-            <div>
-              <h1 className="text-xl font-extrabold">My account</h1>
-              <p className="text-sm text-muted-foreground">{email}</p>
-            </div>
-          </div>
-          <Button
-            variant="secondary"
-            onClick={async () => {
-              await supabase.auth.signOut();
-              void navigate({ to: "/" });
-            }}
-          >
-            <LogOut className="h-4 w-4" /> Sign out
-          </Button>
-        </div>
-
-        <div className="flex gap-2">
-          <Button variant={tab === "orders" ? "default" : "secondary"} size="sm" onClick={() => setTab("orders")}>
-            <ReceiptText className="h-4 w-4" /> My orders
-          </Button>
-          <Button variant={tab === "support" ? "default" : "secondary"} size="sm" onClick={() => setTab("support")}>
-            <LifeBuoy className="h-4 w-4" /> Support tickets
-          </Button>
-        </div>
-
-        {tab === "orders" ? <MyOrders /> : <SupportPanel userId={userId} email={email} />}
-      </div>
-    </StoreShell>
+    <AccountShell
+      title={tab === "orders" ? "My orders" : "Support tickets"}
+      subtitle={email}
+      tab={tab}
+      onTab={setTab}
+      actions={
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={async () => {
+            await supabase.auth.signOut();
+            void navigate({ to: "/" });
+          }}
+        >
+          <LogOut className="h-4 w-4" /> Sign out
+        </Button>
+      }
+    >
+      {tab === "orders" ? <MyOrders /> : <SupportPanel userId={userId} email={email} />}
+    </AccountShell>
   );
 }
 
