@@ -15,7 +15,7 @@ import { useSiteContent } from "@/lib/use-site-content";
 
 export const Route = createFileRoute("/track")({
   validateSearch: (search: Record<string, unknown>) => ({
-    order: typeof search.order === "string" ? search.order : "",
+    order: typeof search["order"] === "string" ? (search["order"] as string) : undefined,
   }),
   head: () => ({
     meta: [

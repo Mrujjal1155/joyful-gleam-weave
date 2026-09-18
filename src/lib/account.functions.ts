@@ -17,7 +17,7 @@ export type AccountOrder = {
   customer_name: string | null;
   customer_email: string | null;
   notes: string | null;
-  delivered_content: unknown;
+  delivered_content: string | null;
   paid_at: string | null;
   created_at: string;
 };
@@ -57,7 +57,12 @@ export const listMyOrders = createServerFn({ method: "GET" })
         customer_name: o.customer_name ?? null,
         customer_email: o.customer_email ?? null,
         notes: o.notes ?? null,
-        delivered_content: o.delivered_content ?? null,
+        delivered_content:
+          o.delivered_content == null
+            ? null
+            : typeof o.delivered_content === "string"
+              ? o.delivered_content
+              : JSON.stringify(o.delivered_content, null, 2),
         paid_at: o.paid_at ? String(o.paid_at) : null,
         created_at: String(o.created_at),
       })) as AccountOrder[],
