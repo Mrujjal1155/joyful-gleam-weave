@@ -251,6 +251,7 @@ export const saveProductOverride = createServerFn({ method: "POST" })
         hidden: data.hidden ?? false,
         featured: data.featured ?? false,
         sort_order: data.sort_order ?? null,
+        order_theme: data.order_theme ?? "default",
       },
       { onConflict: "product_id" },
     );
@@ -290,6 +291,7 @@ export const saveProductOrder = createServerFn({ method: "POST" })
         hidden: prev?.hidden ?? false,
         featured: prev?.featured ?? false,
         sort_order: i.sort_order,
+        order_theme: (prev as { order_theme?: string } | undefined)?.order_theme ?? "default",
       };
     });
 
