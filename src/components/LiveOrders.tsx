@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Activity, CheckCircle2, Clock, Package, TrendingUp } from "lucide-react";
+import { CheckCircle2, Clock, Package, TrendingUp } from "lucide-react";
 
 import { listLiveOrders } from "@/lib/store.functions";
 
@@ -78,9 +78,6 @@ export function LiveOrders() {
           ))}
         </ul>
 
-        <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
-          <Activity className="h-3.5 w-3.5" /> গোপনীয়তার জন্য ইমেইল আংশিক লুকানো — কোনো ব্যক্তিগত তথ্য প্রকাশ করা হয় না
-        </p>
       </div>
     </section>
   );
