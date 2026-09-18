@@ -59,6 +59,54 @@ export type Database = {
         }
         Relationships: []
       }
+      coupons: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          discount_type: string
+          discount_value: number
+          expires_at: string | null
+          id: string
+          max_uses: number | null
+          min_total: number
+          note: string | null
+          product_id: string | null
+          updated_at: string
+          used_count: number
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          discount_type?: string
+          discount_value?: number
+          expires_at?: string | null
+          id?: string
+          max_uses?: number | null
+          min_total?: number
+          note?: string | null
+          product_id?: string | null
+          updated_at?: string
+          used_count?: number
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          discount_type?: string
+          discount_value?: number
+          expires_at?: string | null
+          id?: string
+          max_uses?: number | null
+          min_total?: number
+          note?: string | null
+          product_id?: string | null
+          updated_at?: string
+          used_count?: number
+        }
+        Relationships: []
+      }
       currency_rates: {
         Row: {
           code: string
@@ -88,10 +136,12 @@ export type Database = {
       }
       orders: {
         Row: {
+          coupon_code: string | null
           created_at: string
           customer_email: string | null
           customer_name: string | null
           delivered_content: Json | null
+          discount: number
           id: string
           notes: string | null
           order_no: string
@@ -108,10 +158,12 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          coupon_code?: string | null
           created_at?: string
           customer_email?: string | null
           customer_name?: string | null
           delivered_content?: Json | null
+          discount?: number
           id?: string
           notes?: string | null
           order_no: string
@@ -128,10 +180,12 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          coupon_code?: string | null
           created_at?: string
           customer_email?: string | null
           customer_name?: string | null
           delivered_content?: Json | null
+          discount?: number
           id?: string
           notes?: string | null
           order_no?: string
