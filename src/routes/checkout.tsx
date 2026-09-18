@@ -11,10 +11,17 @@ import {
   Copy,
   CreditCard,
   ShieldCheck,
+  TicketPercent,
   Wallet,
 } from "lucide-react";
 
-import { getStoreProduct, getStorePayInfo, placeWebsiteOrder, startPaykoriCheckout } from "@/lib/store.functions";
+import {
+  checkCoupon,
+  getStoreProduct,
+  getStorePayInfo,
+  placeWebsiteOrder,
+  startPaykoriCheckout,
+} from "@/lib/store.functions";
 import { StoreShell, priceTag } from "@/components/StoreShell";
 import { WizardCheckout } from "@/components/WizardCheckout";
 import { ProductImage } from "@/components/ProductImage";
