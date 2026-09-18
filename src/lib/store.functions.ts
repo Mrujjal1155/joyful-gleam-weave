@@ -224,6 +224,8 @@ const orderInput = z.object({
   quantity: z.number().int().min(1).max(20).default(1),
   customer_name: z.string().min(1).max(120),
   customer_email: z.string().email(),
+  /** Optional WhatsApp number collected by the step-by-step checkout. */
+  whatsapp: z.string().max(40).optional(),
 });
 
 async function priceAndCreateOrder(data: z.infer<typeof orderInput> & { payment_method: string; txid: string }) {
