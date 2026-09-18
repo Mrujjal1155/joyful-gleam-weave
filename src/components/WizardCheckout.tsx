@@ -438,13 +438,22 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
               </div>
               <Input
                 value={txid}
-                onChange={(e) => setTxid(e.target.value)}
+                onChange={(e) => {
+                  setTxid(e.target.value);
+                  setSubmitError(null);
+                }}
                 placeholder="TXID / Binance order id"
                 className="h-14 rounded-2xl text-center"
               />
               <p className="inline-flex items-center gap-2 text-xs text-muted-foreground">
                 <ShieldCheck className="h-3.5 w-3.5 text-primary" /> অর্ডারটি যেকোনো সময় ট্র্যাক করতে পারবেন
               </p>
+              {submitError ? (
+                <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+                  <p className="font-semibold">অর্ডারটি জমা হয়নি</p>
+                  <p className="mt-1 text-xs">{submitError}</p>
+                </div>
+              ) : null}
               <Button
                 className="wizard-gradient h-14 w-full rounded-full text-base font-bold text-white"
                 disabled={!txid.trim() || orderMut.isPending}
