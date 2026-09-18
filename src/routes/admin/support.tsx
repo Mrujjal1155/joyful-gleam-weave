@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { LifeBuoy } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { LifeBuoy, Package } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { getSupportOrder } from "@/lib/support.functions";
 import { AdminShell } from "@/components/AdminShell";
 import { TicketChat } from "@/components/TicketChat";
 import { Button } from "@/components/ui/button";
