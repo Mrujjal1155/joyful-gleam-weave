@@ -94,15 +94,16 @@ function AboutPage() {
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {points.map((p, i) => {
             const key = p.title.toLowerCase();
-            const Icon = key.includes("genuine")
-              ? ICONS.genuine
+            const FALLBACK = [BadgeCheck, Zap, ShieldCheck, HeartHandshake];
+            const Icon: typeof Zap = key.includes("genuine")
+              ? BadgeCheck
               : key.includes("instant")
-                ? ICONS.instant
+                ? Zap
                 : key.includes("warranty")
-                  ? ICONS.warranty
+                  ? ShieldCheck
                   : key.includes("support")
-                    ? ICONS.support
-                    : [BadgeCheck, Zap, ShieldCheck, HeartHandshake][i % 4];
+                    ? HeartHandshake
+                    : FALLBACK[i % 4] ?? BadgeCheck;
             return (
               <div
                 key={p.title}
