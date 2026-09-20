@@ -171,11 +171,50 @@ function OrderDialog({
   onSaved: () => void;
 }) {
   const patch = useServerFn(updateOrder);
+  const retry = useServerFn(retryOrderFulfillment);
+  const deliver = useServerFn(manualDeliverOrder);
   const [status, setStatus] = useState<Status>((s(order, "status") || "pending") as Status);
   const [notes, setNotes] = useState(s(order, "notes"));
   const [saving, setSaving] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [manual, setManual] = useState("");
 
   const delivered = order.delivered_content;
+
+  async function retryApi() {
+    setRetrying(true);
+    try {
+      const out = await retry({ data: { order_no: s(order, "order_no") } });
+      if (out.ok) {
+        toast.success("Delivered from the supplier API");
+        onSaved();
+      } else {
+        toast.error(out.error ?? "Supplier could not deliver — try manual delivery");
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Retry failed");
+    } finally {
+      setRetrying(false);
+    }
+  }
+
+  async function sendManual() {
+    if (!manual.trim()) {
+      toast.error("Paste the credentials first");
+      return;
+    }
+    setSending(true);
+    try {
+      const out = await deliver({ data: { order_no: s(order, "order_no"), content: manual, send_email: true } });
+      toast.success(out.emailed ? "Delivered and emailed to the customer" : "Delivered (no customer email on file)");
+      onSaved();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not deliver");
+    } finally {
+      setSending(false);
+    }
+  }
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
