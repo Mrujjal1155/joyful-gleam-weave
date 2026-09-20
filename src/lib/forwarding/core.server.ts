@@ -665,6 +665,7 @@ export async function deliverWebhook(logId: string): Promise<{ ok: boolean; http
   const log = logRow as {
     id: string;
     website_id: string;
+    transaction_id: string | null;
     event: string;
     event_id: string;
     url: string;
