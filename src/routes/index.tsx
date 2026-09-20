@@ -112,7 +112,7 @@ function CategorySection({
   const [expanded, setExpanded] = useState(false);
   const [limit, setLimit] = useState(6);
 
-  // Responsive default limit so desktop shows more cards and avoids empty grid slots.
+  // Responsive default limit: desktop shows more cards so grid slots stay full.
   useState(() => {
     const update = () => {
       const w = window.innerWidth;
@@ -127,6 +127,8 @@ function CategorySection({
 
   const hasMore = categories.length > limit;
   const displayed = expanded ? categories : categories.slice(0, limit);
+
+  return (
     <section className="mx-auto max-w-7xl px-4 pb-14">
       <div className="mb-4 flex items-center gap-3">
         <h2 className="text-xl font-bold tracking-tight">{t("Shop by category")}</h2>
