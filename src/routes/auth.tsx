@@ -36,6 +36,7 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -45,8 +46,11 @@ function AuthPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    setError(null);
     if (!email.trim() || password.length < 6) {
-      toast.error("Enter your email and a password of at least 6 characters.");
+      const msg = "Enter your email and a password of at least 6 characters.";
+      setError(msg);
+      toast.error(msg);
       return;
     }
     setBusy(true);
@@ -71,7 +75,9 @@ function AuthPage() {
         }
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not sign you in.");
+      const msg = err instanceof Error ? err.message : "Could not sign you in.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setBusy(false);
     }
@@ -101,6 +107,14 @@ function AuthPage() {
               </div>
             ) : (
               <form onSubmit={submit} className="space-y-4">
+                {error ? (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+                  >
+                    {error}
+                  </p>
+                ) : null}
                 <div className="space-y-1.5">
                   <Label htmlFor="email">Email</Label>
                   <Input

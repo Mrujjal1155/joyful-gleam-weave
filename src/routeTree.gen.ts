@@ -38,6 +38,7 @@ import { Route as AdminForwardingWebhookLogsRouteImport } from './routes/admin/f
 import { Route as AdminForwardingWebsitesRouteImport } from './routes/admin/forwarding/websites'
 import { Route as ApiPaymentForwardRouteImport } from './routes/api/payment/forward'
 import { Route as ApiPublicIPNReceiveRouteImport } from './routes/api/public/IPNReceive'
+import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as ApiPublicAssetSplatRouteImport } from './routes/api/public/asset/$'
 import { Route as ApiPublicEpsForwardReturnRouteImport } from './routes/api/public/eps/forward-return'
 import { Route as ApiPublicEpsIpnRouteImport } from './routes/api/public/eps/ipn'
@@ -192,6 +193,11 @@ const ApiPublicIPNReceiveRoute = ApiPublicIPNReceiveRouteImport.update({
   path: '/api/public/IPNReceive',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
+  id: '/api/public/health',
+  path: '/api/public/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAssetSplatRoute = ApiPublicAssetSplatRouteImport.update({
   id: '/api/public/asset/$',
   path: '/api/public/asset/$',
@@ -254,6 +260,7 @@ export interface FileRoutesByFullPath {
   '/admin/forwarding/websites': typeof AdminForwardingWebsitesRoute
   '/api/payment/forward': typeof ApiPaymentForwardRoute
   '/api/public/IPNReceive': typeof ApiPublicIPNReceiveRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/admin/forwarding/': typeof AdminForwardingIndexRoute
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/eps/forward-return': typeof ApiPublicEpsForwardReturnRoute
@@ -290,6 +297,7 @@ export interface FileRoutesByTo {
   '/admin/forwarding/websites': typeof AdminForwardingWebsitesRoute
   '/api/payment/forward': typeof ApiPaymentForwardRoute
   '/api/public/IPNReceive': typeof ApiPublicIPNReceiveRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/admin/forwarding': typeof AdminForwardingIndexRoute
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/eps/forward-return': typeof ApiPublicEpsForwardReturnRoute
@@ -328,6 +336,7 @@ export interface FileRoutesById {
   '/admin/forwarding/websites': typeof AdminForwardingWebsitesRoute
   '/api/payment/forward': typeof ApiPaymentForwardRoute
   '/api/public/IPNReceive': typeof ApiPublicIPNReceiveRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/admin/forwarding/': typeof AdminForwardingIndexRoute
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/eps/forward-return': typeof ApiPublicEpsForwardReturnRoute
@@ -367,6 +376,7 @@ export interface FileRouteTypes {
     | '/admin/forwarding/websites'
     | '/api/payment/forward'
     | '/api/public/IPNReceive'
+    | '/api/public/health'
     | '/admin/forwarding/'
     | '/api/public/asset/$'
     | '/api/public/eps/forward-return'
@@ -403,6 +413,7 @@ export interface FileRouteTypes {
     | '/admin/forwarding/websites'
     | '/api/payment/forward'
     | '/api/public/IPNReceive'
+    | '/api/public/health'
     | '/admin/forwarding'
     | '/api/public/asset/$'
     | '/api/public/eps/forward-return'
@@ -440,6 +451,7 @@ export interface FileRouteTypes {
     | '/admin/forwarding/websites'
     | '/api/payment/forward'
     | '/api/public/IPNReceive'
+    | '/api/public/health'
     | '/admin/forwarding/'
     | '/api/public/asset/$'
     | '/api/public/eps/forward-return'
@@ -463,6 +475,7 @@ export interface RootRouteChildren {
   StoreIndexRoute: typeof StoreIndexRoute
   ApiPaymentForwardRoute: typeof ApiPaymentForwardRoute
   ApiPublicIPNReceiveRoute: typeof ApiPublicIPNReceiveRoute
+  ApiPublicHealthRoute: typeof ApiPublicHealthRoute
   ApiPublicAssetSplatRoute: typeof ApiPublicAssetSplatRoute
   ApiPublicEpsForwardReturnRoute: typeof ApiPublicEpsForwardReturnRoute
   ApiPublicEpsIpnRoute: typeof ApiPublicEpsIpnRoute
@@ -676,6 +689,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicIPNReceiveRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/health': {
+      id: '/api/public/health'
+      path: '/api/public/health'
+      fullPath: '/api/public/health'
+      preLoaderRoute: typeof ApiPublicHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/asset/$': {
       id: '/api/public/asset/$'
       path: '/api/public/asset/$'
@@ -777,6 +797,7 @@ const rootRouteChildren: RootRouteChildren = {
   StoreIndexRoute: StoreIndexRoute,
   ApiPaymentForwardRoute: ApiPaymentForwardRoute,
   ApiPublicIPNReceiveRoute: ApiPublicIPNReceiveRoute,
+  ApiPublicHealthRoute: ApiPublicHealthRoute,
   ApiPublicAssetSplatRoute: ApiPublicAssetSplatRoute,
   ApiPublicEpsForwardReturnRoute: ApiPublicEpsForwardReturnRoute,
   ApiPublicEpsIpnRoute: ApiPublicEpsIpnRoute,
