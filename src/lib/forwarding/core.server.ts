@@ -458,7 +458,7 @@ export type FwdSettle = { handled: boolean; status: FwdStatus | "UNKNOWN"; error
  */
 export async function settleForwardTransaction(
   ids: { merchantTransactionId?: string | null; epsTransactionId?: string | null },
-  hint: { cancelled?: boolean } = {},
+  hint: { cancelled?: boolean; source?: "ipn" | "return" } = {},
 ): Promise<FwdSettle> {
   const mtx = (ids.merchantTransactionId ?? "").trim();
   const etx = (ids.epsTransactionId ?? "").trim();
@@ -470,7 +470,7 @@ export async function settleForwardTransaction(
     const { data } = await supabase
       .from("eps_forwarding_transactions")
       .select("*")
-      .eq("merchant_transaction_id", mtx)
+      .or(`merchant_transaction_id.eq.${mtx},central_payment_id.eq.${mtx}`)
       .maybeSingle();
     row = data;
   }
@@ -485,11 +485,23 @@ export async function settleForwardTransaction(
   if (!row) return { handled: false, status: "UNKNOWN" };
 
   const tx = row as TxRow;
+  // Duplicate IPN / repeated browser callback: an already settled payment is
+  // never processed (or fulfilled) twice.
   if (tx.status === "SUCCESS") return { handled: true, status: "SUCCESS", txId: tx.id };
 
   const settings = await loadForwardingSettings();
   const cfg = epsConfig(await loadPaymentSettings());
   if (!cfg.enabled) return { handled: true, status: "PROCESSING", error: "EPS not configured", txId: tx.id };
+
+  const fromIpn = hint.source === "ipn";
+  await supabase
+    .from("eps_forwarding_transactions")
+    .update({
+      status: fromIpn ? "IPN_RECEIVED" : "CUSTOMER_REDIRECTED",
+      ...(fromIpn ? { ipn_status: "RECEIVED" } : {}),
+      verification_status: "VERIFYING",
+    })
+    .eq("id", tx.id);
 
   const v = await verifyTransaction(cfg, {
     merchantTransactionId: tx.merchant_transaction_id,
@@ -498,7 +510,7 @@ export async function settleForwardTransaction(
   if (!v.ok) {
     await supabase
       .from("eps_forwarding_transactions")
-      .update({ status: "VERIFICATION_FAILED", error: v.error })
+      .update({ status: "VERIFICATION_FAILED", verification_status: "FAILED", error: v.error })
       .eq("id", tx.id);
     return { handled: true, status: "VERIFICATION_FAILED", error: v.error, txId: tx.id };
   }
@@ -520,6 +532,8 @@ export async function settleForwardTransaction(
       .from("eps_forwarding_transactions")
       .update({
         status: next,
+        verification_status: next === "PROCESSING" ? "PENDING" : "NOT_PAID",
+        ...(fromIpn ? { ipn_status: "PROCESSED" } : {}),
         eps_transaction_id: v.info.epsTransactionId ?? tx.eps_transaction_id,
         error: `Gateway status: ${gatewayStatus || "unknown"}`,
       })
@@ -530,25 +544,39 @@ export async function settleForwardTransaction(
     return { handled: true, status: next, txId: tx.id };
   }
 
-  // Amount must match what we asked for — underpayment can never be SUCCESS.
-  if (paidAmount + settings.amountTolerance < Number(tx.amount)) {
+  // Amount must match exactly by default. Any configured tolerance is logged.
+  const expected = Number(tx.amount);
+  const diff = Math.abs(paidAmount - expected);
+  if (diff > settings.amountTolerance) {
     await supabase
       .from("eps_forwarding_transactions")
       .update({
         status: "VERIFICATION_FAILED",
+        verification_status: "AMOUNT_MISMATCH",
+        ...(fromIpn ? { ipn_status: "AMOUNT_MISMATCH" } : {}),
         verified_amount: paidAmount,
         eps_transaction_id: v.info.epsTransactionId ?? tx.eps_transaction_id,
-        error: `Amount mismatch: paid ${paidAmount}, expected ${tx.amount}`,
+        error: `Amount mismatch: paid ${paidAmount}, expected ${expected}`,
       })
       .eq("id", tx.id);
+    console.error(
+      `[forwarding] amount mismatch on ${tx.merchant_transaction_id}: paid ${paidAmount}, expected ${expected}`,
+    );
     await queueWebhook(tx.id, "payment.failed");
     return { handled: true, status: "VERIFICATION_FAILED", error: "Amount mismatch", txId: tx.id };
+  }
+  if (diff > 0) {
+    console.warn(
+      `[forwarding] amount accepted within configured tolerance ${settings.amountTolerance} on ${tx.merchant_transaction_id}: paid ${paidAmount}, expected ${expected}`,
+    );
   }
 
   await supabase
     .from("eps_forwarding_transactions")
     .update({
       status: "SUCCESS",
+      verification_status: "VERIFIED",
+      ...(fromIpn ? { ipn_status: "VERIFIED" } : {}),
       verified_amount: paidAmount,
       eps_transaction_id: v.info.epsTransactionId ?? tx.eps_transaction_id,
       paid_at: new Date().toISOString(),
