@@ -426,6 +426,106 @@ export const updateOrder = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
+/**
+ * Re-run supplier (API) fulfilment for an order that was paid but never
+ * delivered — e.g. the supplier balance ran out. Safe to press twice: an
+ * already completed order is returned untouched.
+ */
+export const retryOrderFulfillment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ order_no: z.string().min(1) }).parse(input))
+  .handler(async ({ data, context }) => {
+    const db = await assertAdmin(context.userId);
+    const { data: row } = await db
+      .from("orders")
+      .select("*")
+      .eq("order_no", data.order_no)
+      .maybeSingle();
+    if (!row) throw new Error("Order not found.");
+    if (row.status === "completed") {
+      return { ok: true as const, status: "completed" as const, error: null };
+    }
+
+    const { fulfilPaidOrder } = await import("@/lib/payments/fulfil.server");
+    const out = await fulfilPaidOrder({
+      order_no: String(row.order_no),
+      product_id: String(row.product_id),
+      product_name: String(row.product_name),
+      quantity: Number(row.quantity),
+      total: Number(row.total),
+      status: "paid",
+      customer_name: row.customer_name,
+      customer_email: row.customer_email,
+      payment_method: row.payment_method,
+      txid: row.txid,
+      unit_price: row.unit_price,
+      discount: row.discount,
+      coupon_code: row.coupon_code,
+      created_at: row.created_at,
+    });
+    return { ok: out.ok, status: out.status, error: out.ok ? null : (out.error ?? "Fulfillment failed") };
+  });
+
+/**
+ * Manual delivery: the admin pastes the account credentials / codes exactly as
+ * they should reach the buyer. The order is completed, the content is stored so
+ * it shows on the tracking + confirmation pages, and the delivery email is sent.
+ */
+export const manualDeliverOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        order_no: z.string().min(1),
+        content: z.string().trim().min(1).max(20000),
+        send_email: z.boolean().optional(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const db = await assertAdmin(context.userId);
+    const { data: row } = await db
+      .from("orders")
+      .select("*")
+      .eq("order_no", data.order_no)
+      .maybeSingle();
+    if (!row) throw new Error("Order not found.");
+
+    const lines = data.content.split("\n").map((l) => l.replace(/\s+$/, ""));
+    const { error } = await db
+      .from("orders")
+      .update({
+        status: "completed",
+        delivered_content: lines,
+        paid_at: row.paid_at ?? new Date().toISOString(),
+      })
+      .eq("order_no", data.order_no);
+    if (error) throw new Error(error.message);
+
+    let emailed = false;
+    if (data.send_email !== false && row.customer_email) {
+      const notify = await import("@/lib/email/notify.server");
+      await notify.sendDeliveredEmail({
+        orderNo: String(row.order_no),
+        productId: String(row.product_id ?? ""),
+        productName: String(row.product_name ?? ""),
+        quantity: Number(row.quantity ?? 1),
+        unitPrice: Number(row.unit_price ?? 0),
+        discount: Number(row.discount ?? 0),
+        couponCode: String(row.coupon_code ?? ""),
+        total: Number(row.total ?? 0),
+        customerName: String(row.customer_name ?? ""),
+        customerEmail: String(row.customer_email ?? ""),
+        paymentMethod: String(row.payment_method ?? ""),
+        txid: String(row.txid ?? ""),
+        placedAt: String(row.created_at ?? ""),
+        delivery: data.content,
+      });
+      emailed = true;
+    }
+    return { ok: true as const, emailed };
+  });
+
 /* ─── dashboard ───────────────────────────────────────────── */
 
 export const getAdminOverview = createServerFn({ method: "GET" })
