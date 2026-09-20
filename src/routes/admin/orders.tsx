@@ -177,6 +177,38 @@ function OrdersPage() {
           }}
         />
       )}
+
+      <Dialog open={!!confirmOrder} onOpenChange={(o) => !o && setConfirmOrder(null)}>
+        <DialogContent className="admin-theme sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Mark this order as paid?</DialogTitle>
+            <DialogDescription>
+              {confirmOrder ? (
+                <>
+                  Order <span className="font-mono">{s(confirmOrder, "order_no")}</span> will be marked paid.
+                  {confirmOrder.customer_email ? (
+                    <> A confirmation email will be sent to {confirmOrder.customer_email}.</>
+                  ) : null}
+                </>
+              ) : null}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmOrder(null)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                const order = confirmOrder;
+                setConfirmOrder(null);
+                if (order) void setStatus(order, "paid");
+              }}
+            >
+              Yes, mark paid
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AdminShell>
   );
 }
