@@ -49,6 +49,14 @@ export const SITE_DEFAULTS: Record<string, string> = {
   site_og_image: "", // social share image (empty = bundled Lovable Credit share image)
   site_show_scrolltop: "1",
 
+  // ── Maintenance mode ──────────────────────────────────────────────
+  site_maintenance: "0", // "1" = storefront closed, maintenance screen shown
+  site_maintenance_title: "We’ll be back very soon",
+  site_maintenance_message:
+    "Our store is taking a short break while we polish things up and make checkout even faster. Nothing is lost — your orders, deliveries and warranties are all safe. Thank you for your patience, and see you in a few minutes!",
+  site_maintenance_eta: "Expected back online: within a few hours",
+  site_maintenance_image: "", // optional custom banner (empty = bundled artwork)
+
   // ── Pages (all editable from /admin/site) ─────────────────────────
   site_page_about_title: "About {brand}",
   site_page_about_body:
