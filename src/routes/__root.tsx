@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "@/lib/i18n";
 import { PrefsProvider } from "@/lib/prefs";
 import { CartProvider } from "@/lib/cart";
+import { SiteIcons } from "@/components/SiteIcons";
 
 function NotFoundComponent() {
   return (
@@ -124,6 +125,7 @@ function RootComponent() {
       <I18nProvider>
         <PrefsProvider>
           <CartProvider>
+            <SiteIcons />
             <Outlet />
             <Toaster position="top-center" richColors />
           </CartProvider>
