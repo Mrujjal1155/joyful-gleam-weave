@@ -113,7 +113,7 @@ function CategorySection({
   const [limit, setLimit] = useState(6);
 
   // Responsive default limit: desktop shows more cards so grid slots stay full.
-  useState(() => {
+  useEffect(() => {
     const update = () => {
       const w = window.innerWidth;
       if (w < 640) setLimit(4);
@@ -123,7 +123,7 @@ function CategorySection({
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
-  });
+  }, []);
 
   const hasMore = categories.length > limit;
   const displayed = expanded ? categories : categories.slice(0, limit);
