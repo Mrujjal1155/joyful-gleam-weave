@@ -153,8 +153,8 @@ function OrdersPage() {
                     <td className="py-2.5 pr-3 tabular-nums">{money(r.total)}</td>
                     <td className="py-2.5 pr-3 text-xs">{s(r, "payment_method") || "—"}</td>
                     <td className="py-2.5 pr-3">
-                      <span className={`rounded-full px-2 py-0.5 text-xs capitalize ${statusBadgeClass(s(r, "status"))}`}>
-                        {s(r, "status")}
+                      <span className={`rounded-full px-2 py-0.5 text-xs capitalize ${statusBadgeClass(displayStatus(r))}`}>
+                        {displayStatus(r)}
                       </span>
                     </td>
                     <td className="py-2.5">
