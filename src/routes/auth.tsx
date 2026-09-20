@@ -75,7 +75,9 @@ function AuthPage() {
         }
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not sign you in.");
+      const msg = err instanceof Error ? err.message : "Could not sign you in.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setBusy(false);
     }
