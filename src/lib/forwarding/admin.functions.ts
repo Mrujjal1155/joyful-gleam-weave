@@ -228,7 +228,7 @@ export const fwdRegenerateSecret = createServerFn({ method: "POST" })
 
 export const fwdListTransactions = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { websiteId?: string; status?: string; limit?: number }) => input ?? {})
+  .inputValidator((input: { websiteId?: string; status?: string; search?: string; limit?: number }) => input ?? {})
   .handler(async ({ data, context }) => {
     const db = await assertAdmin(context.userId);
     let q = db
@@ -238,16 +238,40 @@ export const fwdListTransactions = createServerFn({ method: "POST" })
       .limit(Math.min(data.limit ?? 100, 300));
     if (data.websiteId) q = q.eq("website_id", data.websiteId);
     if (data.status) q = q.eq("status", data.status);
+
+    // Search by central payment id, order id, website code, EPS / merchant tx id.
+    const term = (data.search ?? "").trim().replace(/[%,()]/g, "");
+    if (term) {
+      const like = `%${term}%`;
+      q = q.or(
+        [
+          `central_payment_id.ilike.${like}`,
+          `merchant_transaction_id.ilike.${like}`,
+          `eps_transaction_id.ilike.${like}`,
+          `order_id.ilike.${like}`,
+          `website_code.ilike.${like}`,
+        ].join(","),
+      );
+    }
+
     const { data: rows } = await q;
+    const { data: sites } = await db.from("eps_forwarding_websites").select("id,name");
+    const nameFor = (id: string) => (sites ?? []).find((s) => s.id === id)?.name ?? "—";
+
     const transactions: FwdTransaction[] = (rows ?? []).map((r) => ({
       id: r.id,
+      website_name: nameFor(r.website_id),
       website_code: r.website_code,
       order_id: r.order_id,
+      central_payment_id: r.central_payment_id ?? r.merchant_transaction_id,
       merchant_transaction_id: r.merchant_transaction_id,
       eps_transaction_id: r.eps_transaction_id,
       amount: Number(r.amount ?? 0),
       verified_amount: r.verified_amount === null ? null : Number(r.verified_amount),
       status: r.status,
+      ipn_status: r.ipn_status ?? "NONE",
+      verification_status: r.verification_status ?? "NONE",
+      webhook_status: r.webhook_status ?? "NONE",
       customer_email: r.customer_email,
       error: r.error,
       paid_at: r.paid_at,
