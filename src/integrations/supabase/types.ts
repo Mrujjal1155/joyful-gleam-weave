@@ -134,6 +134,304 @@ export type Database = {
         }
         Relationships: []
       }
+      eps_forwarding_api_logs: {
+        Row: {
+          created_at: string
+          endpoint: string
+          error: string | null
+          id: string
+          ip: string | null
+          order_id: string | null
+          status_code: number
+          website_code: string | null
+          website_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          endpoint: string
+          error?: string | null
+          id?: string
+          ip?: string | null
+          order_id?: string | null
+          status_code: number
+          website_code?: string | null
+          website_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          endpoint?: string
+          error?: string | null
+          id?: string
+          ip?: string | null
+          order_id?: string | null
+          status_code?: number
+          website_code?: string | null
+          website_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eps_forwarding_api_logs_website_id_fkey"
+            columns: ["website_id"]
+            isOneToOne: false
+            referencedRelation: "eps_forwarding_websites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      eps_forwarding_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          customer_email: string | null
+          customer_name: string | null
+          customer_phone: string | null
+          eps_transaction_id: string | null
+          error: string | null
+          id: string
+          merchant_transaction_id: string
+          order_id: string
+          paid_at: string | null
+          product_name: string | null
+          redirect_url: string | null
+          status: string
+          updated_at: string
+          verified_amount: number | null
+          website_code: string
+          website_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          customer_email?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
+          eps_transaction_id?: string | null
+          error?: string | null
+          id?: string
+          merchant_transaction_id: string
+          order_id: string
+          paid_at?: string | null
+          product_name?: string | null
+          redirect_url?: string | null
+          status?: string
+          updated_at?: string
+          verified_amount?: number | null
+          website_code: string
+          website_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          customer_email?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
+          eps_transaction_id?: string | null
+          error?: string | null
+          id?: string
+          merchant_transaction_id?: string
+          order_id?: string
+          paid_at?: string | null
+          product_name?: string | null
+          redirect_url?: string | null
+          status?: string
+          updated_at?: string
+          verified_amount?: number | null
+          website_code?: string
+          website_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eps_forwarding_transactions_website_id_fkey"
+            columns: ["website_id"]
+            isOneToOne: false
+            referencedRelation: "eps_forwarding_websites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      eps_forwarding_websites: {
+        Row: {
+          api_key: string
+          api_secret: string
+          created_at: string
+          domain: string
+          id: string
+          name: string
+          notes: string | null
+          status: string
+          updated_at: string
+          webhook_secret: string
+          webhook_url: string
+          website_code: string
+        }
+        Insert: {
+          api_key: string
+          api_secret: string
+          created_at?: string
+          domain: string
+          id?: string
+          name: string
+          notes?: string | null
+          status?: string
+          updated_at?: string
+          webhook_secret: string
+          webhook_url: string
+          website_code: string
+        }
+        Update: {
+          api_key?: string
+          api_secret?: string
+          created_at?: string
+          domain?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          status?: string
+          updated_at?: string
+          webhook_secret?: string
+          webhook_url?: string
+          website_code?: string
+        }
+        Relationships: []
+      }
+      eps_ipn_logs: {
+        Row: {
+          amount: number | null
+          created_at: string
+          decrypted: Json | null
+          eps_transaction_id: string | null
+          error: string | null
+          gateway_status: string | null
+          id: string
+          merchant_transaction_id: string | null
+          processing_status: string
+          raw_payload: string | null
+          transaction_id: string | null
+          website_id: string | null
+        }
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          decrypted?: Json | null
+          eps_transaction_id?: string | null
+          error?: string | null
+          gateway_status?: string | null
+          id?: string
+          merchant_transaction_id?: string | null
+          processing_status?: string
+          raw_payload?: string | null
+          transaction_id?: string | null
+          website_id?: string | null
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          decrypted?: Json | null
+          eps_transaction_id?: string | null
+          error?: string | null
+          gateway_status?: string | null
+          id?: string
+          merchant_transaction_id?: string | null
+          processing_status?: string
+          raw_payload?: string | null
+          transaction_id?: string | null
+          website_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eps_ipn_logs_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "eps_forwarding_transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "eps_ipn_logs_website_id_fkey"
+            columns: ["website_id"]
+            isOneToOne: false
+            referencedRelation: "eps_forwarding_websites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      eps_webhook_logs: {
+        Row: {
+          attempt: number
+          created_at: string
+          delivered_at: string | null
+          event: string
+          event_id: string
+          http_status: number | null
+          id: string
+          max_attempts: number
+          next_retry_at: string | null
+          order_id: string | null
+          payload: Json | null
+          response: string | null
+          status: string
+          transaction_id: string | null
+          updated_at: string
+          url: string
+          website_id: string
+        }
+        Insert: {
+          attempt?: number
+          created_at?: string
+          delivered_at?: string | null
+          event: string
+          event_id?: string
+          http_status?: number | null
+          id?: string
+          max_attempts?: number
+          next_retry_at?: string | null
+          order_id?: string | null
+          payload?: Json | null
+          response?: string | null
+          status?: string
+          transaction_id?: string | null
+          updated_at?: string
+          url: string
+          website_id: string
+        }
+        Update: {
+          attempt?: number
+          created_at?: string
+          delivered_at?: string | null
+          event?: string
+          event_id?: string
+          http_status?: number | null
+          id?: string
+          max_attempts?: number
+          next_retry_at?: string | null
+          order_id?: string | null
+          payload?: Json | null
+          response?: string | null
+          status?: string
+          transaction_id?: string | null
+          updated_at?: string
+          url?: string
+          website_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eps_webhook_logs_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "eps_forwarding_transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "eps_webhook_logs_website_id_fkey"
+            columns: ["website_id"]
+            isOneToOne: false
+            referencedRelation: "eps_forwarding_websites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           coupon_code: string | null
