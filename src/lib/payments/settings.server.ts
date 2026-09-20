@@ -20,6 +20,7 @@ const KEYS = [
   "eps_merchant_id",
   "eps_store_id",
   "eps_secret_key",
+  "eps_transaction_type_id",
   "pay_instructions",
 ];
 
