@@ -158,7 +158,7 @@ function MyOrders() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard icon={ReceiptText} label="Total orders" value={totals.count} />
         <StatCard icon={CheckCircle2} label="Completed" value={totals.completed} tone="success" />
         <StatCard icon={Clock} label="Pending" value={totals.pending} tone="warn" />

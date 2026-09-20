@@ -327,7 +327,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
                   <Menu className="h-5 w-5" />
                 </button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-80 max-w-[85vw] overflow-y-auto p-0">
+              <SheetContent side="right" className="w-80 max-w-[90vw] overflow-y-auto p-0">
                 <SheetHeader className="border-b border-border/60 p-4">
                   <SheetTitle className="flex items-center">
                     <BrandLogo src={brandLogo} name={v("site_brand_name")} className="h-10 w-auto object-contain" textClassName="text-xl" />
