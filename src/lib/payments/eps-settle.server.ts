@@ -58,8 +58,26 @@ export async function settleEpsTransaction(
     };
   }
 
+  // A cart payment covers several orders that were created together. They are
+  // tagged with the same group id, delivered one after another, and the paid
+  // amount is checked against the sum of the whole group.
+  const groupId = /CART:([A-Za-z0-9-]+)/.exec(order.notes ?? "")?.[1] ?? null;
+  let siblings: (OrderRow & { customer_email: string | null })[] = [];
+  if (groupId) {
+    const { data: groupRows } = await supabaseAdmin
+      .from("orders")
+      .select("*")
+      .like("notes", `%CART:${groupId}%`)
+      .order("created_at", { ascending: true });
+    siblings = ((groupRows ?? []) as (OrderRow & { customer_email: string | null })[]).filter(
+      (r) => r.order_no !== orderNo,
+    );
+  }
+  const expectedTotal =
+    Number(order.total) + siblings.reduce((sum, r) => sum + Number(r.total ?? 0), 0);
+
   const paidUsd = bdtToUsd(v.info.amount, cfg.rate);
-  if (paidUsd + 0.5 < Number(order.total)) {
+  if (paidUsd + 0.5 < expectedTotal) {
     await supabaseAdmin
       .from("orders")
       .update({ notes: `EPS paid ${paidUsd} USD, expected ${order.total} USD.` })
