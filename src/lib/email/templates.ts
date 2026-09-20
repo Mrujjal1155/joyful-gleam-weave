@@ -55,7 +55,7 @@ export const METHOD_LABEL: Record<string, string> = {
   binance: "Binance Pay",
   usdt_bep20: "USDT (BEP-20)",
   usdt_trc20: "USDT (TRC-20)",
-  paykori: "bKash / Nagad / Rocket",
+  eps: "EPS (Card / bKash / Nagad / Rocket)",
 };
 
 export interface OrderReceiptData {
