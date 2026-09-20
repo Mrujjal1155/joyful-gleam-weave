@@ -108,7 +108,7 @@ export function AdminShell({
   const labelCls = collapsed ? "lg:hidden" : "";
 
   return (
-    <div className="admin-theme flex min-h-dvh overflow-x-hidden">
+    <div className="admin-theme flex min-h-dvh min-w-0 overflow-x-clip">
       {mobileOpen && (
         <button
           type="button"
@@ -194,7 +194,7 @@ export function AdminShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b border-border/70 bg-sidebar/95 px-3 py-3 backdrop-blur supports-[backdrop-filter]:bg-sidebar/80 sm:px-4 lg:px-6">
+        <header className="sticky top-0 z-30 grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-border/70 bg-sidebar/95 px-3 py-2.5 backdrop-blur supports-[backdrop-filter]:bg-sidebar/80 sm:px-4 lg:px-6">
           <button
             onClick={toggleRail}
             aria-label={collapsed ? "Expand menu" : "Collapse menu"}
@@ -203,16 +203,16 @@ export function AdminShell({
             {collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
           </button>
           <span className="min-w-0 truncate text-sm font-bold tracking-tight sm:text-base">{title}</span>
-          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2 [&_button]:shrink-0">
+          <div className="flex min-w-0 items-center justify-end gap-2 [&_button]:shrink-0">
             <ThemeToggle />
             {actions}
           </div>
         </header>
 
-        <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-6 sm:pt-8 lg:px-8">
+        <div className="grid grid-cols-1 items-end gap-3 px-4 pt-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:pt-8 lg:px-8">
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl">{title}</h1>
-            <p className="text-sm text-muted-foreground lg:text-base">
+            <h1 className="break-words text-xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl">{title}</h1>
+            <p className="mt-1 text-sm text-muted-foreground lg:text-base">
               {subtitle ?? "Manage your reseller storefront"}
             </p>
           </div>
@@ -221,7 +221,7 @@ export function AdminShell({
           </span>
         </div>
 
-        <main className="min-w-0 px-3 pb-10 pt-6 sm:px-4 lg:px-8">{children}</main>
+        <main className="min-w-0 px-3 pb-10 pt-5 sm:px-4 sm:pt-6 lg:px-8">{children}</main>
       </div>
     </div>
   );
@@ -243,14 +243,14 @@ export function AdminPanel({
   children: ReactNode;
 }) {
   return (
-    <section className={cn("admin-panel rounded-2xl", className)}>
+    <section className={cn("admin-panel min-w-0 overflow-hidden rounded-xl", className)}>
       {(title || action) && (
-        <div className="flex flex-wrap items-center gap-3 border-b border-border/70 px-4 py-3.5 sm:px-5">
+        <div className="grid min-w-0 grid-cols-1 items-center gap-3 border-b border-border/70 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-5">
           {title && <h2 className="text-base font-bold tracking-tight">{title}</h2>}
-          {action && <div className="ml-auto min-w-0 max-w-full">{action}</div>}
+          {action && <div className="min-w-0 max-w-full sm:ml-auto">{action}</div>}
         </div>
       )}
-      <div className="p-4 sm:p-5">{children}</div>
+      <div className="min-w-0 p-3.5 sm:p-5">{children}</div>
     </section>
   );
 }

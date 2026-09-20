@@ -115,7 +115,7 @@ export function TicketChat({
   }
 
   return (
-    <Card className="flex max-h-[70vh] flex-col rounded-2xl">
+    <Card className="flex h-[min(38rem,72dvh)] min-h-[24rem] flex-col rounded-xl sm:rounded-2xl">
       <CardHeader className="border-b border-border/60 py-3">
         <CardTitle className="text-base">Live conversation</CardTitle>
       </CardHeader>
@@ -127,11 +127,11 @@ export function TicketChat({
             <div key={m.id} className={cn("flex", m.sender === sender ? "justify-end" : "justify-start")}>
               <div
                 className={cn(
-                  "max-w-[80%] space-y-2 rounded-2xl px-4 py-2 text-sm",
+                  "max-w-[88%] space-y-2 overflow-hidden rounded-2xl px-3 py-2 text-sm sm:max-w-[80%] sm:px-4",
                   m.sender === sender ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground",
                 )}
               >
-                {m.body ? <p className="whitespace-pre-wrap">{m.body}</p> : null}
+                {m.body ? <p className="whitespace-pre-wrap break-words">{m.body}</p> : null}
                 {m.image_url ? (
                   <a href={m.image_url} target="_blank" rel="noreferrer" className="block">
                     <img

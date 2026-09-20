@@ -113,7 +113,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
               <ShoppingCart className="h-4 w-4" />
             </Button>
             <span
-              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold ${
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold ${
                 auto ? "bg-success/15 text-success" : "bg-warning/15 text-warning"
               }`}
             >

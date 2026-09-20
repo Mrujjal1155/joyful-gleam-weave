@@ -143,7 +143,7 @@ export function AccountShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background/80 px-3 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-border bg-background/80 px-3 py-2 backdrop-blur sm:px-6">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Menu">
@@ -161,7 +161,7 @@ export function AccountShell({
             </SheetContent>
           </Sheet>
           <h1 className="truncate text-base font-semibold sm:text-lg">{title}</h1>
-          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <div className="flex min-w-0 items-center justify-end gap-1 sm:gap-2">
             <Button variant="ghost" size="icon" aria-label="Theme" onClick={toggle}>
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
@@ -180,7 +180,7 @@ export function AccountShell({
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 p-4 sm:p-6">{children}</main>
+        <main className="min-w-0 flex-1 p-3 sm:p-6">{children}</main>
       </div>
     </div>
   );

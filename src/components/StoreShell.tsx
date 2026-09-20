@@ -254,7 +254,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
       <SiteIcons />
       <WelcomePopup />
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
+        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 lg:flex">
           <Link to="/" className="flex shrink-0 items-center">
             <BrandLogo src={brandLogo} name={v("site_brand_name")} className="h-10 w-auto object-contain sm:h-14" textClassName="text-xl sm:text-2xl" />
           </Link>
@@ -308,7 +308,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
             >
               <ShoppingCart className="h-4 w-4" />
               {cartCount > 0 ? (
-                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">
                   {cartCount}
                 </span>
               ) : null}
@@ -316,7 +316,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
           </div>
 
           {/* mobile: hamburger menu */}
-          <div className="ml-auto lg:hidden">
+          <div className="justify-self-end lg:hidden">
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger asChild>
                 <button
@@ -443,12 +443,12 @@ export function StoreShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1">{children}</main>
+      <main className="min-w-0 flex-1 overflow-x-clip">{children}</main>
 
       {pathname === "/" && <LiveOrders />}
 
-      <footer className="border-t border-border/70 bg-background pb-24 lg:pb-0">
-        <div className="mx-auto max-w-7xl px-6 py-14">
+      <footer className="border-t border-border/70 bg-background pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-0">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-5">
             <div className="col-span-2 lg:col-span-1">
               <BrandLogo src={brandLogo} name={v("site_brand_name")} className="h-12 w-auto object-contain" textClassName="text-2xl" />
@@ -588,11 +588,11 @@ export function StoreShell({ children }: { children: ReactNode }) {
       </footer>
 
       {/* mobile bottom tab bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 backdrop-blur-xl lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
         <div className="grid grid-cols-4">
           <Link
             to="/"
-            className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${
+            className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium ${
               pathname === "/" ? "text-primary" : "text-muted-foreground"
             }`}
           >
@@ -601,7 +601,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
           </Link>
           <Link
             to="/store"
-            className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${
+            className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium ${
               pathname.startsWith("/store") ? "text-primary" : "text-muted-foreground"
             }`}
           >
@@ -610,13 +610,13 @@ export function StoreShell({ children }: { children: ReactNode }) {
           </Link>
           <Link
             to="/cart"
-            className={`relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${
+            className={`relative flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium ${
               pathname.startsWith("/cart") ? "text-primary" : "text-muted-foreground"
             }`}
           >
             <ShoppingCart className="h-5 w-5" />
             {cartCount > 0 ? (
-              <span className="absolute right-4 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+              <span className="absolute right-4 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">
                 {cartCount}
               </span>
             ) : null}
@@ -625,7 +625,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
-            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted-foreground"
+            className="flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium text-muted-foreground"
           >
             <Menu className="h-5 w-5" />
             Menu
@@ -633,7 +633,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
         </div>
       </nav>
 
-      <div className="pointer-events-none fixed bottom-24 right-4 z-50 flex flex-col items-end gap-3 md:bottom-6 md:right-6">
+      <div className="pointer-events-none fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-50 flex flex-col items-end gap-3 lg:bottom-6 lg:right-6">
         {v("site_show_scrolltop") !== "0" && showTop ? (
           <button
             type="button"
