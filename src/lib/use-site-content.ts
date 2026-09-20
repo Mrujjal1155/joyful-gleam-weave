@@ -3,9 +3,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getSiteContent } from "@/lib/shop.functions";
 import { siteLinks, siteValue, type SiteContent, type SiteLink } from "@/lib/site-content";
 import { subscribeSiteUpdate } from "@/lib/site-refresh";
+import { useI18n } from "@/lib/i18n";
 
 export function useSiteContent() {
   const qc = useQueryClient();
+  const { t } = useI18n();
   const { data } = useQuery<SiteContent>({
     queryKey: ["site-content"],
     queryFn: () => getSiteContent(),
