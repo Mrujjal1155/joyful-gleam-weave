@@ -178,28 +178,30 @@ export function HeroAnimation({
           <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
             {t("Order from our website or Telegram bot. Pay with Binance Pay or USDT. Receive your account, key or activation code automatically — no waiting.")}
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-4 text-sm font-medium">
-            <span className="inline-flex items-center gap-2 rounded-full bg-success/10 px-3 py-1.5 text-success">
-              <KeyRound className="h-4 w-4" /> {t("Auto delivery")}
-            </span>
-            <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-primary">
-              <CreditCard className="h-4 w-4" /> {t("Crypto payment")}
-            </span>
-            <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-secondary-foreground">
-              <Bot className="h-4 w-4" /> {t("Telegram bot")}
-            </span>
-          </div>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg" className="rounded-full px-7 shadow-lg shadow-primary/30">
-              <Link to="/store">
-                <ShoppingBag className="h-4 w-4" /> {t("Browse Products")}
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="rounded-full px-7 glass-panel">
-              <Link to="/track">
-                <Search className="h-4 w-4" /> {t("Track Order")}
-              </Link>
-            </Button>
+          <div className="mt-6 flex flex-col items-center gap-4 sm:items-start">
+            <div className="flex flex-wrap items-center justify-center gap-2 text-sm font-medium sm:justify-start sm:gap-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1.5 text-success ring-1 ring-inset ring-success/20">
+                <KeyRound className="h-4 w-4" /> {t("Auto delivery")}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-primary ring-1 ring-inset ring-primary/20">
+                <CreditCard className="h-4 w-4" /> {t("Crypto payment")}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-secondary-foreground ring-1 ring-inset ring-border">
+                <Bot className="h-4 w-4" /> {t("Telegram bot")}
+              </span>
+            </div>
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+              <Button asChild size="lg" className="w-full rounded-full px-7 shadow-lg shadow-primary/30 sm:w-auto">
+                <Link to="/store">
+                  <ShoppingBag className="h-4 w-4" /> {t("Browse Products")}
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="w-full rounded-full px-7 glass-panel sm:w-auto">
+                <Link to="/track">
+                  <Search className="h-4 w-4" /> {t("Track Order")}
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
 
