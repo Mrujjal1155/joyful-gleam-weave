@@ -102,7 +102,7 @@ function StorePage() {
             <Sparkles className="h-4 w-4" />
           </span>
           <h2 className="text-xl font-bold tracking-tight">
-            {activeCat === "all" ? t("Featured Products") : categories.find((x: any) => x.id === activeCat)?.name}
+            {activeCat === "all" ? t("Featured Products") : t(categories.find((x: any) => x.id === activeCat)?.name ?? "")}
           </h2>
           <span className="h-px flex-1 bg-border" />
           <span className="text-sm text-muted-foreground">{products.length} {t("items")}</span>
@@ -112,7 +112,7 @@ function StorePage() {
           <p className="mt-10 text-sm text-muted-foreground">{t("Loading catalogue…")}</p>
         ) : data?.ok === false ? (
           <p role="alert" className="mt-10 rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
-            {data.error ?? "The product catalogue is temporarily unavailable."}
+            {data.error ? t(data.error) : t("The product catalogue is temporarily unavailable.")}
           </p>
         ) : products.length === 0 ? (
           <p className="mt-10 text-sm text-muted-foreground">{t("No products found.")}</p>
@@ -139,6 +139,7 @@ function CatPill({
   label: string;
   iconUrl?: string | null | undefined;
 }) {
+  const t = useT();
   return (
     <button
       onClick={onClick}
@@ -149,7 +150,7 @@ function CatPill({
       }`}
     >
       <CategoryIcon name={label} iconUrl={iconUrl} className="h-4 w-4" />
-      {label}
+      {t(label)}
     </button>
   );
 }
