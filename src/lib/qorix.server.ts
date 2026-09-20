@@ -22,10 +22,18 @@ export type QorixProduct = {
 
 export type QorixCategory = { id: string; name: string; emoji?: string | null };
 
+function qorixKey(): string | undefined {
+  const value = process.env["QORIX_KEY"] ?? process.env["QORIX_API_KEY"];
+  return value?.trim() || undefined;
+}
+
 export async function qorixFetch(path: string, init: RequestInit = {}): Promise<QorixResult> {
   const base = process.env["QORIX_API"] ?? "https://qorixlab.com/api/public/reseller/v1";
-  const key = process.env["QORIX_KEY"];
-  if (!key) return { ok: false, error: "QORIX_KEY is not configured on the server." };
+  const key = qorixKey();
+  if (!key) {
+    console.error("[Qorix] Missing QORIX_KEY runtime binding.");
+    return { ok: false, error: "The product catalogue is temporarily unavailable (missing QORIX_KEY)." };
+  }
   try {
     const res = await fetch(base + path, {
       ...init,
@@ -43,13 +51,16 @@ export async function qorixFetch(path: string, init: RequestInit = {}): Promise<
         : res.ok
           ? null
           : `Qorix API request failed (${res.status}).`;
+    if (error) console.error(`[Qorix] ${error}`);
     return {
       ...data,
       ok: typeof data.ok === "boolean" ? data.ok : res.ok,
       ...(error ? { error } : {}),
     };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Network error" };
+    const message = e instanceof Error ? e.message : "Network error";
+    console.error(`[Qorix] ${message}`);
+    return { ok: false, error: message };
   }
 }
 
