@@ -148,12 +148,18 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const t = useCallback(
     (text: string, vars?: Record<string, string | number>) => {
       let out = translate(locale, text);
+      /* Not in the dictionary? Use (or request) an automatic translation. */
+      if (out === text && AUTO_LOCALES.includes(locale) && translatable(text)) {
+        const cached = dynamic[locale]?.[text.trim()];
+        if (cached) out = cached;
+        else if (typeof window !== "undefined") queue(locale, text.trim());
+      }
       if (vars) {
         for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v));
       }
       return out;
     },
-    [locale],
+    [locale, dynamic, queue],
   );
 
   const value = useMemo<I18nValue>(
