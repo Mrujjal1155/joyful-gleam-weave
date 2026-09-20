@@ -487,6 +487,19 @@ function EditDialog({
               <ExternalLink className="h-3.5 w-3.5" /> Open the real checkout preview
             </a>
           </div>
+          <div className="space-y-1.5 rounded-lg border border-border/60 px-3 py-3">
+            <Label htmlFor="p-guide">Setup guide video (YouTube link)</Label>
+            <Input
+              id="p-guide"
+              value={guideVideo}
+              placeholder="https://www.youtube.com/watch?v=…"
+              onChange={(e) => setGuideVideo(e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              Shown as a “Setup guide video” button under the delivered credentials. Leave empty to hide it
+              completely.
+            </p>
+          </div>
           <div className="flex items-center justify-between rounded-lg border border-border/60 px-3 py-2">
             <Label htmlFor="p-hidden">Hide from the store</Label>
             <Switch id="p-hidden" checked={hidden} onCheckedChange={setHidden} />
