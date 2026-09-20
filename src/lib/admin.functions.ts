@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { listQorixProducts, type QorixProduct } from "@/lib/qorix.server";
+import { listQorixProducts, getQorixBalance, type QorixProduct } from "@/lib/qorix.server";
 
 /* ─── helpers ─────────────────────────────────────────────── */
 
