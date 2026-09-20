@@ -36,13 +36,18 @@ export type FwdWebsite = {
 
 export type FwdTransaction = {
   id: string;
+  website_name: string;
   website_code: string;
   order_id: string;
+  central_payment_id: string;
   merchant_transaction_id: string;
   eps_transaction_id: string | null;
   amount: number;
   verified_amount: number | null;
   status: string;
+  ipn_status: string;
+  verification_status: string;
+  webhook_status: string;
   customer_email: string | null;
   error: string | null;
   paid_at: string | null;

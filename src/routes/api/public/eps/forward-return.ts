@@ -17,7 +17,7 @@ async function run(request: Request) {
     const { settleForwardTransaction } = await import("@/lib/forwarding/core.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const result = await settleForwardTransaction({ merchantTransactionId: mtx }, { cancelled });
+    const result = await settleForwardTransaction({ merchantTransactionId: mtx }, { cancelled, source: "return" });
 
     if (mtx) {
       const { data: tx } = await supabaseAdmin
