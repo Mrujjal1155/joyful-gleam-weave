@@ -41,7 +41,7 @@ export async function settleEpsTransaction(
   }
   if (!row) return { ok: false, status: "error", error: "Order not found.", orderNo: orderNoHint ?? null };
 
-  const order = row as OrderRow & { customer_email: string | null };
+  const order = row as OrderRow & { customer_email: string | null; notes: string | null };
   const orderNo = order.order_no;
 
   if (order.status === "completed") {

@@ -121,7 +121,7 @@ function FaqPage() {
               {t("Telegram support")}
             </a>
             <Link
-              to="/contact"
+              to="/support"
               className="inline-flex items-center justify-center rounded-xl border border-border bg-card px-6 py-3 text-sm font-semibold transition hover:border-primary/50"
             >
               {t("Contact page")}
