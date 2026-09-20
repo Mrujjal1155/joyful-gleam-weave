@@ -519,6 +519,7 @@ export type Database = {
           created_at: string
           description: string | null
           featured: boolean
+          guide_video_url: string | null
           hidden: boolean
           image_url: string | null
           name: string | null
@@ -533,6 +534,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           featured?: boolean
+          guide_video_url?: string | null
           hidden?: boolean
           image_url?: string | null
           name?: string | null
@@ -547,6 +549,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           featured?: boolean
+          guide_video_url?: string | null
           hidden?: boolean
           image_url?: string | null
           name?: string | null
