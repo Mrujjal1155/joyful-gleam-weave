@@ -16,10 +16,10 @@ export const SITE_DEFAULTS: Record<string, string> = {
   site_footer_categories_more: "View All|/store",
 
   site_footer_quick_title: "Quick Links",
-  site_footer_quick: "Home|/\nProducts|/store\nAbout Us|/about\nBlog|/blog\nFAQ|/faq\nTrack Order|/track",
+  site_footer_quick: "Home|/\nProducts|/store\nAbout Us|/about\nBlog|/blog\nTrack Order|/track",
 
   site_footer_support_title: "Support",
-  site_footer_support: "Products|/store\nFAQ|/faq\nRefund Policy|/store\nTerms of Service|/store\nPrivacy Policy|/store",
+  site_footer_support: "FAQ|/faq\nRefund Policy|/store\nTerms of Service|/store\nPrivacy Policy|/store",
 
   site_footer_contact_title: "Contact",
   site_contact_email: "support@lovablecredit.com",
