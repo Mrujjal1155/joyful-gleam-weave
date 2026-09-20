@@ -211,6 +211,8 @@ function WebsitesPage() {
             </div>
           )}
         </AdminPanel>
+
+        <IntegrationDocs />
       </div>
     </AdminShell>
   );
