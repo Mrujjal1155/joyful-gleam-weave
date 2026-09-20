@@ -4,8 +4,8 @@
 
 name = "joyful-gleam-weave"
 main = "dist/server/index.mjs"
-compatibility_date = "2025-01-01"
-compatibility_flags = ["nodejs_compat"]
+compatibility_date = "2025-04-01"
+compatibility_flags = ["nodejs_compat", "nodejs_compat_populate_process_env"]
 
 # Static assets (client JS/CSS, images, favicon, etc.) are served by the Worker
 # via the env.ASSETS binding that the Nitro cloudflare-module preset expects.

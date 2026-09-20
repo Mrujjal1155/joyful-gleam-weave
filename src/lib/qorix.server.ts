@@ -35,7 +35,19 @@ export async function qorixFetch(path: string, init: RequestInit = {}): Promise<
         ...(init.headers ?? {}),
       },
     });
-    return (await res.json()) as QorixResult;
+    const payload: unknown = await res.json().catch(() => ({}));
+    const data = payload && typeof payload === "object" ? (payload as QorixResult) : {};
+    const error =
+      typeof data.error === "string"
+        ? data.error
+        : res.ok
+          ? null
+          : `Qorix API request failed (${res.status}).`;
+    return {
+      ...data,
+      ok: typeof data.ok === "boolean" ? data.ok : res.ok,
+      ...(error ? { error } : {}),
+    };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Network error" };
   }
