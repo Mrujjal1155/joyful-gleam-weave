@@ -39,7 +39,9 @@ function CartPage() {
               <CardTitle className="flex items-center gap-2 text-2xl">
                 <ShoppingCart className="h-5 w-5 text-primary" /> {t("Your cart")}
               </CardTitle>
-              <CardDescription>{t("Each product is paid for separately at checkout.")}</CardDescription>
+              <CardDescription>
+                {t("Pay once for the whole cart — every product is delivered automatically, one after another.")}
+              </CardDescription>
             </div>
             {items.length > 0 ? (
               <Button variant="ghost" size="sm" onClick={clear}>
@@ -95,6 +97,10 @@ function CartPage() {
                   <span className="text-muted-foreground">{t("Cart total")}</span>
                   <span className="text-lg font-extrabold text-primary">{money(subtotal)}</span>
                 </div>
+
+                <Button asChild size="lg" className="w-full">
+                  <Link to="/cart-checkout">{t("Checkout all products")}</Link>
+                </Button>
               </>
             )}
           </CardContent>
