@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { SITE_DEFAULTS } from "@/lib/site-content";
 import { ImageUploadField } from "@/components/ImageUploadField";
-import { Sparkles, Menu, LayoutList, Link2, LifeBuoy, Phone, Share2, CreditCard, Info, HelpCircle, MessageSquare, Scale, Wrench, type LucideIcon } from "lucide-react";
+import { Sparkles, Menu, LayoutList, Link2, LifeBuoy, Phone, Share2, CreditCard, Info, HelpCircle, MessageSquare, Scale, Wrench, Megaphone, type LucideIcon } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { SettingsHub, type HubSection } from "@/components/SettingsHub";
 import { broadcastSiteUpdate } from "@/lib/site-refresh";
@@ -52,6 +52,48 @@ const GROUPS: { title: string; desc: string; icon: LucideIcon; fields: Field[] }
         label: "Maintenance banner image",
         hint: "Leave empty for the built-in artwork. Best size: 1536×768 px JPG or PNG, under 500KB.",
         image: true,
+      },
+    ],
+  },
+  {
+    title: "Popup notification",
+    desc: "Welcome popup on first visit — coupon code plus Telegram / WhatsApp group buttons.",
+    icon: Megaphone,
+    fields: [
+      {
+        key: "site_popup_enabled",
+        label: "Show popup on the website",
+        bool: true,
+        hint: "When on, visitors see the popup shortly after the site loads.",
+      },
+      { key: "site_popup_title", label: "Headline" },
+      { key: "site_popup_message", label: "Message", long: true },
+      { key: "site_popup_coupon", label: "Coupon code (empty = hide the coupon box)" },
+      { key: "site_popup_coupon_note", label: "Small note under the coupon" },
+      { key: "site_popup_groups_title", label: "Group section title (empty = hide)" },
+      {
+        key: "site_popup_groups",
+        label: "Group buttons — one per line: Label|https://link|icon image URL|Button text",
+        hint: "Example: Telegram Channel|https://t.me/yourchannel||Join now. Upload an icon below and paste its URL in the 3rd field; leave it empty to use the built-in Telegram/WhatsApp icon.",
+        long: true,
+      },
+      {
+        key: "site_popup_icon_upload",
+        label: "Icon uploader (upload, then copy the URL into a group line above)",
+        hint: "Best size: 128×128 px PNG with transparent background.",
+        image: true,
+      },
+      {
+        key: "site_popup_image",
+        label: "Popup banner image (optional)",
+        hint: "Shown at the top of the popup. Best size: 800×400 px JPG or PNG.",
+        image: true,
+      },
+      { key: "site_popup_dismiss", label: "Close button text" },
+      {
+        key: "site_popup_frequency",
+        label: "How often to show it",
+        hint: "session = once per visit, daily = once a day, always = every page load.",
       },
     ],
   },
