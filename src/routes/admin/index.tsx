@@ -21,10 +21,10 @@ export const Route = createFileRoute("/admin/")({
   head: () => ({
     meta: [
       { title: "Dashboard — Store Admin" },
-      { name: "description", content: "Revenue, orders and catalogue overview for your reseller storefront." },
+      { name: "description", content: "Revenue, orders and catalogue overview for your storefront." },
       { name: "robots", content: "noindex, nofollow" },
       { property: "og:title", content: "Dashboard — Store Admin" },
-      { property: "og:description", content: "Live stats for your reseller storefront." },
+      { property: "og:description", content: "Live stats for your storefront." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

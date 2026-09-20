@@ -24,7 +24,7 @@ export const Route = createFileRoute("/admin/analytics")({
       { title: "Analytics — Store Admin" },
       {
         name: "description",
-        content: "Revenue, cost, profit and order analytics for your reseller storefront.",
+        content: "Revenue, cost, profit and order analytics for your storefront.",
       },
       { name: "robots", content: "noindex, nofollow" },
       { property: "og:title", content: "Analytics — Store Admin" },

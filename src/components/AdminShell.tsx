@@ -213,7 +213,7 @@ export function AdminShell({
           <div className="min-w-0 flex-1">
             <h1 className="break-words text-xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl">{title}</h1>
             <p className="mt-1 text-sm text-muted-foreground lg:text-base">
-              {subtitle ?? "Manage your reseller storefront"}
+              {subtitle ?? "Manage your storefront"}
             </p>
           </div>
           <span className="hidden shrink-0 items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1.5 text-xs text-muted-foreground sm:flex">
