@@ -106,7 +106,7 @@ function ProductPage() {
           to="/store"
           className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeft className="h-4 w-4" /> Back to Products
+          <ArrowLeft className="h-4 w-4" /> {t("Back to Products")}
         </Link>
 
         <div className="mt-6 grid gap-8 lg:grid-cols-2">
@@ -117,7 +117,7 @@ function ProductPage() {
                 <div className="flex flex-col gap-2">
                   {off > 0 && (
                     <span className="w-fit rounded-full bg-destructive px-2.5 py-1 text-xs font-bold text-destructive-foreground shadow">
-                      -{off}% OFF
+                      -{off}% {t("OFF")}
                     </span>
                   )}
                   <span
@@ -125,7 +125,7 @@ function ProductPage() {
                       inStock ? "bg-success/90 text-background" : "bg-destructive text-destructive-foreground"
                     }`}
                   >
-                    {inStock ? "In Stock" : "Out of Stock"}
+                    {inStock ? t("In Stock") : t("Out of Stock")}
                   </span>
                 </div>
                 {product?.badge && (
@@ -144,14 +144,14 @@ function ProductPage() {
 
             <div className="mt-4 flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5 font-semibold">
-                <Share2 className="h-4 w-4" /> Share:
+                <Share2 className="h-4 w-4" /> {t("Share:")}
               </span>
               <button
                 type="button"
                 onClick={() => copy(typeof window !== "undefined" ? window.location.href : "")}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 transition-colors hover:border-primary/60 hover:text-foreground"
               >
-                <LinkIcon className="h-3.5 w-3.5" /> Copy link
+                <LinkIcon className="h-3.5 w-3.5" /> {t("Copy link")}
               </button>
               <a
                 href={`https://t.me/share/url?url=${encodeURIComponent(productionUrlFor(`/store/${id}`))}`}
@@ -159,14 +159,14 @@ function ProductPage() {
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 transition-colors hover:border-primary/60 hover:text-foreground"
               >
-                <Send className="h-3.5 w-3.5" /> Telegram
+                <Send className="h-3.5 w-3.5" /> {t("Telegram")}
               </a>
             </div>
           </div>
 
           {/* Info */}
           <div>
-            <h1 className="text-3xl font-extrabold leading-tight tracking-tight">{product?.name ?? "Loading…"}</h1>
+            <h1 className="text-3xl font-extrabold leading-tight tracking-tight">{product?.name ? t(product.name) : t("Loading…")}</h1>
 
             <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1">
@@ -177,7 +177,7 @@ function ProductPage() {
               </span>
               {sold > 0 && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-xs">
-                  <Eye className="h-3.5 w-3.5" /> {sold}+ sold so far
+                  <Eye className="h-3.5 w-3.5" /> {sold}+ {t("sold so far")}
                 </span>
               )}
             </div>
@@ -186,14 +186,14 @@ function ProductPage() {
               {oldPrice ? <span className="text-lg text-muted-foreground line-through">{money(oldPrice)}</span> : null}
               {oldPrice > Number(product?.price ?? 0) && (
                 <span className="rounded-full bg-success/15 px-2.5 py-1 text-xs font-bold text-success">
-                  Save {money(oldPrice - Number(product?.price ?? 0))}
+                  {t("Save {amount}", { amount: money(oldPrice - Number(product?.price ?? 0)) })}
                 </span>
               )}
             </div>
 
             {plainRich(product?.description) && (
               <div className="mt-4 rounded-2xl border border-primary/30 bg-primary/5 p-4 text-sm leading-relaxed text-muted-foreground">
-                <p className="whitespace-pre-wrap">{plainRich(product?.description)}</p>
+                <p className="whitespace-pre-wrap">{t(plainRich(product?.description) ?? "")}</p>
               </div>
             )}
 
@@ -201,7 +201,7 @@ function ProductPage() {
             {product?.delivery_time ? (
               <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-success/40 bg-success/10 px-3.5 py-1.5 text-sm font-semibold text-success">
                 <ShieldCheck className="h-4 w-4 shrink-0" />
-                {product.delivery_time}
+                {t(product.delivery_time)}
               </div>
             ) : null}
 
@@ -213,7 +213,7 @@ function ProductPage() {
 
               ].map((f) => (
                 <span key={f} className="inline-flex items-center gap-2 text-success">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" /> <span className="text-foreground">{f}</span>
+                  <CheckCircle2 className="h-4 w-4 shrink-0" /> <span className="text-foreground">{t(f)}</span>
                 </span>
               ))}
             </div>
@@ -222,13 +222,13 @@ function ProductPage() {
             <div className="mt-4 rounded-2xl border border-border bg-card p-4">
               <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs font-semibold">
                 <span className="inline-flex items-center gap-1.5 text-success">
-                  <span className="h-2 w-2 rounded-full bg-success" /> Available: {stock} units
+                  <span className="h-2 w-2 rounded-full bg-success" /> {t("Available: {n} units", { n: stock })}
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-primary">
-                  <span className="h-2 w-2 rounded-full bg-primary" /> Sold: {sold} units
+                  <span className="h-2 w-2 rounded-full bg-primary" /> {t("Sold: {n} units", { n: sold })}
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                  <span className="h-2 w-2 rounded-full bg-muted-foreground" /> Total Stock: {stock + sold} units
+                  <span className="h-2 w-2 rounded-full bg-muted-foreground" /> {t("Total Stock: {n} units", { n: stock + sold })}
                 </span>
               </div>
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
@@ -238,7 +238,7 @@ function ProductPage() {
                 />
               </div>
               <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
-                <span>{claimed}% claimed</span>
+                <span>{t("{n}% claimed", { n: claimed })}</span>
                 <span className={inStock ? "text-success" : "text-destructive"}>
                   {inStock ? t("In stock") : t("Out of stock")}
                 </span>
@@ -247,7 +247,7 @@ function ProductPage() {
 
             {/* Quantity + price */}
             <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
-              <span className="font-semibold">Quantity:</span>
+              <span className="font-semibold">{t("Quantity:")}</span>
               <div className="inline-flex items-center rounded-xl border border-border">
                 <button
                   type="button"
@@ -269,7 +269,7 @@ function ProductPage() {
               </div>
             </div>
 
-            <p className="mt-4 text-xs text-muted-foreground">Total Price</p>
+            <p className="mt-4 text-xs text-muted-foreground">{t("Total Price")}</p>
             <p className="text-3xl font-extrabold text-primary">{money(total)}</p>
             {currency !== "USD" ? (
               <p className="text-xs text-muted-foreground">≈ {usd(total)} USD</p>
@@ -277,7 +277,7 @@ function ProductPage() {
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <Button variant="secondary" size="lg" className="rounded-xl" onClick={startCheckout}>
-                <ShoppingCart className="h-4 w-4" /> Add to Cart
+                <ShoppingCart className="h-4 w-4" /> {t("Add to Cart")}
               </Button>
               <Button size="lg" className="rounded-xl" onClick={startCheckout}>
                 <Zap className="h-4 w-4" /> {t("Buy Now")}
@@ -286,25 +286,25 @@ function ProductPage() {
 
             <p className="mt-4 text-center">
               <span className="rounded-full bg-warning/15 px-3 py-1 text-xs font-semibold text-warning">
-                ⭐ Recommended
+                ⭐ {t("Recommended")}
               </span>
             </p>
 
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <Button asChild variant="outline" size="lg" className="rounded-xl border-success/50 text-success">
                 <a href={`https://t.me/${supportContact || "vibexAcademybd"}`} target="_blank" rel="noreferrer">
-                  <MessageCircle className="h-4 w-4" /> Order on Support
+                  <MessageCircle className="h-4 w-4" /> {t("Order on Support")}
                 </a>
               </Button>
               <Button asChild variant="outline" size="lg" className="rounded-xl border-primary/50 text-primary">
                 <a href={`https://t.me/${botUser || "QORIX3_bot"}?start=p_${id}`} target="_blank" rel="noreferrer">
-                  <Send className="h-4 w-4" /> Order on Telegram
+                  <Send className="h-4 w-4" /> {t("Order on Telegram")}
                 </a>
               </Button>
             </div>
 
 
-            <p className="mt-5 text-xs font-semibold">We Accept:</p>
+            <p className="mt-5 text-xs font-semibold">{t("We Accept:")}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {["Binance Pay", "USDT BEP-20", "USDT TRC-20", "Bitcoin", "Bank Transfer"].map((m) => (
                 <span key={m} className="rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] font-semibold">
@@ -317,40 +317,40 @@ function ProductPage() {
               <div className="flex gap-2">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                 <p>
-                  <span className="font-semibold text-foreground">Check before purchase</span>
+                  <span className="font-semibold text-foreground">{t("Check before purchase")}</span>
                   <br />
-                  Review the subscription details, terms and refund policy before placing an order.
+                  {t("Review the subscription details, terms and refund policy before placing an order.")}
                 </p>
               </div>
               <div className="flex gap-2">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                 <p>
-                  <span className="font-semibold text-foreground">Delivery</span>
+                  <span className="font-semibold text-foreground">{t("Delivery")}</span>
                   <br />
                   {auto
-                    ? "Automatic delivery right after your payment is verified."
-                    : "Manual delivery by our team, usually within a few hours."}
+                    ? t("Automatic delivery right after your payment is verified.")
+                    : t("Manual delivery by our team, usually within a few hours.")}
                 </p>
               </div>
               <div className="flex gap-2">
                 <Headphones className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                 <p>
-                  <span className="font-semibold text-foreground">Customer support</span>
+                  <span className="font-semibold text-foreground">{t("Customer support")}</span>
                   <br />
-                  Message us on Telegram any time — we reply 24/7.
+                  {t("Message us on Telegram any time — we reply 24/7.")}
                 </p>
               </div>
             </div>
 
             <div className="mt-3 flex flex-wrap gap-4 text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1.5 text-success">
-                <ShieldCheck className="h-3.5 w-3.5" /> Warranty included
+                <ShieldCheck className="h-3.5 w-3.5" /> {t("Warranty included")}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Zap className="h-3.5 w-3.5" /> {auto ? "Instant" : "Fast"}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5" /> 100% Genuine
+                <CheckCircle2 className="h-3.5 w-3.5" /> {t("100% Genuine")}
               </span>
             </div>
           </div>
@@ -358,13 +358,13 @@ function ProductPage() {
 
         {Array.isArray((product as any)?.details) && ((product as any).details as any[]).length > 0 && (
           <div className="mt-8 rounded-2xl border border-border bg-card p-6">
-            <h2 className="text-lg font-bold">Product details</h2>
+            <h2 className="text-lg font-bold">{t("Product details")}</h2>
             <dl className="mt-4 grid gap-4 sm:grid-cols-2">
               {((product as any).details as { label: string; value: string }[]).map((d, i) => (
                 <div key={`${d.label}-${i}`}>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{d.label}</dt>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(d.label)}</dt>
                   <dd className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
-                    {plainRich(d.value)}
+                    {t(plainRich(d.value) ?? "")}
                   </dd>
                 </div>
               ))}
@@ -376,17 +376,17 @@ function ProductPage() {
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             {product?.important_note && (
               <div className="rounded-2xl border border-border bg-card p-6">
-                <h2 className="text-lg font-bold">Important</h2>
+                <h2 className="text-lg font-bold">{t("Important")}</h2>
                 <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-                  {plainRich(product.important_note)}
+                  {t(plainRich(product.important_note) ?? "")}
                 </p>
               </div>
             )}
             {product?.quick_guide && (
               <div className="rounded-2xl border border-border bg-card p-6">
-                <h2 className="text-lg font-bold">Quick Guide</h2>
+                <h2 className="text-lg font-bold">{t("Quick Guide")}</h2>
                 <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-                  {plainRich(product.quick_guide)}
+                  {t(plainRich(product.quick_guide) ?? "")}
                 </p>
               </div>
             )}

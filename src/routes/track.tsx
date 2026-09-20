@@ -13,6 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { productionUrlFor } from "@/lib/site-url";
 import { useSiteContent } from "@/lib/use-site-content";
 import { DeliveryPanel } from "@/components/DeliveryPanel";
+import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/track")({
   validateSearch: (search: Record<string, unknown>): { order?: string } =>
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/track")({
 });
 
 function TrackPage() {
+  const t = useT();
   const lookup = useServerFn(getOrderConfirmation);
   const { v } = useSiteContent();
   const whatsapp = v("site_whatsapp");
@@ -55,10 +57,10 @@ function TrackPage() {
         <Card className="rounded-2xl">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-2xl">
-              <PackageSearch className="h-5 w-5 text-primary" /> Track your order
+              <PackageSearch className="h-5 w-5 text-primary" /> {t("Track your order")}
             </CardTitle>
             <CardDescription>
-              Works for guest orders too — just use the order number and the email you ordered with.
+              {t("Works for guest orders too — just use the order number and the email you ordered with.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -70,23 +72,23 @@ function TrackPage() {
               }}
             >
               <div className="space-y-1.5">
-                <Label htmlFor="order">Order number</Label>
+                <Label htmlFor="order">{t("Order number")}</Label>
                 <Input id="order" value={orderNo} onChange={(e) => setOrderNo(e.target.value)} placeholder="QX-XXXXXX" />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t("Email")}</Label>
                 <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
               </div>
               <div className="sm:col-span-2">
                 <Button type="submit" className="w-full" disabled={m.isPending}>
-                  {m.isPending ? "Checking…" : "Check status"}
+                  {m.isPending ? t("Checking…") : t("Check status")}
                 </Button>
               </div>
             </form>
 
             {m.data && !m.data.ok ? (
               <p className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
-                We could not find that order. Check the order number and email and try again.
+                {t("We could not find that order. Check the order number and email and try again.")}
               </p>
             ) : null}
 
@@ -95,40 +97,39 @@ function TrackPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-bold">{order.order_no}</span>
                   <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-bold uppercase text-primary">
-                    {String(order.status)}
+                    {t(String(order.status))}
                   </span>
                 </div>
                 <p className="text-muted-foreground">
-                  {order.product_name} × {order.quantity} — ${Number(order.total).toFixed(2)}
+                  {t(order.product_name)} × {order.quantity} — ${Number(order.total).toFixed(2)}
                 </p>
                 <DeliveryPanel content={order.delivered_content} guideVideoUrl={order.guide_video_url} />
                 <p className="text-xs text-muted-foreground">
-                  Have an account?{" "}
+                  {t("Have an account?")}{" "}
                   <Link to="/account" className="font-semibold text-primary">
-                    Open a support ticket
+                    {t("Open a support ticket")}
                   </Link>{" "}
-                  about this order.
+                  {t("about this order.")}
                 </p>
               </div>
             ) : null}
           </CardContent>
         </Card>
         <div className="mt-6 rounded-2xl border border-border bg-secondary/30 p-5 text-sm">
-          <p className="font-bold">Need help?</p>
+          <p className="font-bold">{t("Need help?")}</p>
           <p className="mt-1 text-muted-foreground">
-            Ordered as a guest? Message us on WhatsApp with your order number and we will sort it out. With an account
-            you can also open a live support ticket.
+            {t("Ordered as a guest? Message us on WhatsApp with your order number and we will sort it out. With an account you can also open a live support ticket.")}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {whatsapp ? (
               <Button asChild size="sm">
                 <a href={whatsapp} target="_blank" rel="noreferrer">
-                  Chat on WhatsApp
+                  {t("Chat on WhatsApp")}
                 </a>
               </Button>
             ) : null}
             <Button asChild size="sm" variant="secondary">
-              <Link to="/account">Support tickets</Link>
+              <Link to="/account">{t("Support tickets")}</Link>
             </Button>
           </div>
         </div>
