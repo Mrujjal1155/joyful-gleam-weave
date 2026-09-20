@@ -73,6 +73,7 @@ function OrdersPage() {
 
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<OrderRow | null>(null);
+  const [confirmOrder, setConfirmOrder] = useState<OrderRow | null>(null);
 
   const rows = data ?? [];
   const filtered = useMemo(() => {
