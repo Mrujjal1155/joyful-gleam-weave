@@ -45,6 +45,10 @@ export const TRANSLATIONS: Record<string, Entry> = {
   /* ---------- home ---------- */
   "Shop by category": { "pt-BR": "Compre por categoria", es: "Compra por categoría", hi: "श्रेणी के अनुसार खरीदें", ur: "زمرے کے مطابق خریداری", bn: "ক্যাটাগরি অনুযায়ী কিনুন", ar: "تسوّق حسب الفئة" },
   "All categories →": { "pt-BR": "Todas as categorias →", es: "Todas las categorías →", hi: "सभी श्रेणियाँ →", ur: "تمام زمرے →", bn: "সব ক্যাটাগরি →", ar: "كل الفئات →" },
+  "More categories": { "pt-BR": "Mais categorias", es: "Más categorías", hi: "और श्रेणियाँ", ur: "مزید زمرے", bn: "আরও ক্যাটাগরি", ar: "المزيد من الفئات" },
+  "Show less": { "pt-BR": "Mostrar menos", es: "Mostrar menos", hi: "कम दिखाएँ", ur: "کم دکھائیں", bn: "কম দেখুন", ar: "عرض أقل" },
+  "Hide extra categories": { "pt-BR": "Ocultar categorias extras", es: "Ocultar categorías extra", hi: "अतिरिक्त श्रेणियाँ छिपाएँ", ur: "اضافی زمرے چھپائیں", bn: "অতিরিক্ত ক্যাটাগরি লুকান", ar: "إخفاء الفئات الإضافية" },
+  "+{count} more": { "pt-BR": "+{count} mais", es: "+{count} más", hi: "+{count} और", ur: "+{count} مزید", bn: "আরও +{count}টি", ar: "+{count} أكثر" },
   "Featured Products": { "pt-BR": "Produtos em destaque", es: "Productos destacados", hi: "विशेष उत्पाद", ur: "نمایاں پروڈکٹس", bn: "ফিচার্ড প্রোডাক্ট", ar: "منتجات مميزة" },
   "View All →": { "pt-BR": "Ver tudo →", es: "Ver todo →", hi: "सभी देखें →", ur: "سب دیکھیں →", bn: "সব দেখুন →", ar: "عرض الكل →" },
   products: { "pt-BR": "produtos", es: "productos", hi: "उत्पाद", ur: "پروڈکٹس", bn: "প্রোডাক্ট", ar: "منتجات" },
