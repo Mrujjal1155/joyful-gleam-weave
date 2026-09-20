@@ -14,6 +14,7 @@ import {
   ShoppingBag,
   TrendingUp,
   Wallet,
+  Wifi,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/")({
