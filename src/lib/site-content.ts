@@ -7,7 +7,7 @@ export const SITE_DEFAULTS: Record<string, string> = {
   site_tagline: "Premium digital products and subscriptions at unbeatable prices.",
 
   // Header
-  site_nav: "Home|/\nProducts|/store",
+  site_nav: "Home|/\nProducts|/store\nAbout Us|/about\nBlog|/blog",
 
   // Footer columns — one item per line: Label|href
   site_footer_categories_title: "Categories",
@@ -16,7 +16,7 @@ export const SITE_DEFAULTS: Record<string, string> = {
   site_footer_categories_more: "View All|/store",
 
   site_footer_quick_title: "Quick Links",
-  site_footer_quick: "Home|/\nProducts|/store\nCart|/store",
+  site_footer_quick: "Home|/\nProducts|/store\nAbout Us|/about\nBlog|/blog\nTrack Order|/track",
 
   site_footer_support_title: "Support",
   site_footer_support: "Products|/store\nFAQ|/store\nRefund Policy|/store\nTerms of Service|/store\nPrivacy Policy|/store",
