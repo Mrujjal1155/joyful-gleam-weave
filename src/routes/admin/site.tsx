@@ -11,7 +11,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { SITE_DEFAULTS } from "@/lib/site-content";
 import { ImageUploadField } from "@/components/ImageUploadField";
-import { Sparkles, Menu, LayoutList, Link2, LifeBuoy, Phone, Share2, CreditCard, Info, HelpCircle, MessageSquare, Scale, type LucideIcon } from "lucide-react";
+import { Sparkles, Menu, LayoutList, Link2, LifeBuoy, Phone, Share2, CreditCard, Info, HelpCircle, MessageSquare, Scale, Wrench, type LucideIcon } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { SettingsHub, type HubSection } from "@/components/SettingsHub";
 import { broadcastSiteUpdate } from "@/lib/site-refresh";
 
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/admin/site")({
   component: SitePage,
 });
 
-type Field = { key: string; label: string; hint?: string; long?: boolean; image?: boolean };
+type Field = { key: string; label: string; hint?: string; long?: boolean; image?: boolean; bool?: boolean };
 
 const GROUPS: { title: string; desc: string; icon: LucideIcon; fields: Field[] }[] = [
   {
