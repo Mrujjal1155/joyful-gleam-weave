@@ -243,6 +243,39 @@ function OrderDialog({
             </div>
           )}
 
+          <div className="space-y-3 rounded-lg border border-border/60 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="font-medium">Delivery</p>
+                <p className="text-xs text-muted-foreground">
+                  Retry the supplier API, or deliver manually when the API has no balance.
+                </p>
+              </div>
+              <Button size="sm" variant="outline" disabled={retrying} onClick={() => void retryApi()}>
+                <RefreshCw className={`mr-1.5 size-3.5 ${retrying ? "animate-spin" : ""}`} />
+                {retrying ? "Retrying…" : "Retry API delivery"}
+              </Button>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="o-manual">Manual delivery content</Label>
+              <Textarea
+                id="o-manual"
+                rows={5}
+                value={manual}
+                onChange={(e) => setManual(e.target.value)}
+                placeholder={"Email: user@example.com\nPassword: ••••••\nNote: do not change the password"}
+                className="font-mono text-xs"
+              />
+              <p className="text-xs text-muted-foreground">
+                Sending marks the order completed, emails the customer and shows it on the tracking page.
+              </p>
+            </div>
+            <Button size="sm" disabled={sending} onClick={() => void sendManual()}>
+              <Send className="mr-1.5 size-3.5" />
+              {sending ? "Sending…" : "Deliver & email customer"}
+            </Button>
+          </div>
+
           <div className="space-y-1.5">
             <Label htmlFor="o-status">Status</Label>
             <select
