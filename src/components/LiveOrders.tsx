@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Clock, Package, TrendingUp, XCircle } from "lucide-react";
 
 import { listLiveOrders } from "@/lib/store.functions";
+import { useT } from "@/lib/i18n";
 
 function timeAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -19,6 +20,7 @@ function timeAgo(iso: string) {
  * emails, the product name and a coarse state — never full customer data.
  */
 export function LiveOrders() {
+  const t = useT();
   const fetchLive = useServerFn(listLiveOrders);
   const { data } = useQuery({
     queryKey: ["live-orders"],
@@ -38,12 +40,12 @@ export function LiveOrders() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-70" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
             </span>
-            <TrendingUp className="h-3.5 w-3.5" /> লাইভ অর্ডার চলছে
+            <TrendingUp className="h-3.5 w-3.5" /> {t("Live orders")}
           </span>
           <h2 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            এইমাত্র <span className="text-primary">অর্ডার হচ্ছে</span>
+            {t("Fresh orders")} <span className="text-primary">{t("coming in")}</span>
           </h2>
-          <p className="mt-2 text-sm text-muted-foreground">অন্যরা নিচ্ছে — আপনি কি পিছিয়ে থাকবেন?</p>
+          <p className="mt-2 text-sm text-muted-foreground">{t("Others are grabbing theirs — don't miss out.")}</p>
         </div>
 
         <ul className="mt-8 space-y-3">
@@ -59,7 +61,7 @@ export function LiveOrders() {
                 <p className="truncate text-sm font-semibold">
                   {o.email} <span className="text-muted-foreground">·</span>{" "}
                   <span className="text-primary">
-                    {o.product}
+                    {t(o.product)}
                     {o.quantity > 1 ? ` ×${o.quantity}` : ""}
                   </span>
                 </p>
@@ -67,15 +69,15 @@ export function LiveOrders() {
               </div>
               {o.state === "done" ? (
                 <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-success/40 bg-success/10 px-3 py-1.5 text-xs font-semibold text-success">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> সম্পন্ন
+                  <CheckCircle2 className="h-3.5 w-3.5" /> {t("Done")}
                 </span>
               ) : o.state === "failed" ? (
                 <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-destructive/40 bg-destructive/10 px-3 py-1.5 text-xs font-semibold text-destructive">
-                  <XCircle className="h-3.5 w-3.5" /> ব্যর্থ
+                  <XCircle className="h-3.5 w-3.5" /> {t("Failed")}
                 </span>
               ) : (
                 <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 px-3 py-1.5 text-xs font-semibold text-warning">
-                  <Clock className="h-3.5 w-3.5" /> টাইম আউট
+                  <Clock className="h-3.5 w-3.5" /> {t("Timed out")}
                 </span>
               )}
             </li>
