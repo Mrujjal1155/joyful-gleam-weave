@@ -97,6 +97,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
   }),
+  loader: async ({ context }) => {
+    // Preload the editable site content so the header/footer render with the
+    // real menu on the very first paint (prevents the nav "blink").
+    await context.queryClient.ensureQueryData({
+      queryKey: ["site-content"],
+      queryFn: () => getSiteContent(),
+    });
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
