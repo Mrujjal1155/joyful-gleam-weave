@@ -10,8 +10,8 @@
 - [x] Cloudflare runtime secret bindings available to Supabase admin and Qorix catalogue
 - [x] Storefront shows the real catalogue connection error instead of a false empty state
 - [x] Existing owner role verified for baruaujjal43@gmail.com
-- [ ] Complete responsive audit and fixes across admin, storefront, checkout, and account pages
-- [ ] Keep live-order statuses distinct: successful green, timeout yellow, failed red
+- [x] Complete responsive audit and fixes across admin, storefront, checkout, and account pages
+- [x] Keep live-order statuses distinct: successful green, timeout yellow, failed red
 
 Manual steps for the owner:
 - [ ] Test a real payment (Binance Pay / Payokori) end to end with auto-verify
