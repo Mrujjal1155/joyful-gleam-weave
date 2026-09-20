@@ -153,7 +153,7 @@ function OrdersPage() {
                           Details
                         </Button>
                         {s(r, "status") === "pending" && (
-                          <Button size="sm" variant="outline" onClick={() => void setStatus(r, "paid")}>
+                          <Button size="sm" variant="outline" onClick={() => setConfirmOrder(r)}>
                             Mark paid
                           </Button>
                         )}
