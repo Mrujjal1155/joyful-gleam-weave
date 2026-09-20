@@ -12,9 +12,10 @@ import { Switch } from "@/components/ui/switch";
 import { SettingsHub, type HubSection } from "@/components/SettingsHub";
 import { CurrencyRatesCard } from "@/components/CurrencyRatesCard";
 import { BinanceSetupCard } from "@/components/BinanceSetupCard";
+import { QorixApiKeyCard } from "@/components/QorixApiKeyCard";
 import { EmailTemplatesCard } from "@/components/EmailTemplatesCard";
 import { toast } from "sonner";
-import { Coins, Mail, Percent, Wallet, Smartphone } from "lucide-react";
+import { Coins, Mail, Percent, Wallet, Smartphone, KeyRound } from "lucide-react";
 import { broadcastSiteUpdate } from "@/lib/site-refresh";
 
 export const Route = createFileRoute("/admin/settings")({
@@ -46,11 +47,19 @@ type SectionDef = {
   description: string;
   icon: typeof Mail;
   fields: FieldDef[];
-  extra?: "currency" | "binance" | "email-templates";
+  extra?: "currency" | "binance" | "email-templates" | "qorix";
   extraPosition?: "before" | "after";
 };
 
 const SECTIONS: SectionDef[] = [
+  {
+    id: "supplier-api",
+    title: "Product API key",
+    description: "Supplier API key used to load products and deliver orders.",
+    icon: KeyRound,
+    fields: [],
+    extra: "qorix" as const,
+  },
   {
     id: "pricing",
     title: "Pricing",
@@ -178,6 +187,7 @@ function SettingsPage() {
 
   function extraFor(kind: SectionDef["extra"]) {
     if (kind === "currency") return <CurrencyRatesCard />;
+    if (kind === "qorix") return <QorixApiKeyCard />;
     if (kind === "binance") return <BinanceSetupCard />;
     if (kind === "email-templates") return <EmailTemplatesCard />;
     return null;

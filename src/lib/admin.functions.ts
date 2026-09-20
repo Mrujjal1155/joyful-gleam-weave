@@ -602,7 +602,49 @@ export const getAdminOverview = createServerFn({ method: "GET" })
     };
   });
 
+/* ─── supplier API key (Qorix) ────────────────────────────── */
+
+export const checkQorixApiKey = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.userId);
+    const { qorixKey, verifyQorixKey, clearQorixKeyCache } = await import("@/lib/qorix.server");
+    clearQorixKeyCache();
+    const key = await qorixKey();
+    if (!key) {
+      return { ok: false as const, saved: false as const, masked: "", balance: null as number | null, currency: "USD", message: "No API key saved yet." };
+    }
+    const check = await verifyQorixKey(key);
+    const balance = check.ok ? await getQorixBalance() : null;
+    return {
+      ok: check.ok,
+      saved: true as const,
+      masked: `${key.slice(0, 4)}••••${key.slice(-4)}`,
+      balance: balance?.ok ? balance.balance : null,
+      currency: balance?.currency ?? "USD",
+      message: check.ok ? "API key is working." : check.message,
+    };
+  });
+
+export const saveQorixApiKey = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ apiKey: z.string().min(8) }).parse(input))
+  .handler(async ({ data, context }) => {
+    const db = await assertAdmin(context.userId);
+    const apiKey = data.apiKey.trim();
+    const { verifyQorixKey, clearQorixKeyCache, QORIX_KEY_SETTING } = await import("@/lib/qorix.server");
+    const check = await verifyQorixKey(apiKey);
+    if (!check.ok) return { ok: false as const, message: check.message };
+    const { error } = await db
+      .from("bot_settings")
+      .upsert({ key: QORIX_KEY_SETTING, value: apiKey, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    if (error) return { ok: false as const, message: error.message };
+    clearQorixKeyCache();
+    return { ok: true as const, message: "API key saved and verified." };
+  });
+
 /* ─── payments (Binance keys) ─────────────────────────────── */
+
 
 export const checkBinanceStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
