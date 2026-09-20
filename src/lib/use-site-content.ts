@@ -13,6 +13,7 @@ export function useSiteContent() {
     refetchOnMount: true,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
+    refetchInterval: 60_000,
   });
 
   useEffect(() => {
