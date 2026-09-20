@@ -216,7 +216,13 @@ export const getStorePayInfo = createServerFn({ method: "GET" }).handler(async (
     instructions: cfg["pay_instructions"] || "",
     binance_pay_enabled: binanceActive && on(cfg["binance_enable_payid"]),
     crypto_enabled: binanceActive && on(cfg["binance_enable_crypto"]),
-    paykori_enabled: on(cfg["paykori_enabled"], false) || !!process.env["PAYKORI_API_KEY"],
+    eps_enabled:
+      on(cfg["eps_enabled"], false) &&
+      !!(
+        (cfg["eps_username"] || process.env["EPS_USERNAME"]) &&
+        (cfg["eps_merchant_id"] || process.env["EPS_MERCHANT_ID"]) &&
+        (cfg["eps_store_id"] || process.env["EPS_STORE_ID"])
+      ),
   };
 });
 
