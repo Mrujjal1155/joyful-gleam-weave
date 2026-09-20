@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import type { Database } from "@/integrations/supabase/types";
+import { supabasePublishableKey, supabaseUrl } from "./supabase-env.server";
 
 /**
  * Resolves the signed-in user id from the request bearer token, or null when
@@ -14,8 +15,8 @@ export async function optionalUserId(): Promise<string | null> {
     const token = header.slice("Bearer ".length).trim();
     if (token.split(".").length !== 3) return null;
 
-    const url = process.env["SUPABASE_URL"];
-    const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+    const url = supabaseUrl();
+    const key = supabasePublishableKey();
     if (!url || !key) return null;
 
     const client = createClient<Database>(url, key, {
