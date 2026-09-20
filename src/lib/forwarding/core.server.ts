@@ -422,7 +422,7 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
   await supabase
     .from("eps_forwarding_transactions")
     .update({
-      status: "PROCESSING",
+      status: "INITIALIZED",
       redirect_url: init.url,
       eps_transaction_id: init.transactionId ?? null,
       error: null,
@@ -436,11 +436,12 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
     body: {
       success: true,
       payment_id: txId,
+      central_payment_id: mtx,
       order_id: orderId,
       merchant_transaction_id: mtx,
       amount,
       currency: "BDT",
-      status: "PROCESSING",
+      status: "INITIALIZED",
       payment_url: init.url,
     },
   };
