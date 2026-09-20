@@ -4,10 +4,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme";
 import {
+  ArrowLeftRight,
   BarChart3,
   Boxes,
   Coins,
   Globe,
+  Globe2,
+  Inbox,
   LayoutDashboard,
   LifeBuoy,
   LogOut,
@@ -16,8 +19,11 @@ import {
   ReceiptText,
   Settings,
   Shapes,
+  Share2,
+  SlidersHorizontal,
   Store,
   TicketPercent,
+  Webhook,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -34,6 +40,17 @@ const NAV_GROUPS = [
       { to: "/admin/orders", label: "Orders", icon: ReceiptText },
       { to: "/admin/coupons", label: "Coupons", icon: TicketPercent },
       { to: "/admin/support", label: "Support", icon: LifeBuoy },
+    ],
+  },
+  {
+    label: "EPS Payment Forwarding",
+    items: [
+      { to: "/admin/forwarding", label: "Overview", icon: Share2 },
+      { to: "/admin/forwarding/websites", label: "Connected Websites", icon: Globe2 },
+      { to: "/admin/forwarding/transactions", label: "Forwarded Transactions", icon: ArrowLeftRight },
+      { to: "/admin/forwarding/ipn-logs", label: "IPN Logs", icon: Inbox },
+      { to: "/admin/forwarding/webhook-logs", label: "Webhook Logs", icon: Webhook },
+      { to: "/admin/forwarding/settings", label: "Forwarding Settings", icon: SlidersHorizontal },
     ],
   },
   {
