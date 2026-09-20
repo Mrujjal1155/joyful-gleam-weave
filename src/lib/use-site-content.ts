@@ -24,5 +24,7 @@ export function useSiteContent() {
 
   const v = (key: string) => siteValue(data, key);
   const links = (key: string): SiteLink[] => siteLinks(data, key);
-  return { site: data, v, links };
+  /** Same as `v`, but the text is shown in the visitor's chosen language. */
+  const tv = (key: string) => t(siteValue(data, key));
+  return { site: data, v, tv, t, links };
 }

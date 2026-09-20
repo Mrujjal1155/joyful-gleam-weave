@@ -79,8 +79,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<LocaleCode>("en");
   /* AI-translated strings for content that is not in the static dictionary */
   const [dynamic, setDynamic] = useState<Record<string, Record<string, string>>>({});
-  const dynamicRef = useRef(dynamic);
-  dynamicRef.current = dynamic;
   const pending = useRef<Set<string>>(new Set());
   const asked = useRef<Set<string>>(new Set());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
