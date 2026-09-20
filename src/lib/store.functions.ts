@@ -336,7 +336,9 @@ const orderInput = z.object({
   coupon_code: z.string().max(40).optional(),
 });
 
-async function priceAndCreateOrder(data: z.infer<typeof orderInput> & { payment_method: string; txid: string }) {
+async function priceAndCreateOrder(
+  data: z.infer<typeof orderInput> & { payment_method: string; txid: string; group_id?: string },
+) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
   const [productOut, layer] = await Promise.all([
