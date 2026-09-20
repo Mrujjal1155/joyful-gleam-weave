@@ -97,42 +97,88 @@ function OverviewPage() {
       )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+        {/* Bank-card style API balance card */}
         <div
-          className={`admin-panel relative rounded-2xl p-4 lg:p-5 ${
-            balanceLow ? "border-destructive/60 bg-destructive/5" : ""
-          }`}
+          className="relative overflow-hidden rounded-2xl p-4 text-primary-foreground shadow-lg transition-transform duration-200 hover:-translate-y-0.5 lg:p-5"
+          style={{
+            background: balanceLow
+              ? "linear-gradient(135deg, color-mix(in oklab, var(--destructive) 85%, black), color-mix(in oklab, var(--destructive) 60%, var(--primary)))"
+              : "linear-gradient(135deg, color-mix(in oklab, var(--primary) 70%, black), var(--primary) 55%, color-mix(in oklab, var(--primary) 85%, white))",
+            boxShadow: "0 18px 40px -22px color-mix(in oklab, var(--primary) 60%, transparent)",
+          }}
         >
-          <div className="flex items-start justify-between gap-2">
-            <p className="min-w-0 truncate text-sm text-muted-foreground">API balance</p>
-            <Wallet className={`size-4 shrink-0 ${balanceLow ? "text-destructive" : "text-primary"}`} />
+          {/* MasterCard-style overlapping circles */}
+          <div className="pointer-events-none absolute -right-10 -top-14 size-40 rounded-full bg-primary-foreground/10" />
+          <div className="pointer-events-none absolute -right-2 -top-6 size-28 rounded-full bg-primary-foreground/10" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary-foreground/50 to-transparent" />
+
+          <div className="relative">
+            <div className="flex items-start justify-between gap-2">
+              {/* EMV chip */}
+              <div className="grid size-9 grid-cols-3 gap-px overflow-hidden rounded-md border border-primary-foreground/40 bg-gradient-to-br from-primary-foreground/40 to-primary-foreground/10 p-1">
+                {[...Array(9)].map((_, i) => (
+                  <span key={i} className="rounded-[1px] border border-primary-foreground/30" />
+                ))}
+              </div>
+              <div className="flex flex-col items-end">
+                <Wifi className="size-4 rotate-90 opacity-80" />
+                <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] opacity-80">
+                  Qorix Credit
+                </span>
+              </div>
+            </div>
+
+            <p className="mt-4 text-2xl font-extrabold tracking-tight tabular-nums drop-shadow-sm lg:text-3xl">
+              {isLoading ? (
+                <span className="inline-block h-7 w-24 animate-pulse rounded bg-primary-foreground/20" />
+              ) : data?.qorixBalance ? (
+                money(data.qorixBalance.balance)
+              ) : (
+                "—"
+              )}
+            </p>
+            <p className="mt-1 flex items-center gap-1 text-[11px] opacity-90">
+              {balanceLow && <AlertTriangle className="size-3" />}
+              {balanceLow ? "Balance is low — top up soon" : "Available supplier balance"}
+            </p>
+
+            <div className="mt-4 flex items-end justify-between gap-2">
+              <div>
+                <p className="text-[9px] uppercase tracking-[0.16em] opacity-70">Card holder</p>
+                <p className="text-xs font-bold tracking-wider">LOVABLECREDIT</p>
+              </div>
+              <Wallet className="size-5 opacity-70" />
+            </div>
           </div>
-          <p className="mt-3 text-2xl font-extrabold tracking-tight tabular-nums lg:text-3xl">
-            {isLoading ? (
-              <span className="inline-block h-7 w-20 animate-pulse rounded bg-secondary" />
-            ) : data?.qorixBalance ? (
-              <span className={balanceLow ? "text-destructive" : ""}>
-                {money(data.qorixBalance.balance)}
-              </span>
-            ) : (
-              <span className="text-muted-foreground">—</span>
-            )}
-          </p>
-          <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
-            {balanceLow && <AlertTriangle className="size-3 text-destructive" />}
-            {balanceLow ? "Balance is low — top up soon" : "Qorix supplier credit"}
-          </p>
         </div>
 
         {stats.map((s) => (
-          <div key={s.label} className="admin-panel rounded-2xl p-4 lg:p-5">
+          <div
+            key={s.label}
+            className="admin-panel group relative overflow-hidden rounded-2xl p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg lg:p-5"
+          >
+            <div
+              className="absolute inset-x-0 top-0 h-1 opacity-70"
+              style={{
+                background:
+                  "linear-gradient(90deg, color-mix(in oklab, var(--primary) 80%, transparent), transparent)",
+              }}
+            />
             <div className="flex items-start justify-between gap-2">
-              <p className="min-w-0 truncate text-sm text-muted-foreground">{s.label}</p>
-              <s.icon className="size-4 shrink-0 text-primary" />
+              <p className="min-w-0 truncate text-sm font-medium text-muted-foreground">{s.label}</p>
+              <span
+                className={`grid size-9 shrink-0 place-items-center rounded-xl transition-transform duration-200 group-hover:scale-110 ${s.tone}`}
+              >
+                <s.icon className="size-4" />
+              </span>
             </div>
             <p className="mt-3 text-2xl font-extrabold tracking-tight tabular-nums lg:text-3xl">
               {isLoading ? <span className="inline-block h-7 w-20 animate-pulse rounded bg-secondary" /> : s.value}
             </p>
-            <p className="mt-1 text-[11px] text-muted-foreground">{s.hint}</p>
+            <p className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <span className="size-1 rounded-full bg-primary/60" />
+              {s.hint}
+            </p>
           </div>
         ))}
       </div>
