@@ -135,7 +135,7 @@ export async function initializePayment(cfg: EpsConfig, input: EpsInitInput) {
     storeId: cfg.storeId,
     CustomerOrderId: input.orderNo,
     merchantTransactionId: input.merchantTransactionId,
-    transactionTypeId: 1,
+    transactionTypeId: cfg.transactionTypeId,
     financialEntityId: 0,
     transitionStatusId: 0,
     totalAmount: Number(input.amountBdt.toFixed(2)),
