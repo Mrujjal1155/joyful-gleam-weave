@@ -184,7 +184,10 @@ const PAY_KEYS = [
   "binance_status",
   "binance_enable_payid",
   "binance_enable_crypto",
-  "paykori_enabled",
+  "eps_enabled",
+  "eps_username",
+  "eps_merchant_id",
+  "eps_store_id",
   "pay_instructions",
   "support_contact",
 ];
