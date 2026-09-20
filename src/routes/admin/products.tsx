@@ -205,6 +205,7 @@ function ProductsPage() {
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Loading catalogue…</p>
         ) : (
+          <>
           <div className="grid gap-3 md:hidden">
             {filtered.map((p) => (
               <article key={p.id} className="rounded-lg border border-border/70 bg-background/60 p-3">
@@ -367,6 +368,7 @@ function ProductsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </AdminPanel>
 

@@ -115,6 +115,7 @@ function TransactionsPage() {
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Loading…</p>
         ) : (
+          <>
           <div className="grid gap-3 lg:hidden">
             {rows.length === 0 ? <p className="py-4 text-center text-sm text-muted-foreground">Nothing here yet.</p> : null}
             {rows.map((t) => (
@@ -199,6 +200,7 @@ function TransactionsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </AdminPanel>
     </AdminShell>

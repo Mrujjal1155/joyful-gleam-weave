@@ -128,6 +128,7 @@ function OrdersPage() {
         ) : filtered.length === 0 ? (
           <p className="text-sm text-muted-foreground">No orders yet.</p>
         ) : (
+          <>
           <div className="grid gap-3 md:hidden">
             {filtered.map((r) => (
               <article key={s(r, "id")} className="rounded-lg border border-border/70 bg-background/60 p-3">
@@ -200,6 +201,7 @@ function OrdersPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </AdminPanel>
 

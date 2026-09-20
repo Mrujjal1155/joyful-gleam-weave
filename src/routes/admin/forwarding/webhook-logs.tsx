@@ -37,7 +37,28 @@ function WebhookLogsPage() {
         ) : (data?.logs ?? []).length === 0 ? (
           <p className="text-sm text-muted-foreground">No webhook sent yet.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <div className="grid gap-3 md:hidden">
+            {(data?.logs ?? []).map((l) => (
+              <article key={l.id} className="rounded-lg border border-border/70 bg-background/60 p-3 text-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0"><p className="font-semibold">{l.website_code}</p><p className="break-all text-xs text-muted-foreground">{l.order_id ?? "—"}</p></div>
+                  <StatusBadge status={l.status} />
+                </div>
+                <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-border/60 pt-3 text-xs">
+                  <span><dt className="text-muted-foreground">Event</dt><dd className="break-words">{l.event}</dd></span>
+                  <span><dt className="text-muted-foreground">HTTP</dt><dd>{l.http_status ?? "—"}</dd></span>
+                  <span><dt className="text-muted-foreground">Attempt</dt><dd>{l.attempt}/{l.max_attempts}</dd></span>
+                  <span><dt className="text-muted-foreground">Created</dt><dd>{when(l.created_at)}</dd></span>
+                </dl>
+                {l.response ? <p className="mt-2 break-words text-xs text-muted-foreground">{l.response}</p> : null}
+                {l.status !== "delivered" && (
+                  <Button className="mt-3 w-full" size="sm" variant="outline" onClick={async () => { const r = await retry({ data: { id: l.id } }); toast[r.ok ? "success" : "error"](r.ok ? "Webhook delivered" : `Delivery failed (${r.httpStatus ?? "no response"})`); void qc.invalidateQueries({ queryKey: ["fwd-webhook-logs"] }); }}>Retry</Button>
+                )}
+              </article>
+            ))}
+          </div>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[58rem] text-sm">
               <thead className="text-left text-xs uppercase text-muted-foreground">
                 <tr>
@@ -92,6 +113,7 @@ function WebhookLogsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </AdminPanel>
     </AdminShell>
