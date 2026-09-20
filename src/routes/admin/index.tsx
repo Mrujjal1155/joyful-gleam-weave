@@ -59,14 +59,14 @@ function OverviewPage() {
   });
 
   const stats = [
-    { label: "Revenue", value: money(data?.revenue), icon: DollarSign, hint: "Paid & completed orders" },
-    { label: "Total orders", value: data?.totalOrders ?? 0, icon: ReceiptText, hint: "All time" },
-    { label: "Orders today", value: data?.ordersToday ?? 0, icon: ShoppingBag, hint: "Since midnight" },
-    { label: "Pending payments", value: data?.pending ?? 0, icon: TrendingUp, hint: "Awaiting confirmation" },
-    { label: "Completed", value: data?.completed ?? 0, icon: CheckCircle2, hint: "Delivered orders" },
-    { label: "Total products", value: data?.products ?? 0, icon: Boxes, hint: "From supplier API" },
-    { label: "Visible products", value: data?.visible ?? 0, icon: Eye, hint: "Shown in the store" },
-    { label: "Hidden products", value: data?.hidden ?? 0, icon: EyeOff, hint: "Hidden by you" },
+    { label: "Revenue", value: money(data?.revenue), icon: DollarSign, hint: "Paid & completed orders", tone: "bg-success/15 text-success" },
+    { label: "Total orders", value: data?.totalOrders ?? 0, icon: ReceiptText, hint: "All time", tone: "bg-primary/15 text-primary" },
+    { label: "Orders today", value: data?.ordersToday ?? 0, icon: ShoppingBag, hint: "Since midnight", tone: "bg-primary/15 text-primary" },
+    { label: "Pending payments", value: data?.pending ?? 0, icon: TrendingUp, hint: "Awaiting confirmation", tone: "bg-warning/15 text-warning" },
+    { label: "Completed", value: data?.completed ?? 0, icon: CheckCircle2, hint: "Delivered orders", tone: "bg-success/15 text-success" },
+    { label: "Total products", value: data?.products ?? 0, icon: Boxes, hint: "From supplier API", tone: "bg-primary/15 text-primary" },
+    { label: "Visible products", value: data?.visible ?? 0, icon: Eye, hint: "Shown in the store", tone: "bg-success/15 text-success" },
+    { label: "Hidden products", value: data?.hidden ?? 0, icon: EyeOff, hint: "Hidden by you", tone: "bg-destructive/15 text-destructive" },
   ];
 
   const days = data?.days ?? [];
