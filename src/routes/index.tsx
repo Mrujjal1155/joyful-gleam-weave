@@ -112,13 +112,13 @@ function CategorySection({
   const [expanded, setExpanded] = useState(false);
   const [limit, setLimit] = useState(6);
 
-  // Responsive default limit: desktop shows more cards so grid slots stay full.
+  // Responsive default limit so each breakpoint fills its grid rows without blanks.
   useEffect(() => {
     const update = () => {
       const w = window.innerWidth;
-      if (w < 640) setLimit(4);
-      else if (w < 1024) setLimit(6);
-      else setLimit(9);
+      if (w < 640) setLimit(5);        // 2-col grid → 5 cats + More = 6 cards (3 full rows)
+      else if (w < 1024) setLimit(8);  // 3-col grid → 8 cats + More = 9 cards (3 full rows)
+      else setLimit(9);                // 5-col grid → 9 cats + More = 10 cards (2 full rows)
     };
     update();
     window.addEventListener("resize", update);
