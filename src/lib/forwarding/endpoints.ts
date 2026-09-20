@@ -105,7 +105,7 @@ export async function runIpnReceive(request: Request) {
     }
 
     const { settleForwardTransaction } = await import("@/lib/forwarding/core.server");
-    const fwd = await settleForwardTransaction({ merchantTransactionId, epsTransactionId });
+    const fwd = await settleForwardTransaction({ merchantTransactionId, epsTransactionId }, { source: "ipn" });
 
     if (fwd.handled) {
       let websiteId: string | null = null;
