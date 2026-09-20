@@ -63,6 +63,13 @@ function Landing() {
         </div>
       </section>
 
+      {data?.ok === false ? (
+        <section className="mx-auto max-w-7xl px-4 py-8">
+          <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+            {data.error ?? "The product catalogue is temporarily unavailable."}
+          </p>
+        </section>
+      ) : null}
 
       {/* Categories */}
       {categories.length > 0 && (

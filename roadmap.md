@@ -7,6 +7,9 @@
 - [x] Guest ordering stays open + WhatsApp support for guests
 - [x] Working cart, order tracking page, admin Support inbox
 - [x] Checkout validation + clear error messages (required fields, stock, order failure)
+- [x] Cloudflare runtime secret bindings available to Supabase admin and Qorix catalogue
+- [x] Storefront shows the real catalogue connection error instead of a false empty state
+- [x] Existing owner role verified for baruaujjal43@gmail.com
 
 Manual steps for the owner:
 - [ ] Test a real payment (Binance Pay / Payokori) end to end with auto-verify

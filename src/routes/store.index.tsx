@@ -110,6 +110,10 @@ function StorePage() {
 
         {isLoading ? (
           <p className="mt-10 text-sm text-muted-foreground">{t("Loading catalogue…")}</p>
+        ) : data?.ok === false ? (
+          <p role="alert" className="mt-10 rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+            {data.error ?? "The product catalogue is temporarily unavailable."}
+          </p>
         ) : products.length === 0 ? (
           <p className="mt-10 text-sm text-muted-foreground">{t("No products found.")}</p>
         ) : (
