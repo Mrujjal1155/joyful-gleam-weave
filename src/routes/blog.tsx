@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ArrowRight, CalendarDays, ChevronDown, ChevronUp, Newspaper, Sparkles, Tag } from "lucide-react";
 import { StoreShell } from "@/components/StoreShell";
 import { productionUrlFor } from "@/lib/site-url";
+import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/blog")({
   head: () => ({
@@ -50,7 +51,7 @@ const POSTS: Post[] = [
     body: [
       "OpenAI's newest flagship model pushes reasoning, coding and long-document work noticeably further than the previous generation. The biggest practical changes are a much larger context window, persistent memory across chats, and faster responses on the Plus tier.",
       "For most users the Plus plan remains the sweet spot: you get priority access to the flagship model, advanced voice, image tools and higher usage limits. The Pro tier only makes sense if you run heavy workloads all day — large codebases, long research sessions or team usage.",
-      "Our tip: if you mainly use ChatGPT for study, writing and light coding, Plus is more than enough. Grab it from our store at reseller pricing and it activates on your own email within minutes.",
+      "Our tip: if you mainly use ChatGPT for study, writing and light coding, Plus is more than enough. Grab it from our store at the best price and it activates on your own email within minutes.",
     ],
     featured: true,
   },
@@ -129,6 +130,7 @@ const POSTS: Post[] = [
 const TAGS = ["All", ...Array.from(new Set(POSTS.map((p) => p.tag)))];
 
 function BlogPage() {
+  const t = useT();
   const [tag, setTag] = useState("All");
   const [openId, setOpenId] = useState<string | null>(POSTS[0]?.id ?? null);
 
@@ -149,13 +151,13 @@ function BlogPage() {
         />
         <div className="relative mx-auto max-w-4xl px-4 py-14 text-center sm:py-16">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-            <Newspaper className="h-3.5 w-3.5" /> Blog & updates
+            <Newspaper className="h-3.5 w-3.5" /> {t("Blog & updates")}
           </span>
           <h1 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
-            AI tools news, guides & deals
+            {t("AI tools news, guides & deals")}
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg">
-            New model releases, price drops and buying guides — everything you need to pick the right subscription.
+            {t("New model releases, price drops and buying guides — everything you need to pick the right subscription.")}
           </p>
         </div>
       </section>
@@ -175,7 +177,7 @@ function BlogPage() {
               }`}
             >
               <Tag className="h-3.5 w-3.5" />
-              {tName}
+              {t(tName)}
             </button>
           ))}
         </div>
@@ -196,7 +198,7 @@ function BlogPage() {
           ))}
         </div>
         {posts.length === 0 && (
-          <p className="py-12 text-center text-sm text-muted-foreground">No posts in this category yet.</p>
+          <p className="py-12 text-center text-sm text-muted-foreground">{t("No posts in this category yet.")}</p>
         )}
       </section>
 
@@ -206,15 +208,15 @@ function BlogPage() {
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/12 text-primary">
             <Sparkles className="h-6 w-6" />
           </span>
-          <h2 className="mt-4 text-2xl font-bold tracking-tight">Found a tool you like?</h2>
+          <h2 className="mt-4 text-2xl font-bold tracking-tight">{t("Found a tool you like?")}</h2>
           <p className="mx-auto mt-2 max-w-lg text-sm text-muted-foreground">
-            Every subscription in our store is delivered instantly with warranty — at reseller prices.
+            {t("Every subscription in our store is delivered instantly, with warranty included.")}
           </p>
           <Link
             to="/store"
             className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
           >
-            Browse the store <ArrowRight className="h-4 w-4" />
+            {t("Browse the store")} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
@@ -233,6 +235,7 @@ function PostCard({
   onToggle: () => void;
   featured?: boolean;
 }) {
+  const t = useT();
   return (
     <article
       className={`group rounded-2xl border bg-card transition hover:border-primary/50 hover:card-glow ${
@@ -241,21 +244,21 @@ function PostCard({
     >
       <button type="button" onClick={onToggle} className="block w-full p-5 text-left sm:p-6">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-full bg-primary/12 px-2.5 py-1 font-semibold text-primary">{post.tag}</span>
+          <span className="rounded-full bg-primary/12 px-2.5 py-1 font-semibold text-primary">{t(post.tag)}</span>
           {featured ? (
-            <span className="rounded-full bg-amber-500/15 px-2.5 py-1 font-semibold text-amber-500">Featured</span>
+            <span className="rounded-full bg-amber-500/15 px-2.5 py-1 font-semibold text-amber-500">{t("Featured")}</span>
           ) : null}
           <span className="inline-flex items-center gap-1 text-muted-foreground">
             <CalendarDays className="h-3.5 w-3.5" /> {post.date}
           </span>
-          <span className="text-muted-foreground">· {post.read}</span>
+          <span className="text-muted-foreground">· {t(post.read)}</span>
         </div>
         <h2 className={`mt-3 font-bold tracking-tight group-hover:text-primary ${featured ? "text-xl sm:text-2xl" : "text-lg"}`}>
-          {post.title}
+          {t(post.title)}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{post.excerpt}</p>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t(post.excerpt)}</p>
         <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary">
-          {open ? "Show less" : "Read more"}
+          {open ? t("Show less") : t("Read more")}
           {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </span>
       </button>
@@ -263,11 +266,11 @@ function PostCard({
         <div className="space-y-3 border-t border-border/60 px-5 py-4 sm:px-6">
           {post.body.map((para, i) => (
             <p key={i} className="text-sm leading-relaxed text-muted-foreground">
-              {para}
+              {t(para)}
             </p>
           ))}
           <Link to="/store" className="inline-flex items-center gap-1 pt-1 text-sm font-semibold text-primary hover:underline">
-            See related products <ArrowRight className="h-3.5 w-3.5" />
+            {t("See related products")} <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       )}

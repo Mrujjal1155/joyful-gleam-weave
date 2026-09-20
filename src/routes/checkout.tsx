@@ -34,6 +34,7 @@ import { toast } from "sonner";
 import { usePrefs } from "@/lib/prefs";
 import { productionUrlFor } from "@/lib/site-url";
 import epsCheckoutBanner from "@/assets/eps-checkout-banner.png.asset.json";
+import { useT } from "@/lib/i18n";
 
 const STEPS = ["details", "pay", "confirm"] as const;
 type Step = (typeof STEPS)[number];
@@ -75,6 +76,7 @@ const METHODS = [
 ] as const;
 
 function CheckoutPage() {
+  const t = useT();
   const { id, qty, step, theme } = Route.useSearch();
   const navigate = useNavigate();
   const fetchProduct = useServerFn(getStoreProduct);
@@ -233,10 +235,10 @@ function CheckoutPage() {
     return (
       <StoreShell>
         <section className="mx-auto max-w-3xl px-4 py-16 text-center">
-          <h1 className="text-2xl font-bold">Nothing to check out</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Pick a product first, then continue to checkout.</p>
+          <h1 className="text-2xl font-bold">{t("Nothing to check out")}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{t("Pick a product first, then continue to checkout.")}</p>
           <Button asChild className="mt-6 rounded-xl">
-            <Link to="/store">Browse products</Link>
+            <Link to="/store">{t("Browse products")}</Link>
           </Button>
         </section>
       </StoreShell>
@@ -260,19 +262,19 @@ function CheckoutPage() {
           search={{ buy: false }}
           className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeft className="h-4 w-4" /> Back to product
+          <ArrowLeft className="h-4 w-4" /> {t("Back to product")}
         </Link>
 
         <Card className="mt-6 overflow-hidden glass-panel">
           <CardHeader className="border-b border-border/60 bg-primary/5">
             <CardTitle className="flex flex-wrap items-center justify-between gap-3">
               <span className="inline-flex items-center gap-2">
-                <Wallet className="h-5 w-5 text-primary" /> Secure Crypto Checkout
+                <Wallet className="h-5 w-5 text-primary" /> {t("Secure Crypto Checkout")}
               </span>
               <span className="text-primary">{priceTag(total)}</span>
             </CardTitle>
             <div className="mt-4 flex items-center gap-2">
-              {["Details", "Pay", "Confirm"].map((s, i) => {
+              {[t("Details"), t("Pay"), t("Confirm")].map((s, i) => {
                 const active = stepIndex >= i;
                 return (
                   <div key={s} className="flex flex-1 items-center gap-2">
@@ -301,9 +303,9 @@ function CheckoutPage() {
                   className="h-14 w-14 shrink-0 rounded-xl"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{product?.name ?? "Loading…"}</p>
+                  <p className="truncate text-sm font-semibold">{product?.name ? t(product.name) : t("Loading…")}</p>
                   <p className="text-xs text-muted-foreground">
-                    Quantity: {qty} · {product?.delivery_type === "auto" ? "Automatic delivery" : "Manual delivery"}
+                    {t("Quantity:")} {qty} · {product?.delivery_type === "auto" ? t("Automatic delivery") : t("Manual delivery")}
                   </p>
                 </div>
                 <div className="text-right">
@@ -314,7 +316,7 @@ function CheckoutPage() {
               {discount > 0 ? (
                 <div className="mt-3 space-y-1 border-t border-border/60 pt-3 text-xs">
                   <p className="flex justify-between text-muted-foreground">
-                    <span>Subtotal</span>
+                    <span>{t("Subtotal")}</span>
                     <span>{money(subtotal)}</span>
                   </p>
                   <p className="flex justify-between font-semibold text-success">
@@ -334,7 +336,7 @@ function CheckoutPage() {
             {step === "details" && (
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-1">
-                  <Label>Your name</Label>
+                  <Label>{t("Your name")}</Label>
                   <Input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -345,7 +347,7 @@ function CheckoutPage() {
                   {touched && nameError ? <p className="text-xs text-destructive">{nameError}</p> : null}
                 </div>
                 <div className="space-y-1">
-                  <Label>Email (delivery + tracking)</Label>
+                  <Label>{t("Email (delivery + tracking)")}</Label>
                   <Input
                     type="email"
                     value={email}
@@ -358,7 +360,7 @@ function CheckoutPage() {
                 </div>
 
                 <div className="space-y-1 md:col-span-2">
-                  <Label>Coupon code (optional)</Label>
+                  <Label>{t("Coupon code (optional)")}</Label>
                   <div className="flex gap-2">
                     <Input
                       value={coupon}
@@ -400,7 +402,7 @@ function CheckoutPage() {
                 </div>
 
                 <div className="space-y-2 md:col-span-2">
-                  <Label>Payment method</Label>
+                  <Label>{t("Payment method")}</Label>
                   <div className="grid gap-3 sm:grid-cols-3">
                     {methods.map((m) => {
                       const on = method === m.id;
@@ -453,7 +455,7 @@ function CheckoutPage() {
                   ) : null}
                 </div>
                 <Button className="md:col-span-2" disabled={!!stockError} onClick={continueToPayment}>
-                  Continue to payment <ArrowRight className="h-4 w-4" />
+                  {t("Continue to payment")} <ArrowRight className="h-4 w-4" />
                 </Button>
               </div>
             )}
@@ -529,7 +531,7 @@ function CheckoutPage() {
             {step === "confirm" && (
               <div className="space-y-4">
                 <div className="space-y-1">
-                  <Label>Transaction ID</Label>
+                  <Label>{t("Transaction ID")}</Label>
                   <Input
                     value={txid}
                     onChange={(e) => {

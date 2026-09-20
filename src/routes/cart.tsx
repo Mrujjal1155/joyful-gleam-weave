@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useCart } from "@/lib/cart";
 import { usePrefs } from "@/lib/prefs";
 import { productionUrlFor } from "@/lib/site-url";
+import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/cart")({
 });
 
 function CartPage() {
+  const t = useT();
   const { items, setQty, remove, clear, subtotal } = useCart();
   const { money } = usePrefs();
 
@@ -35,22 +37,24 @@ function CartPage() {
           <CardHeader className="flex flex-row items-start justify-between gap-3">
             <div>
               <CardTitle className="flex items-center gap-2 text-2xl">
-                <ShoppingCart className="h-5 w-5 text-primary" /> Your cart
+                <ShoppingCart className="h-5 w-5 text-primary" /> {t("Your cart")}
               </CardTitle>
-              <CardDescription>Each product is paid for separately at checkout.</CardDescription>
+              <CardDescription>
+                {t("Pay once for the whole cart — every product is delivered automatically, one after another.")}
+              </CardDescription>
             </div>
             {items.length > 0 ? (
               <Button variant="ghost" size="sm" onClick={clear}>
-                Clear all
+                {t("Clear all")}
               </Button>
             ) : null}
           </CardHeader>
           <CardContent className="space-y-4">
             {items.length === 0 ? (
               <div className="space-y-4 py-8 text-center">
-                <p className="text-muted-foreground">Your cart is empty.</p>
+                <p className="text-muted-foreground">{t("Your cart is empty.")}</p>
                 <Button asChild>
-                  <Link to="/store">Browse products</Link>
+                  <Link to="/store">{t("Browse products")}</Link>
                 </Button>
               </div>
             ) : (
@@ -64,7 +68,7 @@ function CartPage() {
                       <ProductImage src={i.image_url} alt={i.name} className="h-full w-full" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold">{i.name}</p>
+                      <p className="truncate text-sm font-bold">{t(i.name)}</p>
                       <p className="text-sm text-primary">{money(i.price)}</p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -79,7 +83,7 @@ function CartPage() {
                     <div className="flex items-center gap-2">
                       <Button asChild size="sm">
                         <Link to="/checkout" search={{ id: i.id, qty: i.qty, step: "details" as const }}>
-                          Checkout
+                          {t("Checkout")}
                         </Link>
                       </Button>
                       <Button variant="ghost" size="icon" className="h-9 w-9 text-destructive" onClick={() => remove(i.id)}>
@@ -90,9 +94,13 @@ function CartPage() {
                 ))}
 
                 <div className="flex items-center justify-between border-t border-border pt-4 text-sm">
-                  <span className="text-muted-foreground">Cart total</span>
+                  <span className="text-muted-foreground">{t("Cart total")}</span>
                   <span className="text-lg font-extrabold text-primary">{money(subtotal)}</span>
                 </div>
+
+                <Button asChild size="lg" className="w-full">
+                  <Link to="/cart-checkout">{t("Checkout all products")}</Link>
+                </Button>
               </>
             )}
           </CardContent>

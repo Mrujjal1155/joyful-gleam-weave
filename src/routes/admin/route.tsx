@@ -13,7 +13,7 @@ export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
       { title: "Admin Console — Lovable Credit" },
-      { name: "description", content: "Private administration console for the Lovable Credit reseller storefront." },
+      { name: "description", content: "Private administration console for the Lovable Credit storefront." },
       { name: "robots", content: "noindex, nofollow" },
       { property: "og:title", content: "Admin Console — Lovable Credit" },
       { property: "og:description", content: "Private administration console." },

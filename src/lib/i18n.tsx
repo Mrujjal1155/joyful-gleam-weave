@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { TRANSLATIONS, type LocaleCode } from "@/lib/i18n-dictionaries";
+import { translateTexts } from "@/lib/translate.functions";
 
 export type { LocaleCode };
 
@@ -62,8 +63,57 @@ type I18nValue = {
 
 const Ctx = createContext<I18nValue | null>(null);
 
+/** Languages the automatic (AI) translation layer covers. */
+const AUTO_LOCALES: LocaleCode[] = ["pt-BR", "es", "hi", "ur", "bn", "ar"];
+
+/** Text that should never be sent for translation (URLs, codes, numbers…). */
+function translatable(text: string): boolean {
+  const s = text.trim();
+  if (s.length < 2 || s.length > 3000) return false;
+  if (/^https?:\/\//i.test(s) || s.startsWith("/") || s.startsWith("#")) return false;
+  if (/^[\d\s.,:%$€£+\-#/*()]+$/.test(s)) return false;
+  return /\p{L}{2,}/u.test(s);
+}
+
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<LocaleCode>("en");
+  /* AI-translated strings for content that is not in the static dictionary */
+  const [dynamic, setDynamic] = useState<Record<string, Record<string, string>>>({});
+  const pending = useRef<Set<string>>(new Set());
+  const asked = useRef<Set<string>>(new Set());
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const flush = useCallback((code: LocaleCode) => {
+    const texts = Array.from(pending.current).slice(0, 50);
+    pending.current = new Set(Array.from(pending.current).slice(50));
+    if (!texts.length) return;
+    void translateTexts({ data: { locale: code, texts } })
+      .then((res) => {
+        const map = res?.map ?? {};
+        if (!Object.keys(map).length) return;
+        setDynamic((prev) => ({ ...prev, [code]: { ...(prev[code] ?? {}), ...map } }));
+      })
+      .catch(() => {
+        /* translation unavailable — English stays visible */
+      })
+      .finally(() => {
+        if (pending.current.size) {
+          timer.current = setTimeout(() => flush(code), 50);
+        }
+      });
+  }, []);
+
+  const queue = useCallback(
+    (code: LocaleCode, text: string) => {
+      const key = `${code}::${text}`;
+      if (asked.current.has(key)) return;
+      asked.current.add(key);
+      pending.current.add(text);
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => flush(code), 120);
+    },
+    [flush],
+  );
 
   /* restore saved choice (or detect the visitor's language) after hydration */
   useEffect(() => {
@@ -96,12 +146,18 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const t = useCallback(
     (text: string, vars?: Record<string, string | number>) => {
       let out = translate(locale, text);
+      /* Not in the dictionary? Use (or request) an automatic translation. */
+      if (out === text && AUTO_LOCALES.includes(locale) && translatable(text)) {
+        const cached = dynamic[locale]?.[text.trim()];
+        if (cached) out = cached;
+        else if (typeof window !== "undefined") queue(locale, text.trim());
+      }
       if (vars) {
         for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v));
       }
       return out;
     },
-    [locale],
+    [locale, dynamic, queue],
   );
 
   const value = useMemo<I18nValue>(

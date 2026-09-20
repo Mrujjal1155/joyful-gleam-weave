@@ -16,6 +16,7 @@ import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as CartRouteImport } from './routes/cart'
+import { Route as CartCheckoutRouteImport } from './routes/cart-checkout'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as TrackRouteImport } from './routes/track'
@@ -82,6 +83,11 @@ const BlogRoute = BlogRouteImport.update({
 const CartRoute = CartRouteImport.update({
   id: '/cart',
   path: '/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CartCheckoutRoute = CartCheckoutRouteImport.update({
+  id: '/cart-checkout',
+  path: '/cart-checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutRoute = CheckoutRouteImport.update({
@@ -257,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/cart': typeof CartRoute
+  '/cart-checkout': typeof CartCheckoutRoute
   '/checkout': typeof CheckoutRoute
   '/faq': typeof FaqRoute
   '/track': typeof TrackRoute
@@ -297,6 +304,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/cart': typeof CartRoute
+  '/cart-checkout': typeof CartCheckoutRoute
   '/checkout': typeof CheckoutRoute
   '/faq': typeof FaqRoute
   '/track': typeof TrackRoute
@@ -339,6 +347,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/cart': typeof CartRoute
+  '/cart-checkout': typeof CartCheckoutRoute
   '/checkout': typeof CheckoutRoute
   '/faq': typeof FaqRoute
   '/track': typeof TrackRoute
@@ -382,6 +391,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/blog'
     | '/cart'
+    | '/cart-checkout'
     | '/checkout'
     | '/faq'
     | '/track'
@@ -422,6 +432,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/blog'
     | '/cart'
+    | '/cart-checkout'
     | '/checkout'
     | '/faq'
     | '/track'
@@ -463,6 +474,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/blog'
     | '/cart'
+    | '/cart-checkout'
     | '/checkout'
     | '/faq'
     | '/track'
@@ -505,6 +517,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BlogRoute: typeof BlogRoute
   CartRoute: typeof CartRoute
+  CartCheckoutRoute: typeof CartCheckoutRoute
   CheckoutRoute: typeof CheckoutRoute
   FaqRoute: typeof FaqRoute
   TrackRoute: typeof TrackRoute
@@ -572,6 +585,13 @@ declare module '@tanstack/react-router' {
       path: '/cart'
       fullPath: '/cart'
       preLoaderRoute: typeof CartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cart-checkout': {
+      id: '/cart-checkout'
+      path: '/cart-checkout'
+      fullPath: '/cart-checkout'
+      preLoaderRoute: typeof CartCheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout': {
@@ -851,6 +871,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BlogRoute: BlogRoute,
   CartRoute: CartRoute,
+  CartCheckoutRoute: CartCheckoutRoute,
   CheckoutRoute: CheckoutRoute,
   FaqRoute: FaqRoute,
   TrackRoute: TrackRoute,

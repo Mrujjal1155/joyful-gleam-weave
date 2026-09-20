@@ -635,6 +635,30 @@ export type Database = {
         }
         Relationships: []
       }
+      translation_cache: {
+        Row: {
+          created_at: string
+          locale: string
+          source: string
+          source_hash: string
+          translated: string
+        }
+        Insert: {
+          created_at?: string
+          locale: string
+          source: string
+          source_hash: string
+          translated: string
+        }
+        Update: {
+          created_at?: string
+          locale?: string
+          source?: string
+          source_hash?: string
+          translated?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string

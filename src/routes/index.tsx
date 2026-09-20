@@ -65,7 +65,7 @@ function Landing() {
       {data?.ok === false ? (
         <section className="mx-auto max-w-7xl px-4 py-8">
           <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
-            {data.error ?? "The product catalogue is temporarily unavailable."}
+            {data.error ? t(data.error) : t("The product catalogue is temporarily unavailable.")}
           </p>
         </section>
       ) : null}
@@ -148,7 +148,7 @@ function CategorySection({
             <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-primary/12 text-primary">
               <CategoryIcon name={c.name} iconUrl={c.icon_url} />
             </span>
-            <h3 className="mt-3 text-sm font-semibold group-hover:text-primary">{c.name}</h3>
+            <h3 className="mt-3 text-sm font-semibold group-hover:text-primary">{t(c.name)}</h3>
             <p className="text-xs text-muted-foreground">{countFor(c.id)} {t("products")}</p>
           </Link>
         ))}

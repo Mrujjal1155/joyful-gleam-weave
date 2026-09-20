@@ -336,7 +336,9 @@ const orderInput = z.object({
   coupon_code: z.string().max(40).optional(),
 });
 
-async function priceAndCreateOrder(data: z.infer<typeof orderInput> & { payment_method: string; txid: string }) {
+async function priceAndCreateOrder(
+  data: z.infer<typeof orderInput> & { payment_method: string; txid: string; group_id?: string },
+) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
   const [productOut, layer] = await Promise.all([
@@ -384,7 +386,9 @@ async function priceAndCreateOrder(data: z.infer<typeof orderInput> & { payment_
     delivered_content: null,
     coupon_code: couponCode,
     discount,
-    notes: data.whatsapp?.trim() ? `WhatsApp: ${data.whatsapp.trim()}` : null,
+    notes: [data.whatsapp?.trim() ? `WhatsApp: ${data.whatsapp.trim()}` : "", data.group_id ? `CART:${data.group_id}` : ""]
+      .filter(Boolean)
+      .join(" | ") || null,
   });
   if (insertErr) {
     console.error("insert order failed", insertErr);
@@ -465,6 +469,176 @@ export const startEpsCheckout = createServerFn({ method: "POST" })
 
     return { ok: true as const, error: null, url: created.url, order_no: orderNo };
   });
+
+/* ─── cart checkout (several products, one payment) ───────── */
+
+const cartInput = z.object({
+  items: z
+    .array(z.object({ product_id: z.string().min(1), quantity: z.number().int().min(1).max(20) }))
+    .min(1)
+    .max(10),
+  customer_name: z.string().min(1).max(120),
+  customer_email: z.string().email(),
+  whatsapp: z.string().max(40).optional(),
+  coupon_code: z.string().max(40).optional(),
+});
+
+/** Start one EPS payment that covers every product in the cart. */
+export const startEpsCartCheckout = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => cartInput.parse(input))
+  .handler(async ({ data }) => {
+    const { epsConfig, initializePayment, usdToBdt, newMerchantTransactionId } = await import("@/lib/eps.server");
+    const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
+    const cfg = epsConfig(await loadPaymentSettings());
+    if (!cfg.enabled) {
+      return { ok: false as const, error: "Online payment is not enabled yet.", url: null, order_no: null };
+    }
+
+    const merchantTransactionId = newMerchantTransactionId();
+    const groupId = merchantTransactionId;
+
+    // Orders are created one after another, in cart order.
+    let primaryOrderNo = "";
+    let primaryName = "";
+    let cartTotal = 0;
+    let count = 0;
+    for (const item of data.items) {
+      const created = await priceAndCreateOrder({
+        product_id: item.product_id,
+        quantity: item.quantity,
+        customer_name: data.customer_name,
+        customer_email: data.customer_email,
+        ...(data.whatsapp ? { whatsapp: data.whatsapp } : {}),
+        ...(data.coupon_code ? { coupon_code: data.coupon_code } : {}),
+        payment_method: "eps",
+        txid: primaryOrderNo ? `${merchantTransactionId}-${count + 1}` : merchantTransactionId,
+        group_id: groupId,
+      });
+      if (!primaryOrderNo) {
+        primaryOrderNo = created.orderNo;
+        primaryName = created.product.name;
+      }
+      cartTotal = Math.round((cartTotal + created.total) * 100) / 100;
+      count += item.quantity;
+    }
+
+    const { siteBaseUrl } = await import("@/lib/email/resend.server");
+    const base = siteBaseUrl();
+    const query = `order=${encodeURIComponent(primaryOrderNo)}&email=${encodeURIComponent(data.customer_email)}&mtx=${encodeURIComponent(merchantTransactionId)}`;
+
+    const created = await initializePayment(cfg, {
+      orderNo: primaryOrderNo,
+      merchantTransactionId,
+      amountBdt: usdToBdt(cartTotal, cfg.rate),
+      successUrl: `${base}/api/public/eps/return?${query}`,
+      failUrl: `${base}/api/public/eps/return?${query}&fail=1`,
+      cancelUrl: `${base}/api/public/eps/return?${query}&cancel=1`,
+      customerName: data.customer_name,
+      customerEmail: data.customer_email,
+      ...(data.whatsapp ? { customerPhone: data.whatsapp } : {}),
+      productName: data.items.length > 1 ? `${primaryName} + ${data.items.length - 1} more` : primaryName,
+      noOfItem: count,
+    });
+
+    if (!created.ok) {
+      return { ok: false as const, error: created.error, url: null, order_no: primaryOrderNo };
+    }
+
+    return { ok: true as const, error: null, url: created.url, order_no: primaryOrderNo };
+  });
+
+/**
+ * Cart checkout paid with crypto / manual transfer: the single transaction is
+ * verified against the full cart total, then every product is delivered in
+ * turn, in the order it was added to the cart.
+ */
+export const placeCartOrder = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) =>
+    cartInput.extend({ payment_method: z.string().min(1), txid: z.string().min(1).max(200) }).parse(input),
+  )
+  .handler(async ({ data }) => {
+    const groupId = `C${Date.now().toString(36).toUpperCase()}`;
+    const created: { orderNo: string; productId: string; name: string; qty: number; total: number }[] = [];
+    let cartTotal = 0;
+    let supabaseAdmin: Awaited<ReturnType<typeof priceAndCreateOrder>>["supabaseAdmin"] | null = null;
+
+    for (const [index, item] of data.items.entries()) {
+      const row = await priceAndCreateOrder({
+        product_id: item.product_id,
+        quantity: item.quantity,
+        customer_name: data.customer_name,
+        customer_email: data.customer_email,
+        ...(data.whatsapp ? { whatsapp: data.whatsapp } : {}),
+        ...(data.coupon_code ? { coupon_code: data.coupon_code } : {}),
+        payment_method: data.payment_method,
+        txid: index === 0 ? data.txid : `${data.txid}-${index + 1}`,
+        group_id: groupId,
+      });
+      supabaseAdmin = row.supabaseAdmin;
+      cartTotal = Math.round((cartTotal + row.total) * 100) / 100;
+      created.push({
+        orderNo: row.orderNo,
+        productId: item.product_id,
+        name: row.product.name,
+        qty: item.quantity,
+        total: row.total,
+      });
+    }
+
+    const first = created[0]!;
+    const verified = await verifyAnyPayment({
+      method: data.payment_method,
+      txid: data.txid,
+      expectedUsd: cartTotal,
+      orderNo: first.orderNo,
+      isTxUsed: async (tx) => {
+        const { data: rows } = await supabaseAdmin!
+          .from("orders")
+          .select("id")
+          .not("notes", "like", `%CART:${groupId}%`)
+          .or(`txid.eq.${tx},qorix_order_id.eq.${tx}`)
+          .limit(1);
+        return Array.isArray(rows) && rows.length > 0;
+      },
+    });
+
+    if (!verified.ok) {
+      return {
+        ok: false as const,
+        error: verified.error ?? "Payment verification pending. Track your orders to see updates.",
+        order_nos: created.map((c) => c.orderNo),
+      };
+    }
+
+    const { fulfilPaidOrder } = await import("@/lib/payments/fulfil.server");
+    const failed: string[] = [];
+    for (const [index, c] of created.entries()) {
+      const done = await fulfilPaidOrder({
+        order_no: c.orderNo,
+        product_id: c.productId,
+        product_name: c.name,
+        quantity: c.qty,
+        total: c.total,
+        status: "paid",
+        customer_name: data.customer_name,
+        customer_email: data.customer_email,
+        payment_method: data.payment_method,
+        txid: index === 0 ? data.txid : `${data.txid}-${index + 1}`,
+      });
+      if (!done.ok) failed.push(c.orderNo);
+    }
+
+    if (failed.length) {
+      return {
+        ok: false as const,
+        error: `Payment verified. ${failed.length} item(s) will be delivered manually by support.`,
+        order_nos: created.map((c) => c.orderNo),
+      };
+    }
+
+    return { ok: true as const, error: null, order_nos: created.map((c) => c.orderNo) };
+  });
+
 
 export const placeWebsiteOrder = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) =>
