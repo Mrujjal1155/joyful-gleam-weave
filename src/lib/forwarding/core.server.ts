@@ -13,7 +13,11 @@ import { SITE_ORIGIN } from "@/lib/site-url";
 
 export type FwdStatus =
   | "PENDING"
+  | "INITIALIZED"
   | "PROCESSING"
+  | "CUSTOMER_REDIRECTED"
+  | "IPN_RECEIVED"
+  | "VERIFYING"
   | "SUCCESS"
   | "FAILED"
   | "CANCELLED"
