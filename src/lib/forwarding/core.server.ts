@@ -104,7 +104,12 @@ export async function loadForwardingSettings(): Promise<ForwardingSettings> {
     rateLimitPerMin: num(raw["fwd_rate_limit_per_min"], 60),
     webhookMaxAttempts: Math.min(num(raw["fwd_webhook_max_attempts"], 5), 10),
     ipnToleranceMinutes: num(raw["fwd_ipn_tolerance_minutes"], 60),
-    amountTolerance: Number(raw["fwd_amount_tolerance"] ?? 1) || 1,
+    // Exact amount matching is the default. Any non-zero tolerance must be
+    // explicitly configured by an admin and is logged on every use.
+    amountTolerance: (() => {
+      const t = Number(raw["fwd_amount_tolerance"] ?? 0);
+      return Number.isFinite(t) && t > 0 ? t : 0;
+    })(),
   };
 }
 
