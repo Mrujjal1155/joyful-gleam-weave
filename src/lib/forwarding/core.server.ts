@@ -359,7 +359,10 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
     return fail(503, "Payment gateway is not configured.");
   }
 
-  const mtx = existing?.merchant_transaction_id ?? (await nextMerchantTransactionId(site.website_code));
+  // Central Payment ID (GP-YYYYMMDD-XXXXXXXX) is generated here, server-side
+  // only, and is what EPS sees as merchantTransactionId. The website's own
+  // order id stays stored separately in order_id.
+  const mtx = existing?.central_payment_id ?? existing?.merchant_transaction_id ?? (await nextCentralPaymentId());
 
   let txId = existing?.id ?? "";
   if (!existing) {
@@ -369,9 +372,13 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
         website_id: site.id,
         website_code: site.website_code,
         order_id: orderId,
+        central_payment_id: mtx,
         merchant_transaction_id: mtx,
         amount,
         status: "PENDING",
+        ipn_status: "NONE",
+        verification_status: "NONE",
+        webhook_status: "NONE",
         customer_name: customerName || null,
         customer_email: customerEmail,
         customer_phone: customerPhone || null,
@@ -385,6 +392,7 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
     }
     txId = created.id;
   }
+
 
   // The callback URL is ALWAYS ours — external sites cannot supply one.
   const back = `${SITE_ORIGIN}/api/public/eps/forward-return?mtx=${encodeURIComponent(mtx)}`;
