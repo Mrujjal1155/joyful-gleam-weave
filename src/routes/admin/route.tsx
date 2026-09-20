@@ -84,13 +84,13 @@ function AdminGate() {
   if (state === "ok") return <Outlet />;
   if (state === "loading")
     return (
-      <div className="admin-theme flex min-h-screen items-center justify-center text-sm text-muted-foreground">
+      <div className="admin-theme flex min-h-dvh items-center justify-center text-sm text-muted-foreground">
         Checking access…
       </div>
     );
   if (state === "claim")
     return (
-      <div className="admin-theme admin-grid-bg flex min-h-screen items-center justify-center px-4">
+      <div className="admin-theme admin-grid-bg flex min-h-dvh items-center justify-center px-4">
         <Card className="admin-panel w-full max-w-sm border-0">
           <CardHeader>
             <CardTitle>Become the owner</CardTitle>
@@ -153,7 +153,7 @@ function AdminLogin({ denied }: { denied: boolean }) {
   }
 
   return (
-    <div className="admin-theme admin-grid-bg flex min-h-screen items-center justify-center px-4">
+    <div className="admin-theme admin-grid-bg flex min-h-dvh items-center justify-center px-4">
       <Card className="admin-panel w-full max-w-sm border-0">
         <CardHeader>
           <CardTitle>Admin console</CardTitle>

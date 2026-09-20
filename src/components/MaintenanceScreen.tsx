@@ -11,7 +11,7 @@ export function MaintenanceScreen() {
   const email = v("site_contact_email");
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10 text-foreground">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-background px-4 py-10 text-foreground">
       <div className="w-full max-w-2xl overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xl">
         <div className="relative">
           <img
