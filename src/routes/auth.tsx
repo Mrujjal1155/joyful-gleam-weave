@@ -46,8 +46,11 @@ function AuthPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    setError(null);
     if (!email.trim() || password.length < 6) {
-      toast.error("Enter your email and a password of at least 6 characters.");
+      const msg = "Enter your email and a password of at least 6 characters.";
+      setError(msg);
+      toast.error(msg);
       return;
     }
     setBusy(true);
