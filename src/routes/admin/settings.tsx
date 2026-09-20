@@ -58,7 +58,7 @@ const SECTIONS: SectionDef[] = [
     description: "Supplier API key used to load products and deliver orders.",
     icon: KeyRound,
     fields: [],
-    extra: "qorix",
+    extra: "qorix" as const,
   },
   {
     id: "pricing",
@@ -187,6 +187,7 @@ function SettingsPage() {
 
   function extraFor(kind: SectionDef["extra"]) {
     if (kind === "currency") return <CurrencyRatesCard />;
+    if (kind === "qorix") return <QorixApiKeyCard />;
     if (kind === "binance") return <BinanceSetupCard />;
     if (kind === "email-templates") return <EmailTemplatesCard />;
     return null;
