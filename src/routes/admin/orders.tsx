@@ -128,7 +128,33 @@ function OrdersPage() {
         ) : filtered.length === 0 ? (
           <p className="text-sm text-muted-foreground">No orders yet.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="grid gap-3 md:hidden">
+            {filtered.map((r) => (
+              <article key={s(r, "id")} className="rounded-lg border border-border/70 bg-background/60 p-3">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-mono text-xs font-semibold">{s(r, "order_no")}</p>
+                    <p className="mt-1 break-words text-sm font-medium">{s(r, "product_name")} ×{s(r, "quantity") || 1}</p>
+                    <p className="mt-1 break-all text-xs text-muted-foreground">{s(r, "customer_email") || "—"}</p>
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2 py-1 text-xs capitalize ${statusBadgeClass(displayStatus(r))}`}>
+                    {displayStatus(r)}
+                  </span>
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-3 border-t border-border/60 pt-3">
+                  <div>
+                    <p className="font-semibold tabular-nums">{money(r.total)}</p>
+                    <p className="text-xs text-muted-foreground">{s(r, "payment_method") || "No payment method"}</p>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button size="sm" variant="ghost" onClick={() => setOpen(r)}>Details</Button>
+                    {s(r, "status") === "pending" && <Button size="sm" variant="outline" onClick={() => setConfirmOrder(r)}>Mark paid</Button>}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[760px] text-sm">
               <thead>
                 <tr className="border-b border-border/70 text-left text-xs uppercase tracking-wide text-muted-foreground">
@@ -306,14 +332,14 @@ function OrderDialog({
           )}
 
           <div className="space-y-3 rounded-lg border border-border/60 p-3">
-            <div className="flex items-center justify-between gap-2">
-              <div>
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+              <div className="min-w-0">
                 <p className="font-medium">Delivery</p>
                 <p className="text-xs text-muted-foreground">
                   Retry the supplier API, or deliver manually when the API has no balance.
                 </p>
               </div>
-              <Button size="sm" variant="outline" disabled={retrying} onClick={() => void retryApi()}>
+              <Button className="w-full sm:w-auto" size="sm" variant="outline" disabled={retrying} onClick={() => void retryApi()}>
                 <RefreshCw className={`mr-1.5 size-3.5 ${retrying ? "animate-spin" : ""}`} />
                 {retrying ? "Retrying…" : "Retry API delivery"}
               </Button>
@@ -332,7 +358,7 @@ function OrderDialog({
                 Sending marks the order completed, emails the customer and shows it on the tracking page.
               </p>
             </div>
-            <Button size="sm" disabled={sending} onClick={() => void sendManual()}>
+            <Button className="w-full sm:w-auto" size="sm" disabled={sending} onClick={() => void sendManual()}>
               <Send className="mr-1.5 size-3.5" />
               {sending ? "Sending…" : "Deliver & email customer"}
             </Button>

@@ -205,7 +205,56 @@ function ProductsPage() {
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Loading catalogue…</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="grid gap-3 md:hidden">
+            {filtered.map((p) => (
+              <article key={p.id} className="rounded-lg border border-border/70 bg-background/60 p-3">
+                <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3">
+                  <ProductImage
+                    src={p.image_url ?? p.api_image}
+                    alt={p.name ?? p.api_name ?? "Product"}
+                    className="size-12 shrink-0 rounded-md border border-border/60 bg-transparent"
+                    imgClassName="object-contain p-1"
+                  />
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-semibold">{p.name ?? p.api_name}</p>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">{p.category_name ?? "—"} · {p.delivery_type}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-semibold">${p.selling_price.toFixed(2)}</span>
+                      <span className="text-muted-foreground">{bdt(p.selling_price)}</span>
+                      <span className="text-muted-foreground">Stock {p.stock}</span>
+                      <span className={p.hidden ? "rounded-full bg-destructive/15 px-2 py-0.5 text-destructive" : "rounded-full bg-success/15 px-2 py-0.5 text-success"}>
+                        {p.hidden ? "Hidden" : "Live"}
+                      </span>
+                    </div>
+                  </div>
+                  <Button size="icon" variant="ghost" aria-label="Edit" onClick={() => setEditing(p)}>
+                    <Pencil className="size-4" />
+                  </Button>
+                </div>
+                <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-1 border-t border-border/60 pt-3">
+                  <div className="flex min-w-0 items-center gap-1">
+                    <Input
+                      className="h-9 min-w-0"
+                      inputMode="numeric"
+                      aria-label={`Serial number for ${p.name ?? p.api_name}`}
+                      placeholder="Serial"
+                      value={serialOf(p)}
+                      onChange={(e) => setOrder((prev) => ({ ...prev, [p.id]: e.target.value }))}
+                    />
+                    <Button type="button" size="icon" variant="ghost" aria-label="Move up" onClick={() => move(p.id, -1)}><ArrowUp className="size-4" /></Button>
+                    <Button type="button" size="icon" variant="ghost" aria-label="Move down" onClick={() => move(p.id, 1)}><ArrowDown className="size-4" /></Button>
+                  </div>
+                  <Button size="icon" variant="ghost" aria-label={p.hidden ? "Show product" : "Hide product"} onClick={() => void toggleHidden(p)}>
+                    {p.hidden ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
+                  </Button>
+                  <Button size="icon" variant="ghost" aria-label="Reset to supplier data" onClick={async () => { await resetOverride({ data: { product_id: p.id } }); toast.success("Reset to supplier data"); void refresh(); }}>
+                    <RotateCcw className="size-4" />
+                  </Button>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[720px] text-sm">
               <thead>
                 <tr className="border-b border-border/70 text-left text-xs uppercase tracking-wide text-muted-foreground">
