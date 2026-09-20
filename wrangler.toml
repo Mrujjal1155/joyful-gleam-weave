@@ -2,7 +2,7 @@
 # This deploys the SSR/full-stack TanStack Start app as a Cloudflare Worker
 # and serves static client assets from the same worker.
 
-name = "lovablecredit"
+name = "joyful-gleam-weave"
 main = "dist/server/index.mjs"
 compatibility_date = "2025-01-01"
 compatibility_flags = ["nodejs_compat"]
