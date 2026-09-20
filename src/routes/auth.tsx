@@ -107,6 +107,14 @@ function AuthPage() {
               </div>
             ) : (
               <form onSubmit={submit} className="space-y-4">
+                {error ? (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+                  >
+                    {error}
+                  </p>
+                ) : null}
                 <div className="space-y-1.5">
                   <Label htmlFor="email">Email</Label>
                   <Input
