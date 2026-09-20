@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usePrefs } from "@/lib/prefs";
+import epsCheckoutBanner from "@/assets/eps-checkout-banner.png.asset.json";
 
 const METHODS = [
   { id: "eps", label: "কার্ড / বিকাশ / নগদ / রকেট", hint: "EPS সিকিউর গেটওয়ে", icon: Wallet },
@@ -388,17 +389,37 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                       key={m.id}
                       type="button"
                       onClick={() => setMethod(m.id)}
-                      className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition-all ${
+                      aria-label={m.id === "eps" ? "Pay with EPS" : m.label}
+                      className={`rounded-2xl border text-left transition-all ${
+                        m.id === "eps" ? "overflow-hidden p-3 sm:col-span-2" : "flex items-center gap-3 p-4"
+                      } ${
                         on ? "border-warning bg-warning/10" : "border-border bg-background/40"
                       }`}
                     >
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-muted text-foreground">
-                        <m.icon className="h-4 w-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold">{m.label}</span>
-                        <span className="block truncate text-xs text-muted-foreground">{m.hint}</span>
-                      </span>
+                      {m.id === "eps" ? (
+                        <>
+                          <img
+                            src={epsCheckoutBanner.url}
+                            alt="Pay with EPS using cards, banks and mobile financial services"
+                            loading="eager"
+                            decoding="async"
+                            className="h-auto w-full rounded-lg object-contain"
+                          />
+                          <span className="mt-2 block text-xs text-muted-foreground">
+                            ইনস্ট্যান্ট — EPS সিকিউর গেটওয়ে · পে {money(total)}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-muted text-foreground">
+                            <m.icon className="h-4 w-4" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-semibold">{m.label}</span>
+                            <span className="block truncate text-xs text-muted-foreground">{m.hint}</span>
+                          </span>
+                        </>
+                      )}
                     </button>
                   );
                 })}
