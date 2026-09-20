@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { productionUrlFor } from "@/lib/site-url";
 import { useSiteContent } from "@/lib/use-site-content";
+import { DeliveryPanel } from "@/components/DeliveryPanel";
 
 export const Route = createFileRoute("/track")({
   validateSearch: (search: Record<string, unknown>): { order?: string } =>
@@ -47,7 +48,6 @@ function TrackPage() {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const order = (m.data as any)?.order ?? null;
-  const items: unknown[] = Array.isArray(order?.delivered_content) ? order.delivered_content : [];
 
   return (
     <StoreShell>
@@ -101,14 +101,7 @@ function TrackPage() {
                 <p className="text-muted-foreground">
                   {order.product_name} × {order.quantity} — ${Number(order.total).toFixed(2)}
                 </p>
-                {items.length > 0 ? (
-                  <div className="space-y-1">
-                    <p className="font-semibold">Delivered items</p>
-                    <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-background p-3 text-xs">
-                      {items.map((i) => (typeof i === "string" ? i : JSON.stringify(i, null, 2))).join("\n")}
-                    </pre>
-                  </div>
-                ) : null}
+                <DeliveryPanel content={order.delivered_content} guideVideoUrl={order.guide_video_url} />
                 <p className="text-xs text-muted-foreground">
                   Have an account?{" "}
                   <Link to="/account" className="font-semibold text-primary">

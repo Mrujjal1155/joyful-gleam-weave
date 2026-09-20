@@ -361,6 +361,7 @@ function EditDialog({
   const [orderTheme, setOrderTheme] = useState<"default" | "wizard">(
     product.order_theme === "wizard" ? "wizard" : "default",
   );
+  const [guideVideo, setGuideVideo] = useState(product.guide_video_url ?? "");
   const [saving, setSaving] = useState(false);
 
   const usd = priceBdt.trim() === "" ? null : Math.round((Number(priceBdt) / bdtRate) * 100) / 100;
@@ -384,6 +385,7 @@ function EditDialog({
           featured,
           sort_order: serial.trim() === "" || !Number.isFinite(Number(serial)) ? null : Math.round(Number(serial)),
           order_theme: orderTheme,
+          guide_video_url: guideVideo.trim() || null,
         },
       });
       toast.success("Product saved");

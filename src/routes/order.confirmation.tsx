@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { usePrefs } from "@/lib/prefs";
 import { toast } from "sonner";
+import { DeliveryPanel } from "@/components/DeliveryPanel";
 
 export const Route = createFileRoute("/order/confirmation")({
   validateSearch: (search: Record<string, unknown>): { order: string; email: string } => ({
@@ -131,6 +132,17 @@ function ConfirmationPage() {
                 <Row label="Total in USD" value={usd(o.total)} />
               </CardContent>
             </Card>
+
+            {o.delivered_content || o.guide_video_url ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Delivery</CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <DeliveryPanel content={o.delivered_content} guideVideoUrl={o.guide_video_url} />
+                </CardContent>
+              </Card>
+            ) : null}
 
             <div className="flex justify-center gap-3">
               <Button asChild>
