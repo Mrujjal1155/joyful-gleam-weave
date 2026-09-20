@@ -3,7 +3,12 @@
  * admin panel can list them and ask the server for a rendered preview.
  */
 
-export type EmailTemplateId = "order_receipt" | "order_delivered" | "admin_new_order" | "test";
+export type EmailTemplateId =
+  | "order_receipt"
+  | "order_delivered"
+  | "order_cancelled"
+  | "admin_new_order"
+  | "test";
 
 export interface EmailTemplateMeta {
   id: EmailTemplateId;
@@ -29,15 +34,23 @@ export const EMAIL_TEMPLATE_CATALOG: EmailTemplateMeta[] = [
     label: "Order delivered",
     recipient: "Customer",
     trigger: "Payment is verified and the product is delivered",
-    contains: "Order summary plus the delivered account / key details",
+    contains: "Order summary, the delivered account / key credentials and a PDF invoice attachment",
     toggleKey: "email_delivered_enabled",
+  },
+  {
+    id: "order_cancelled",
+    label: "Order cancelled",
+    recipient: "Customer",
+    trigger: "You set an order to “cancelled” in Admin → Orders",
+    contains: "Order summary, cancelled status, the reason (order note) and a support link",
+    toggleKey: "email_cancelled_enabled",
   },
   {
     id: "admin_new_order",
     label: "New order — admin notification",
     recipient: "Admin notification address",
     trigger: "A new order arrives on the store",
-    contains: "Order number, customer, product, total, payment method, reference and a link to the admin orders page",
+    contains: "Order ID, product ID, customer, quantity, unit price, discount/coupon, total, payment method, TXID, status and a link to the admin orders page",
     toggleKey: "email_admin_notify_enabled",
   },
   {

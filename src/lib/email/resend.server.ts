@@ -13,14 +13,27 @@ const RESEND_ENDPOINT = "https://api.resend.com/emails";
 /** Inline logo reference used by the email header (attached as a cid image). */
 export const EMAIL_LOGO_SRC = `cid:${EMAIL_LOGO_CID}`;
 
-export type EmailKind = "order_receipt" | "order_delivered" | "admin_notify" | "test";
+export type EmailKind =
+  | "order_receipt"
+  | "order_delivered"
+  | "order_cancelled"
+  | "admin_notify"
+  | "test";
 
 const TOGGLE_KEY: Record<EmailKind, string> = {
   order_receipt: "email_receipt_enabled",
   order_delivered: "email_delivered_enabled",
+  order_cancelled: "email_cancelled_enabled",
   admin_notify: "email_admin_notify_enabled",
   test: "",
 };
+
+export interface EmailAttachment {
+  filename: string;
+  /** base64 encoded file content */
+  content: string;
+  contentType?: string | undefined;
+}
 
 export interface SendEmailInput {
   to: string;
@@ -31,6 +44,7 @@ export interface SendEmailInput {
   tags?: { name: string; value: string }[] | undefined;
   /** When set, the send is skipped if that email type is disabled in settings. */
   kind?: EmailKind | undefined;
+  attachments?: EmailAttachment[] | undefined;
 }
 
 export interface SendEmailResult {
@@ -47,6 +61,8 @@ export interface EmailConfig {
   replyTo: string;
   notifyEmail: string;
   apiKeyConfigured: boolean;
+  apiKeySource: "admin" | "env" | "none";
+  apiKey: string;
   masterEnabled: boolean;
   logoUrl: string;
   siteName: string;
@@ -54,7 +70,9 @@ export interface EmailConfig {
 }
 
 const CONFIG_KEYS = [
+  "resend_api_key",
   "email_enabled",
+  "email_cancelled_enabled",
   "email_from_name",
   "email_from_address",
   "email_reply_to",
@@ -122,6 +140,9 @@ export async function getEmailConfig(): Promise<EmailConfig> {
   const fallbackAddress = envFromAddress();
   const siteName = (cfg["site_brand_name"] || "lovableCredit.com").trim();
   const fromName = (cfg["email_from_name"] || siteName).trim();
+  const adminKey = (cfg["resend_api_key"] || "").trim();
+  const envKey = (process.env["RESEND_API_KEY"] || "").trim();
+  const apiKey = adminKey || envKey;
   const fromAddress = (cfg["email_from_address"] || fallbackAddress).trim();
 
   return {
@@ -130,7 +151,9 @@ export async function getEmailConfig(): Promise<EmailConfig> {
     from: fromName ? `${fromName} <${fromAddress}>` : fromAddress,
     replyTo: (cfg["email_reply_to"] || "").trim(),
     notifyEmail: (cfg["email_admin_notify"] || "").trim(),
-    apiKeyConfigured: Boolean(process.env["RESEND_API_KEY"]),
+    apiKeyConfigured: Boolean(apiKey),
+    apiKeySource: adminKey ? "admin" : envKey ? "env" : "none",
+    apiKey,
     masterEnabled: isOn(cfg["email_enabled"]),
     logoUrl: resolveLogoUrl(cfg["site_brand_logo"]),
     siteName,
@@ -138,19 +161,43 @@ export async function getEmailConfig(): Promise<EmailConfig> {
       email_receipt_enabled: isOn(cfg["email_receipt_enabled"]),
       email_delivered_enabled: isOn(cfg["email_delivered_enabled"]),
       email_admin_notify_enabled: isOn(cfg["email_admin_notify_enabled"]),
+      email_cancelled_enabled: isOn(cfg["email_cancelled_enabled"]),
     },
   };
 }
 
+/** Inline logo + any extra files (e.g. the invoice PDF). */
+function buildAttachments(input: SendEmailInput) {
+  const out: Array<Record<string, string>> = [];
+  if (input.html.includes(EMAIL_LOGO_SRC)) {
+    out.push({
+      filename: EMAIL_LOGO_FILENAME,
+      content: EMAIL_LOGO_BASE64,
+      content_type: "image/png",
+      content_id: EMAIL_LOGO_CID,
+      disposition: "inline",
+    });
+  }
+  for (const a of input.attachments ?? []) {
+    out.push({
+      filename: a.filename,
+      content: a.content,
+      content_type: a.contentType ?? "application/octet-stream",
+      disposition: "attachment",
+    });
+  }
+  return out.length ? out : undefined;
+}
+
 /** Send one transactional email through Resend. Never throws. */
 export async function sendResendEmail(input: SendEmailInput): Promise<SendEmailResult> {
-  const apiKey = process.env["RESEND_API_KEY"];
+  const config = await getEmailConfig();
+  const apiKey = config.apiKey;
   if (!apiKey) {
-    console.warn("[email] RESEND_API_KEY not configured — skipping send to", input.to);
-    return { ok: false, error: "RESEND_API_KEY not configured" };
+    console.warn("[email] Resend API key not configured — skipping send to", input.to);
+    return { ok: false, error: "Resend API key is not configured (Admin → Settings → Email)" };
   }
 
-  const config = await getEmailConfig();
   if (input.kind !== "test" && !config.masterEnabled) {
     return { ok: false, skipped: true, error: "Order emails are switched off in settings" };
   }
@@ -171,17 +218,7 @@ export async function sendResendEmail(input: SendEmailInput): Promise<SendEmailR
         text: input.text,
         reply_to: (input.replyTo || config.replyTo || "").trim() || undefined,
         tags: input.tags,
-        attachments: input.html.includes(EMAIL_LOGO_SRC)
-          ? [
-              {
-                filename: EMAIL_LOGO_FILENAME,
-                content: EMAIL_LOGO_BASE64,
-                content_type: "image/png",
-                content_id: EMAIL_LOGO_CID,
-                disposition: "inline",
-              },
-            ]
-          : undefined,
+        attachments: buildAttachments(input),
       }),
     });
 

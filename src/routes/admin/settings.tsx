@@ -118,10 +118,18 @@ const SECTIONS: SectionDef[] = [
     description: "Sender identity, notifications and the messages customers receive.",
     icon: Mail,
     fields: [
+      {
+        key: "resend_api_key",
+        label: "Resend API key",
+        type: "password",
+        hint: "Paste the key from resend.com → API Keys. Verify your own domain in Resend (SPF/DKIM/DMARC) so mail lands in the inbox.",
+        placeholder: "re_…",
+      },
       { key: "email_enabled", label: "Send order emails", type: "switch" },
       { key: "email_receipt_enabled", label: "Send order receipt to customer", type: "switch" },
       { key: "email_delivered_enabled", label: "Send delivery email to customer", type: "switch" },
       { key: "email_admin_notify_enabled", label: "Notify admin about new orders", type: "switch" },
+      { key: "email_cancelled_enabled", label: "Send cancellation email to customer", type: "switch" },
       { key: "email_from_name", label: "From name", placeholder: "Lovable Credit" },
       { key: "email_from_address", label: "From address", placeholder: "orders@yourdomain.com" },
       { key: "email_reply_to", label: "Reply-to address", placeholder: "support@yourdomain.com" },

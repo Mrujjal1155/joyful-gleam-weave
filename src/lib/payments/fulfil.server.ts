@@ -17,6 +17,10 @@ export type OrderRow = {
   customer_email: string | null;
   payment_method: string | null;
   txid: string | null;
+  unit_price?: number | string | null;
+  discount?: number | string | null;
+  coupon_code?: string | null;
+  created_at?: string | null;
 };
 
 export async function fulfilPaidOrder(order: OrderRow) {
@@ -57,6 +61,11 @@ export async function fulfilPaidOrder(order: OrderRow) {
 
   await sendDeliveredEmail({
     orderNo: order.order_no,
+    productId: order.product_id,
+    unitPrice: Number(order.unit_price ?? 0) || Number(order.total) / Math.max(1, order.quantity),
+    discount: Number(order.discount ?? 0),
+    couponCode: order.coupon_code ?? "",
+    placedAt: order.created_at ?? "",
     productName: order.product_name,
     quantity: order.quantity,
     total: Number(order.total),

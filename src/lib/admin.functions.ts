@@ -374,19 +374,49 @@ export const updateOrder = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const db = await assertAdmin(context.userId);
+    const { data: existing } = await db
+      .from("orders")
+      .select("*")
+      .eq("order_no", data.order_no)
+      .maybeSingle();
+
     const patch: { status?: string; notes?: string; paid_at?: string } = {};
     if (data.status) patch.status = data.status;
     if (data.notes !== undefined) patch.notes = data.notes;
     if (data.status === "paid" || data.status === "completed") {
-      const { data: existing } = await db
-        .from("orders")
-        .select("paid_at")
-        .eq("order_no", data.order_no)
-        .maybeSingle();
       if (!existing?.paid_at) patch.paid_at = new Date().toISOString();
     }
     const { error } = await db.from("orders").update(patch).eq("order_no", data.order_no);
     if (error) throw new Error(error.message);
+
+    // Customer emails on a status change made from the admin panel.
+    const row = existing as Record<string, unknown> | null;
+    if (row && data.status && data.status !== String(row["status"] ?? "")) {
+      const base = {
+        orderNo: data.order_no,
+        productId: String(row["product_id"] ?? ""),
+        productName: String(row["product_name"] ?? ""),
+        quantity: Number(row["quantity"] ?? 1),
+        unitPrice: Number(row["unit_price"] ?? 0),
+        discount: Number(row["discount"] ?? 0),
+        couponCode: String(row["coupon_code"] ?? ""),
+        total: Number(row["total"] ?? 0),
+        customerName: String(row["customer_name"] ?? ""),
+        customerEmail: String(row["customer_email"] ?? ""),
+        paymentMethod: String(row["payment_method"] ?? ""),
+        txid: String(row["txid"] ?? ""),
+        placedAt: String(row["created_at"] ?? ""),
+      };
+      const notify = await import("@/lib/email/notify.server");
+      if (data.status === "cancelled") {
+        await notify.sendCancelledEmail({
+          ...base,
+          reason: (data.notes ?? String(row["notes"] ?? "")) || "",
+        });
+      } else if (data.status === "completed") {
+        await notify.sendDeliveredEmail({ ...base, delivery: row["delivered_content"] ?? "" });
+      }
+    }
     return { ok: true as const };
   });
 
@@ -512,6 +542,7 @@ export const getEmailStatus = createServerFn({ method: "GET" })
     const cfg = await getEmailConfig();
     return {
       apiKeyConfigured: cfg.apiKeyConfigured,
+      apiKeySource: cfg.apiKeySource,
       masterEnabled: cfg.masterEnabled,
       from: cfg.from,
       fromName: cfg.fromName,
@@ -578,9 +609,12 @@ export const previewEmailTemplate = createServerFn({ method: "POST" })
           logoUrl,
           customerName: "Rahim Ahmed",
           orderNo: "QX-8H2K4P",
+          productId: "netflix-premium-1m",
           productName: "Netflix Premium — 1 Month (Private)",
           quantity: 2,
           total: 9.98,
+          paymentMethod: "eps",
+          txid: "9f31c4ab72e5",
           delivery: "email: demo@mail.com\npassword: Sample-Pass-42\nprofile: 1",
           trackUrl,
         });
@@ -590,6 +624,11 @@ export const previewEmailTemplate = createServerFn({ method: "POST" })
           siteName,
           logoUrl,
           orderNo: "QX-8H2K4P",
+          productId: "netflix-premium-1m",
+          unitPrice: 4.99,
+          discount: 0,
+          couponCode: "WELCOME10",
+          placedAt: new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC",
           productName: "Netflix Premium — 1 Month (Private)",
           quantity: 2,
           total: 9.98,
@@ -599,6 +638,19 @@ export const previewEmailTemplate = createServerFn({ method: "POST" })
           txid: "9f31c4ab72e5",
           status: "pending",
           adminUrl: `${origin}/admin/orders`,
+        });
+        break;
+      case "order_cancelled":
+        built = tpls.orderCancelledEmail({
+          siteName,
+          logoUrl,
+          customerName: "Rahim Ahmed",
+          orderNo: "QX-8H2K4P",
+          productName: "Netflix Premium — 1 Month (Private)",
+          quantity: 2,
+          total: 9.98,
+          reason: "Payment was not received in time.",
+          supportUrl: `${origin}/track?order=QX-8H2K4P`,
         });
         break;
       case "test":

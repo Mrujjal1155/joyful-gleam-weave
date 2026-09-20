@@ -98,9 +98,12 @@ export interface OrderDeliveredData {
   logoUrl?: string;
   customerName: string;
   orderNo: string;
+  productId?: string;
   productName: string;
   quantity: number;
   total: number;
+  paymentMethod?: string;
+  txid?: string;
   delivery: string;
   trackUrl: string;
 }
@@ -115,6 +118,8 @@ export function orderDeliveredEmail(d: OrderDeliveredData) {
       ${row("Product", d.productName)}
       ${row("Quantity", String(d.quantity))}
       ${row("Total paid", money(d.total))}
+      ${d.paymentMethod ? row("Payment method", METHOD_LABEL[d.paymentMethod] ?? d.paymentMethod) : ""}
+      ${d.txid ? row("Payment reference", d.txid) : ""}
     </table>
     ${
       d.delivery
@@ -122,7 +127,8 @@ export function orderDeliveredEmail(d: OrderDeliveredData) {
     <pre style="margin:0 0 18px;padding:14px;background:#f9fafb;border:1px solid ${BORDER};border-radius:10px;font-size:13px;white-space:pre-wrap;word-break:break-word;">${esc(d.delivery)}</pre>`
         : ""
     }
-    ${btn(d.trackUrl, "Open my order")}`;
+    ${btn(d.trackUrl, "Open my order")}
+    <p style="margin:18px 0 0;font-size:12px;color:${MUTED};">A PDF invoice with these details is attached to this email.</p>`;
   return {
     subject,
     html: shell(inner, d.siteName, d.logoUrl),
@@ -134,6 +140,12 @@ export interface AdminNewOrderData {
   siteName: string;
   logoUrl?: string;
   orderNo: string;
+  productId?: string;
+  unitPrice?: number;
+  discount?: number;
+  couponCode?: string;
+  placedAt?: string;
+  note?: string;
   productName: string;
   quantity: number;
   total: number;
@@ -151,21 +163,60 @@ export function adminNewOrderEmail(d: AdminNewOrderData) {
     <h1 style="margin:0 0 4px;font-size:20px;font-weight:700;">New website order</h1>
     <p style="margin:0 0 18px;font-size:14px;color:${MUTED};">A new order has arrived on your store.</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;">
-      ${row("Order number", d.orderNo)}
-      ${row("Customer", d.customerName)}
+      ${row("Order ID", d.orderNo)}
+      ${row("Placed at", d.placedAt || new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC")}
+      ${row("Customer", d.customerName || "—")}
       ${row("Email", d.customerEmail)}
       ${row("Product", d.productName)}
+      ${row("Product ID", d.productId || "—")}
       ${row("Quantity", String(d.quantity))}
+      ${typeof d.unitPrice === "number" ? row("Unit price", money(d.unitPrice)) : ""}
+      ${d.discount ? row("Discount", `- ${money(d.discount)}`) : ""}
+      ${d.couponCode ? row("Coupon", d.couponCode) : ""}
       ${row("Total", money(d.total))}
       ${row("Payment method", METHOD_LABEL[d.paymentMethod] ?? d.paymentMethod)}
-      ${row("Payment reference", d.txid || "—")}
+      ${row("Payment reference / TXID", d.txid || "—")}
       ${row("Status", d.status)}
+      ${d.note ? row("Customer note", d.note) : ""}
     </table>
     ${btn(d.adminUrl, "Review in admin")}`;
   return {
     subject,
     html: shell(inner, d.siteName, d.logoUrl),
     text: `New order ${d.orderNo}: ${d.quantity}x ${d.productName} = ${money(d.total)} from ${d.customerName} (${d.customerEmail}). Review: ${d.adminUrl}`,
+  };
+}
+
+export interface OrderCancelledData {
+  siteName: string;
+  logoUrl?: string;
+  customerName: string;
+  orderNo: string;
+  productName: string;
+  quantity: number;
+  total: number;
+  reason?: string;
+  supportUrl: string;
+}
+
+export function orderCancelledEmail(d: OrderCancelledData) {
+  const subject = `Order ${d.orderNo} cancelled — ${d.siteName}`;
+  const inner = `
+    <h1 style="margin:0 0 4px;font-size:22px;font-weight:700;">Your order was cancelled</h1>
+    <p style="margin:0 0 18px;font-size:14px;color:${MUTED};">Order ${esc(d.orderNo)} has been cancelled. If you already paid, our team will arrange a refund.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;">
+      ${row("Order number", d.orderNo)}
+      ${row("Product", d.productName)}
+      ${row("Quantity", String(d.quantity))}
+      ${row("Order total", money(d.total))}
+      ${row("Status", "Cancelled")}
+      ${d.reason ? row("Reason", d.reason) : ""}
+    </table>
+    ${btn(d.supportUrl, "Contact support")}`;
+  return {
+    subject,
+    html: shell(inner, d.siteName, d.logoUrl),
+    text: `Order ${d.orderNo} was cancelled. ${d.reason ?? ""} Support: ${d.supportUrl}`,
   };
 }
 
