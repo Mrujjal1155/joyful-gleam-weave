@@ -215,6 +215,22 @@ export function StoreShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  /* Maintenance mode: close the storefront, but keep /auth and /admin reachable
+     and allow a preview bypass via ?preview=1 (stored for the session). */
+  const [bypass, setBypass] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (new URLSearchParams(window.location.search).get("preview") === "1") {
+      sessionStorage.setItem("lc_maintenance_bypass", "1");
+    }
+    setBypass(sessionStorage.getItem("lc_maintenance_bypass") === "1");
+  }, []);
+  const maintenance =
+    v("site_maintenance") === "1" &&
+    !bypass &&
+    !pathname.startsWith("/auth") &&
+    !pathname.startsWith("/admin");
+
   const nav = links("site_nav");
   const socials = links("site_socials");
   const more = links("site_footer_categories_more")[0];
