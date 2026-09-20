@@ -390,13 +390,18 @@ async function priceAndCreateOrder(data: z.infer<typeof orderInput> & { payment_
   const { sendNewOrderEmails } = await import("@/lib/email/notify.server");
   await sendNewOrderEmails({
     orderNo,
+    productId: data.product_id,
     productName: product.name,
     quantity: data.quantity,
+    unitPrice: unitPrice,
+    discount,
+    couponCode: couponCode ?? "",
     total,
     customerName: data.customer_name,
     customerEmail: data.customer_email,
     paymentMethod: data.payment_method,
     txid: data.txid,
+    note: data.whatsapp?.trim() ? `WhatsApp: ${data.whatsapp.trim()}` : "",
   });
 
   return { orderNo, product, total, supabaseAdmin };
