@@ -47,7 +47,7 @@ type SectionDef = {
   description: string;
   icon: typeof Mail;
   fields: FieldDef[];
-  extra?: "currency" | "binance" | "email-templates";
+  extra?: "currency" | "binance" | "email-templates" | "qorix";
   extraPosition?: "before" | "after";
 };
 
