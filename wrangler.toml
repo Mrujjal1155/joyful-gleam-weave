@@ -1,0 +1,26 @@
+# Cloudflare Workers + Static Assets deployment config for lovableCredit.com
+# This deploys the SSR/full-stack TanStack Start app as a Cloudflare Worker
+# and serves static client assets from the same worker.
+
+name = "lovablecredit"
+main = "dist/server/index.mjs"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Static assets (client JS/CSS, images, favicon, etc.) are served by the Worker
+# via the env.ASSETS binding that the Nitro cloudflare-module preset expects.
+[assets]
+directory = "./dist/client"
+binding = "ASSETS"
+
+# Non-secret runtime variables can go here. Secrets (API keys, passwords,
+# service-role key, etc.) must be set with `wrangler secret put <NAME>`.
+[vars]
+# Replace with your real domain after connecting it in Cloudflare:
+# SITE_URL = "https://lovablecredit.com"
+# VITE_SITE_URL = "https://lovablecredit.com"
+# PRODUCTION_SITE_URL = "https://lovablecredit.com"
+
+# Optional: restrict logs / preview settings
+[observability]
+enabled = true
