@@ -78,7 +78,11 @@ export const fwdOverview = createServerFn({ method: "GET" })
       activeWebsites: (sites ?? []).filter((s) => s.status === "active").length,
       totalTransactions: rows.length,
       success: rows.filter((r) => r.status === "SUCCESS").length,
-      pending: rows.filter((r) => r.status === "PENDING" || r.status === "PROCESSING").length,
+      pending: rows.filter((r) =>
+        ["PENDING", "INITIALIZED", "PROCESSING", "CUSTOMER_REDIRECTED", "IPN_RECEIVED", "VERIFYING"].includes(
+          r.status,
+        ),
+      ).length,
       failed: rows.filter((r) => ["FAILED", "CANCELLED", "EXPIRED", "VERIFICATION_FAILED"].includes(r.status))
         .length,
       totalAmount: sum((s) => s === "SUCCESS"),
