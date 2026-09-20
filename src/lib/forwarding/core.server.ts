@@ -198,14 +198,21 @@ function randomRef(length = 8) {
 }
 
 /**
- * Central Payment ID — GP-YYYYMMDD-XXXXXXXX. Server-generated only, never
- * supplied by an external website, never reused; a collision retries.
- * This value is also used as the EPS merchantTransactionId.
+ * Merchant / central payment id — numeric only, matching the format the
+ * existing EPS integration already uses: YYYYMMDDHHMMSS + 3 random digits
+ * (e.g. 20260920140612345). Server-generated only, never supplied by an
+ * external website, never reused; a collision retries.
  */
 export async function nextCentralPaymentId() {
   const supabase = await db();
   for (let i = 0; i < 10; i++) {
-    const candidate = `GP-${datePart()}-${randomRef(8)}`;
+    const d = new Date();
+    const p = (n: number, w = 2) => String(n).padStart(w, "0");
+    const stamp =
+      `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}` +
+      `${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}`;
+    const rand = p(randomBytes(2).readUInt16BE(0) % 1000, 3);
+    const candidate = `${stamp}${rand}`;
     const { data } = await supabase
       .from("eps_forwarding_transactions")
       .select("id")
@@ -215,6 +222,7 @@ export async function nextCentralPaymentId() {
   }
   throw new Error("Could not allocate a central payment id.");
 }
+
 
 /* ─── forward request ─────────────────────────────────────── */
 
