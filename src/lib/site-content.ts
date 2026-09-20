@@ -57,6 +57,19 @@ export const SITE_DEFAULTS: Record<string, string> = {
   site_maintenance_eta: "Expected back online: within a few hours",
   site_maintenance_image: "", // optional custom banner (empty = bundled artwork)
 
+  // ── Popup notification (first visit) ──────────────────────────────
+  site_popup_enabled: "0",
+  site_popup_title: "Welcome! Here is your coupon",
+  site_popup_message: "Use this code at checkout and join our community for daily deals and instant support.",
+  site_popup_coupon: "",
+  site_popup_coupon_note: "Apply the code on the checkout page before paying.",
+  site_popup_groups_title: "Join our community",
+  // one per line: Label|https://link|iconImageURL(optional)|Button text(optional)
+  site_popup_groups: "Telegram Channel|https://t.me/vibexAcademybd||Join now\nWhatsApp Group|https://wa.me/8801860036852||Join now",
+  site_popup_image: "",
+  site_popup_dismiss: "Continue shopping",
+  site_popup_frequency: "session", // session | daily | always
+
   // ── Pages (all editable from /admin/site) ─────────────────────────
   site_page_about_title: "About {brand}",
   site_page_about_body:
