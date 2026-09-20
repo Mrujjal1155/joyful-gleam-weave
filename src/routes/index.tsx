@@ -74,31 +74,7 @@ function Landing() {
 
       {/* Categories */}
       {categories.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pb-14">
-          <div className="mb-4 flex items-center gap-3">
-            <h2 className="text-xl font-bold tracking-tight">{t("Shop by category")}</h2>
-            <span className="h-px flex-1 bg-border" />
-            <Link to="/store" className="text-sm text-primary hover:underline">
-              {t("All categories →")}
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {visibleCategories.map((c: any) => (
-              <Link
-                key={c.id}
-                to="/store"
-                search={{ c: c.name }}
-                className="group rounded-2xl border border-border bg-card px-4 py-6 text-center transition-all hover:-translate-y-1 hover:border-primary/60 hover:card-glow"
-              >
-                <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-primary/12 text-primary">
-                  <CategoryIcon name={c.name} iconUrl={c.icon_url} />
-                </span>
-                <h3 className="mt-3 text-sm font-semibold group-hover:text-primary">{c.name}</h3>
-                <p className="text-xs text-muted-foreground">{countFor(c.id)} {t("products")}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
+        <CategorySection categories={categories} products={products} countFor={countFor} />
       )}
 
       {/* Featured */}
