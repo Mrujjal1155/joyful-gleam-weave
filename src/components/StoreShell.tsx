@@ -239,6 +239,15 @@ export function StoreShell({ children }: { children: ReactNode }) {
   const brandLogo = v("site_brand_logo");
   const copyright = v("site_copyright").replace("{year}", String(new Date().getFullYear()));
 
+  if (maintenance) {
+    return (
+      <>
+        <SiteIcons />
+        <MaintenanceScreen />
+      </>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <SiteIcons />
