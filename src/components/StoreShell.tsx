@@ -56,6 +56,7 @@ import { useSiteContent } from "@/lib/use-site-content";
 import { useCart } from "@/lib/cart";
 import { siteContacts, type SiteLink } from "@/lib/site-content";
 import { Clock } from "lucide-react";
+import { MaintenanceScreen } from "@/components/MaintenanceScreen";
 
 function useSignedIn() {
   const [signedIn, setSignedIn] = useState(false);
