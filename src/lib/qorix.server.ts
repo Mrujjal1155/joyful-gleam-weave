@@ -119,21 +119,20 @@ export async function placeQorixOrder(input: {
 }
 
 export async function getQorixBalance() {
-  const out = await qorixFetch("/balance");
+  const out = await qorixFetch("/me");
+  const reseller = (out["reseller"] ?? out["data"]) as Record<string, unknown> | undefined;
+  const pick = (v: unknown) =>
+    typeof v === "number"
+      ? v
+      : typeof v === "string" && v.trim() !== "" && !Number.isNaN(Number(v))
+        ? Number(v)
+        : null;
   const raw =
-    typeof out["balance"] === "number"
-      ? out["balance"]
-      : typeof out["amount"] === "number"
-        ? out["amount"]
-        : typeof out["available"] === "number"
-          ? out["available"]
-          : typeof (out["data"] as Record<string, unknown> | undefined)?.["balance"] === "number"
-            ? Number((out["data"] as Record<string, unknown>)["balance"])
-            : null;
+    pick(reseller?.["balance"]) ?? pick(out["balance"]) ?? pick(reseller?.["available"]) ?? pick(out["amount"]);
   return {
     ok: out.ok === true && raw !== null,
     error: typeof out.error === "string" ? out.error : raw === null ? "Balance not available" : null,
     balance: raw,
-    currency: String(out["currency"] ?? out["currency_code"] ?? "USD"),
+    currency: String(reseller?.["currency"] ?? out["currency"] ?? out["currency_code"] ?? "USD"),
   };
 }
