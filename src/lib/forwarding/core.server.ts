@@ -174,32 +174,46 @@ async function overRateLimit(websiteId: string, perMin: number) {
   return (count ?? 0) >= perMin;
 }
 
-/* ─── merchant transaction id ─────────────────────────────── */
+/* ─── central payment id ──────────────────────────────────── */
 
 function datePart() {
   const d = new Date();
   return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
 }
 
-export async function nextMerchantTransactionId(websiteCode: string) {
+const REF_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+/** Cryptographically secure 8-character alphanumeric reference. */
+function randomRef(length = 8) {
+  const bytes = randomBytes(length * 2);
+  let out = "";
+  for (let i = 0; out.length < length && i < bytes.length; i++) {
+    const b = bytes[i] as number;
+    // Rejection sampling keeps the distribution uniform.
+    if (b >= 252) continue;
+    out += REF_ALPHABET[b % REF_ALPHABET.length];
+  }
+  while (out.length < length) out += REF_ALPHABET[randomBytes(1)[0]! % REF_ALPHABET.length];
+  return out;
+}
+
+/**
+ * Central Payment ID — GP-YYYYMMDD-XXXXXXXX. Server-generated only, never
+ * supplied by an external website, never reused; a collision retries.
+ * This value is also used as the EPS merchantTransactionId.
+ */
+export async function nextCentralPaymentId() {
   const supabase = await db();
-  const prefix = `${websiteCode.replace(/[^A-Z0-9]/gi, "").toUpperCase()}-${datePart()}-`;
-  const { count } = await supabase
-    .from("eps_forwarding_transactions")
-    .select("id", { count: "exact", head: true })
-    .like("merchant_transaction_id", `${prefix}%`);
-  let seq = (count ?? 0) + 1;
-  for (let i = 0; i < 20; i++) {
-    const candidate = `${prefix}${String(seq).padStart(6, "0")}`;
+  for (let i = 0; i < 10; i++) {
+    const candidate = `GP-${datePart()}-${randomRef(8)}`;
     const { data } = await supabase
       .from("eps_forwarding_transactions")
       .select("id")
-      .eq("merchant_transaction_id", candidate)
+      .or(`central_payment_id.eq.${candidate},merchant_transaction_id.eq.${candidate}`)
       .maybeSingle();
     if (!data) return candidate;
-    seq += 1;
   }
-  return `${prefix}${Date.now().toString().slice(-6)}`;
+  throw new Error("Could not allocate a central payment id.");
 }
 
 /* ─── forward request ─────────────────────────────────────── */
