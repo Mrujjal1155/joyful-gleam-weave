@@ -125,6 +125,7 @@ function RootComponent() {
       <I18nProvider>
         <PrefsProvider>
           <CartProvider>
+            <SiteIcons />
             <Outlet />
             <Toaster position="top-center" richColors />
           </CartProvider>
