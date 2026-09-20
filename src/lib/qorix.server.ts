@@ -22,17 +22,64 @@ export type QorixProduct = {
 
 export type QorixCategory = { id: string; name: string; emoji?: string | null };
 
-function qorixKey(): string | undefined {
+export const QORIX_KEY_SETTING = "qorix_api_key";
+
+let keyCache: { value: string | undefined; at: number } | null = null;
+
+/** Clears the cached API key so a freshly saved key is used immediately. */
+export function clearQorixKeyCache() {
+  keyCache = null;
+}
+
+function envQorixKey(): string | undefined {
   const value = process.env["QORIX_KEY"] ?? process.env["QORIX_API_KEY"];
   return value?.trim() || undefined;
 }
 
+/** Admin-saved key (bot_settings) wins; the Cloudflare secret is the fallback. */
+export async function qorixKey(): Promise<string | undefined> {
+  if (keyCache && Date.now() - keyCache.at < 30_000) return keyCache.value;
+  let saved: string | undefined;
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin
+      .from("bot_settings")
+      .select("value")
+      .eq("key", QORIX_KEY_SETTING)
+      .maybeSingle();
+    saved = (data?.value ?? "").trim() || undefined;
+  } catch {
+    saved = undefined;
+  }
+  const value = saved ?? envQorixKey();
+  keyCache = { value, at: Date.now() };
+  return value;
+}
+
+export function qorixApiBase(): string {
+  return process.env["QORIX_API"] ?? "https://qorixlab.com/api/public/reseller/v1";
+}
+
+/** Tests a key without saving it. */
+export async function verifyQorixKey(key: string): Promise<{ ok: boolean; message: string }> {
+  try {
+    const res = await fetch(`${qorixApiBase()}/me`, {
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    });
+    if (res.status === 401 || res.status === 403) return { ok: false, message: "This API key was rejected by the supplier." };
+    if (!res.ok) return { ok: false, message: `Supplier API returned ${res.status}.` };
+    return { ok: true, message: "API key verified." };
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "Could not reach the supplier API." };
+  }
+}
+
 export async function qorixFetch(path: string, init: RequestInit = {}): Promise<QorixResult> {
-  const base = process.env["QORIX_API"] ?? "https://qorixlab.com/api/public/reseller/v1";
-  const key = qorixKey();
+  const base = qorixApiBase();
+  const key = await qorixKey();
   if (!key) {
-    console.error("[Qorix] Missing QORIX_KEY runtime binding.");
-    return { ok: false, error: "The product catalogue is temporarily unavailable (missing QORIX_KEY)." };
+    console.error("[Qorix] Missing API key (admin setting or QORIX_KEY binding).");
+    return { ok: false, error: "The product catalogue is temporarily unavailable (missing API key)." };
   }
   try {
     const res = await fetch(base + path, {
