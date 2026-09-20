@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StatusBadge, bdt, when } from "@/components/forwarding/bits";
+import { IntegrationDocs } from "@/components/forwarding/IntegrationDocs";
 import {
   fwdListWebsites,
   fwdSaveWebsite,
@@ -211,6 +212,8 @@ function WebsitesPage() {
             </div>
           )}
         </AdminPanel>
+
+        <IntegrationDocs />
       </div>
     </AdminShell>
   );
