@@ -76,7 +76,7 @@ export async function runIpnReceive(request: Request) {
         amount,
         gateway_status: gatewayStatus || null,
         raw_payload: raw.slice(0, 4000),
-        decrypted: ipn as never,
+        decrypted: JSON.parse(JSON.stringify(ipn)) as Json,
         processing_status: "received",
       })
       .select("id")
