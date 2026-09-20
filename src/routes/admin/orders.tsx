@@ -65,6 +65,16 @@ const s = (row: OrderRow, key: keyof AdminOrder) => {
   return v == null ? "" : String(v);
 };
 
+/** Orders stuck in "pending" for over 30 minutes are shown as failed. */
+const PENDING_TIMEOUT_MS = 30 * 60 * 1000;
+function displayStatus(row: OrderRow): string {
+  const status = s(row, "status");
+  if (status !== "pending") return status;
+  const created = Date.parse(s(row, "created_at"));
+  if (Number.isNaN(created)) return status;
+  return Date.now() - created > PENDING_TIMEOUT_MS ? "failed" : status;
+}
+
 function OrdersPage() {
   const qc = useQueryClient();
   const fetchOrders = useServerFn(listAdminOrders);
@@ -143,8 +153,8 @@ function OrdersPage() {
                     <td className="py-2.5 pr-3 tabular-nums">{money(r.total)}</td>
                     <td className="py-2.5 pr-3 text-xs">{s(r, "payment_method") || "—"}</td>
                     <td className="py-2.5 pr-3">
-                      <span className={`rounded-full px-2 py-0.5 text-xs capitalize ${statusBadgeClass(s(r, "status"))}`}>
-                        {s(r, "status")}
+                      <span className={`rounded-full px-2 py-0.5 text-xs capitalize ${statusBadgeClass(displayStatus(r))}`}>
+                        {displayStatus(r)}
                       </span>
                     </td>
                     <td className="py-2.5">
