@@ -110,6 +110,18 @@ export async function settleEpsTransaction(
     .eq("order_no", orderNo);
 
   const done = await fulfilPaidOrder({ ...order, txid: tx || order.txid, status: "paid" });
+
+  // Deliver the rest of the cart, one order at a time, in the order they were added.
+  for (const sib of siblings) {
+    if (sib.status === "completed") continue;
+    const sibTx = `${tx || order.txid}-${sib.order_no}`;
+    await supabaseAdmin
+      .from("orders")
+      .update({ txid: sib.txid || sibTx, status: "paid", paid_at: new Date().toISOString() })
+      .eq("order_no", sib.order_no);
+    await fulfilPaidOrder({ ...sib, txid: sib.txid || sibTx, status: "paid" });
+  }
+
   return {
     ok: done.ok,
     status: done.status,
