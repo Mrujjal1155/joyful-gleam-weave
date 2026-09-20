@@ -32,6 +32,7 @@ import { Route as StoreIdRouteImport } from './routes/store.$id'
 import { Route as ApiPublicAssetSplatRouteImport } from './routes/api/public/asset/$'
 import { Route as ApiPublicEpsIpnRouteImport } from './routes/api/public/eps/ipn'
 import { Route as ApiPublicEpsReturnRouteImport } from './routes/api/public/eps/return'
+import { Route as ApiPublicPaymentForwardRouteImport } from './routes/api/public/payment/forward'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -148,6 +149,11 @@ const ApiPublicEpsReturnRoute = ApiPublicEpsReturnRouteImport.update({
   path: '/api/public/eps/return',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPaymentForwardRoute = ApiPublicPaymentForwardRouteImport.update({
+  id: '/api/public/payment/forward',
+  path: '/api/public/payment/forward',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -173,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
   '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
+  '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -197,6 +204,7 @@ export interface FileRoutesByTo {
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
   '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
+  '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -223,6 +231,7 @@ export interface FileRoutesById {
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
   '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
+  '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -250,6 +259,7 @@ export interface FileRouteTypes {
     | '/api/public/asset/$'
     | '/api/public/eps/ipn'
     | '/api/public/eps/return'
+    | '/api/public/payment/forward'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -274,6 +284,7 @@ export interface FileRouteTypes {
     | '/api/public/asset/$'
     | '/api/public/eps/ipn'
     | '/api/public/eps/return'
+    | '/api/public/payment/forward'
   id:
     | '__root__'
     | '/'
@@ -299,6 +310,7 @@ export interface FileRouteTypes {
     | '/api/public/asset/$'
     | '/api/public/eps/ipn'
     | '/api/public/eps/return'
+    | '/api/public/payment/forward'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -315,6 +327,7 @@ export interface RootRouteChildren {
   ApiPublicAssetSplatRoute: typeof ApiPublicAssetSplatRoute
   ApiPublicEpsIpnRoute: typeof ApiPublicEpsIpnRoute
   ApiPublicEpsReturnRoute: typeof ApiPublicEpsReturnRoute
+  ApiPublicPaymentForwardRoute: typeof ApiPublicPaymentForwardRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -480,6 +493,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicEpsReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payment/forward': {
+      id: '/api/public/payment/forward'
+      path: '/api/public/payment/forward'
+      fullPath: '/api/public/payment/forward'
+      preLoaderRoute: typeof ApiPublicPaymentForwardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -527,6 +547,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAssetSplatRoute: ApiPublicAssetSplatRoute,
   ApiPublicEpsIpnRoute: ApiPublicEpsIpnRoute,
   ApiPublicEpsReturnRoute: ApiPublicEpsReturnRoute,
+  ApiPublicPaymentForwardRoute: ApiPublicPaymentForwardRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
