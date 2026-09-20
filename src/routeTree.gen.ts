@@ -32,8 +32,6 @@ import { Route as StoreIdRouteImport } from './routes/store.$id'
 import { Route as ApiPublicAssetSplatRouteImport } from './routes/api/public/asset/$'
 import { Route as ApiPublicEpsIpnRouteImport } from './routes/api/public/eps/ipn'
 import { Route as ApiPublicEpsReturnRouteImport } from './routes/api/public/eps/return'
-import { Route as ApiPublicPaykoriReturnRouteImport } from './routes/api/public/paykori/return'
-import { Route as ApiPublicPaykoriWebhookRouteImport } from './routes/api/public/paykori/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -150,16 +148,6 @@ const ApiPublicEpsReturnRoute = ApiPublicEpsReturnRouteImport.update({
   path: '/api/public/eps/return',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicPaykoriReturnRoute = ApiPublicPaykoriReturnRouteImport.update({
-  id: '/api/public/paykori/return',
-  path: '/api/public/paykori/return',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicPaykoriWebhookRoute = ApiPublicPaykoriWebhookRouteImport.update({
-  id: '/api/public/paykori/webhook',
-  path: '/api/public/paykori/webhook',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -185,8 +173,6 @@ export interface FileRoutesByFullPath {
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
   '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
-  '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
-  '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -211,8 +197,6 @@ export interface FileRoutesByTo {
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
   '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
-  '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
-  '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -239,8 +223,6 @@ export interface FileRoutesById {
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
   '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
-  '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
-  '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -268,8 +250,6 @@ export interface FileRouteTypes {
     | '/api/public/asset/$'
     | '/api/public/eps/ipn'
     | '/api/public/eps/return'
-    | '/api/public/paykori/return'
-    | '/api/public/paykori/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -294,8 +274,6 @@ export interface FileRouteTypes {
     | '/api/public/asset/$'
     | '/api/public/eps/ipn'
     | '/api/public/eps/return'
-    | '/api/public/paykori/return'
-    | '/api/public/paykori/webhook'
   id:
     | '__root__'
     | '/'
@@ -321,8 +299,6 @@ export interface FileRouteTypes {
     | '/api/public/asset/$'
     | '/api/public/eps/ipn'
     | '/api/public/eps/return'
-    | '/api/public/paykori/return'
-    | '/api/public/paykori/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -339,8 +315,6 @@ export interface RootRouteChildren {
   ApiPublicAssetSplatRoute: typeof ApiPublicAssetSplatRoute
   ApiPublicEpsIpnRoute: typeof ApiPublicEpsIpnRoute
   ApiPublicEpsReturnRoute: typeof ApiPublicEpsReturnRoute
-  ApiPublicPaykoriReturnRoute: typeof ApiPublicPaykoriReturnRoute
-  ApiPublicPaykoriWebhookRoute: typeof ApiPublicPaykoriWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -506,20 +480,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicEpsReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/paykori/return': {
-      id: '/api/public/paykori/return'
-      path: '/api/public/paykori/return'
-      fullPath: '/api/public/paykori/return'
-      preLoaderRoute: typeof ApiPublicPaykoriReturnRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/paykori/webhook': {
-      id: '/api/public/paykori/webhook'
-      path: '/api/public/paykori/webhook'
-      fullPath: '/api/public/paykori/webhook'
-      preLoaderRoute: typeof ApiPublicPaykoriWebhookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -567,8 +527,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAssetSplatRoute: ApiPublicAssetSplatRoute,
   ApiPublicEpsIpnRoute: ApiPublicEpsIpnRoute,
   ApiPublicEpsReturnRoute: ApiPublicEpsReturnRoute,
-  ApiPublicPaykoriReturnRoute: ApiPublicPaykoriReturnRoute,
-  ApiPublicPaykoriWebhookRoute: ApiPublicPaykoriWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

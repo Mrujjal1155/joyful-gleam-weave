@@ -20,7 +20,7 @@ import {
   getStoreProduct,
   getStorePayInfo,
   placeWebsiteOrder,
-  startPaykoriCheckout,
+  startEpsCheckout,
 } from "@/lib/store.functions";
 import { StoreShell, priceTag } from "@/components/StoreShell";
 import { WizardCheckout } from "@/components/WizardCheckout";
@@ -69,7 +69,7 @@ const METHODS = [
   { id: "binance", label: "Binance Pay", key: "binance_pay_id", icon: CreditCard, hint: "Pay ID transfer" },
   { id: "usdt_bep20", label: "USDT · BEP-20", key: "usdt_bep20_address", icon: Coins, hint: "BNB Smart Chain" },
   { id: "usdt_trc20", label: "USDT · TRC-20", key: "usdt_trc20_address", icon: Bitcoin, hint: "Tron network" },
-  { id: "paykori", label: "bKash / Nagad / Rocket", key: "paykori_enabled", icon: Wallet, hint: "Pay Kori gateway" },
+  { id: "eps", label: "Card / bKash / Nagad / Rocket", key: "eps_enabled", icon: Wallet, hint: "EPS secure gateway" },
 ] as const;
 
 function CheckoutPage() {
@@ -78,7 +78,7 @@ function CheckoutPage() {
   const fetchProduct = useServerFn(getStoreProduct);
   const fetchPay = useServerFn(getStorePayInfo);
   const submit = useServerFn(placeWebsiteOrder);
-  const startPaykori = useServerFn(startPaykoriCheckout);
+  const startEps = useServerFn(startEpsCheckout);
   const verifyCoupon = useServerFn(checkCoupon);
   const { money, usd, currency } = usePrefs();
 
@@ -103,8 +103,8 @@ function CheckoutPage() {
   const discount = applied ? Math.min(applied.discount, subtotal) : 0;
   const total = Math.round((subtotal - discount) * 100) / 100;
   const methodKey = METHODS.find((m) => m.id === method)!.key;
-  const address = method === "paykori" ? "" : String(pay?.[methodKey as keyof typeof pay] ?? "");
-  const isPaykori = method === "paykori";
+  const address = method === "eps" ? "" : String(pay?.[methodKey as keyof typeof pay] ?? "");
+  const isEps = method === "eps";
 
   // Field-level validation, shown once the customer tries to move on.
   const nameError = !name.trim() ? "Please enter your name." : null;
@@ -128,7 +128,7 @@ function CheckoutPage() {
   const methods = METHODS.filter((m) => {
     if (!pay) return true;
     if (m.id === "binance") return pay.binance_pay_enabled;
-    if (m.id === "paykori") return pay.paykori_enabled;
+    if (m.id === "eps") return pay.eps_enabled;
     return pay.crypto_enabled;
   });
 
@@ -194,12 +194,12 @@ function CheckoutPage() {
     },
   });
 
-  // Pay Kori uses a hosted checkout: create the order, then send the customer
-  // to the gateway. The webhook/return route settles and delivers the order.
-  const paykoriMut = useMutation({
+  // EPS uses a hosted checkout: create the order, then send the customer to the
+  // gateway. The IPN/return route settles and delivers the order.
+  const epsMut = useMutation({
     mutationFn: () => {
       if (stockError) throw new Error(stockError);
-      return startPaykori({
+      return startEps({
         data: {
           product_id: id,
           quantity: qty,
@@ -438,13 +438,13 @@ function CheckoutPage() {
 
             {step === "pay" && (
               <div className="space-y-4">
-                {isPaykori ? (
+                {isEps ? (
                   <>
                     <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
                       <p className="text-xs uppercase tracking-widest text-muted-foreground">Amount to pay</p>
                       <p className="mt-1 text-3xl font-extrabold text-primary">{money(total)}</p>
                       <p className="mt-2 text-xs text-muted-foreground">
-                        You will be taken to the secure bKash / Nagad / Rocket page. Your product is delivered
+                        You will be taken to the secure EPS payment page (card, bKash, Nagad, Rocket). Your product is delivered
                         automatically right after the payment succeeds.
                       </p>
                     </div>
@@ -454,10 +454,10 @@ function CheckoutPage() {
                       </Button>
                       <Button
                         className="flex-1"
-                        disabled={!product || !name.trim() || !email.trim() || paykoriMut.isPending}
-                        onClick={() => paykoriMut.mutate()}
+                        disabled={!product || !name.trim() || !email.trim() || epsMut.isPending}
+                        onClick={() => epsMut.mutate()}
                       >
-                        {paykoriMut.isPending ? "Opening payment…" : `Pay ${priceTag(total)}`}
+                        {epsMut.isPending ? "Opening payment…" : `Pay ${priceTag(total)}`}
                       </Button>
                     </div>
                   </>
