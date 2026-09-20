@@ -572,6 +572,18 @@ export const getOrderConfirmation = createServerFn({ method: "GET" })
       }
     }
 
+    // Optional per-product setup guide video, shown under the delivered items.
+    try {
+      const { data: ov } = await supabaseAdmin
+        .from("product_overrides")
+        .select("guide_video_url")
+        .eq("product_id", String(order.product_id))
+        .maybeSingle();
+      order.guide_video_url = (ov?.guide_video_url ?? "").toString().trim() || null;
+    } catch {
+      order.guide_video_url = null;
+    }
+
     return { ok: true as const, error: null, order };
   });
 
