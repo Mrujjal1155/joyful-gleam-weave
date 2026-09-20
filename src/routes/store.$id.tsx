@@ -129,7 +129,7 @@ function ProductPage() {
                   </span>
                 </div>
                 {product?.badge && (
-                  <span className="rounded-full border border-border/70 bg-background/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide backdrop-blur">
+                  <span className="rounded-full border border-border/70 bg-background/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide backdrop-blur">
                     {product.badge}
                   </span>
                 )}
@@ -252,7 +252,7 @@ function ProductPage() {
                 <button
                   type="button"
                   aria-label="Decrease quantity"
-                  className="px-3 py-1.5 text-muted-foreground hover:text-foreground"
+                  className="h-10 w-10 flex items-center justify-center text-muted-foreground hover:text-foreground"
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
                 >
                   <Minus className="h-4 w-4" />
@@ -261,7 +261,7 @@ function ProductPage() {
                 <button
                   type="button"
                   aria-label="Increase quantity"
-                  className="px-3 py-1.5 text-muted-foreground hover:text-foreground"
+                  className="h-10 w-10 flex items-center justify-center text-muted-foreground hover:text-foreground"
                   onClick={() => setQty((q) => Math.min(20, q + 1))}
                 >
                   <Plus className="h-4 w-4" />

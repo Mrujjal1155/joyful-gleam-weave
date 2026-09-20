@@ -288,11 +288,11 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">পরিমাণ</span>
                   <div className="flex items-center gap-3">
-                    <Button size="icon" variant="outline" className="h-9 w-9 rounded-xl" onClick={() => setQty((q) => Math.max(1, q - 1))}>
+                    <Button size="icon" variant="outline" className="h-10 w-10 rounded-xl" onClick={() => setQty((q) => Math.max(1, q - 1))}>
                       <Minus className="h-4 w-4" />
                     </Button>
                     <span className="w-6 text-center font-bold">{qty}</span>
-                    <Button size="icon" variant="outline" className="h-9 w-9 rounded-xl" onClick={() => setQty((q) => Math.min(20, q + 1))}>
+                    <Button size="icon" variant="outline" className="h-10 w-10 rounded-xl" onClick={() => setQty((q) => Math.min(20, q + 1))}>
                       <Plus className="h-4 w-4" />
                     </Button>
                   </div>

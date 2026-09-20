@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -282,7 +283,7 @@ function CheckoutPage() {
                     >
                       {i + 1}
                     </span>
-                    <span className={`text-xs font-medium ${active ? "text-foreground" : "text-muted-foreground"}`}>{s}</span>
+                    <span className={`${cn("text-[10px] sm:text-xs font-medium", active ? "text-foreground" : "text-muted-foreground")}`}>{s}</span>
                     {i < 2 && <span className={`h-px flex-1 ${stepIndex > i ? "bg-primary" : "bg-border"}`} />}
                   </div>
                 );

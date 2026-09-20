@@ -61,7 +61,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
             <span />
           )}
           {product.badge ? (
-            <span className="rounded-full border border-border/70 bg-background/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-foreground backdrop-blur">
+            <span className="rounded-full border border-border/70 bg-background/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-foreground backdrop-blur">
               {product.badge}
             </span>
           ) : null}
@@ -113,7 +113,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
               <ShoppingCart className="h-4 w-4" />
             </Button>
             <span
-              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold ${
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold ${
                 auto ? "bg-success/15 text-success" : "bg-warning/15 text-warning"
               }`}
             >

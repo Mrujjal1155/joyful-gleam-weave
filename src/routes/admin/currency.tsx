@@ -118,7 +118,7 @@ function CurrencyPage() {
             {rows.map((r, i) => (
               <div
                 key={`${r.code}-${i}`}
-                className="grid grid-cols-2 items-end gap-3 rounded-xl border border-border/60 p-3 sm:grid-cols-[110px_1fr_120px_auto_auto] sm:rounded-none sm:border-0 sm:p-0"
+                className="grid grid-cols-1 items-end gap-3 rounded-xl border border-border/60 p-3 sm:grid-cols-[110px_1fr_120px_auto_auto] sm:rounded-none sm:border-0 sm:p-0"
               >
                 <div className="space-y-1.5">
                   <Label>Code</Label>
@@ -145,6 +145,7 @@ function CurrencyPage() {
                   <span className="text-xs text-muted-foreground">Active</span>
                 </div>
                 <Button
+                  className="w-full sm:w-9"
                   size="icon"
                   variant="ghost"
                   aria-label={`Delete ${r.code}`}

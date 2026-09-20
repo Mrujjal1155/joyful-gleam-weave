@@ -50,7 +50,17 @@ function ForwardingOverview() {
           </div>
 
           <AdminPanel title="Recent forwarded transactions">
-            <div className="overflow-x-auto">
+            <div className="grid gap-3 md:hidden">
+              {data.recent.length === 0 ? <p className="py-4 text-center text-sm text-muted-foreground">No forwarded payments yet.</p> : null}
+              {data.recent.map((r) => (
+                <article key={r.id} className="rounded-lg border border-border/70 bg-background/60 p-3 text-sm">
+                  <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold">{r.website_code}</p><p className="break-all text-xs text-muted-foreground">{r.order_id}</p></div><StatusBadge status={r.status} /></div>
+                  <div className="mt-3 grid grid-cols-2 gap-3 border-t border-border/60 pt-3"><span><p className="text-xs text-muted-foreground">Amount</p><p className="font-semibold">{bdt(r.amount)}</p></span><span><p className="text-xs text-muted-foreground">Date</p><p className="text-xs">{when(r.created_at)}</p></span></div>
+                  <p className="mt-2 break-all font-mono text-xs text-muted-foreground">EPS: {r.eps_transaction_id ?? "—"}</p>
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[46rem] text-sm">
                 <thead className="text-left text-xs uppercase text-muted-foreground">
                   <tr>

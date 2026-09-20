@@ -70,9 +70,9 @@ export function SettingsHub({ sections }: { sections: HubSection[] }) {
               type="button"
               variant="ghost"
               onClick={() => setOpenId(s.id)}
-              className="group h-auto w-full justify-start rounded-2xl border border-border/70 bg-card p-4 text-left whitespace-normal transition hover:border-primary/50 hover:bg-card hover:shadow-lg"
+              className="group h-auto min-h-20 w-full justify-start rounded-xl border border-border/70 bg-card p-3 text-left whitespace-normal transition hover:border-primary/50 hover:bg-card hover:shadow-lg sm:rounded-2xl sm:p-4"
             >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground sm:h-11 sm:w-11 sm:rounded-xl">
                 <Icon className="h-5 w-5" />
               </span>
               <span className="min-w-0">

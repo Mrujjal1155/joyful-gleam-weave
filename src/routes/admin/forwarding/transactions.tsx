@@ -65,16 +65,16 @@ function TransactionsPage() {
       <AdminPanel
         title="Transactions"
         action={
-          <div className="flex flex-wrap gap-2">
+          <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 setSearch(searchInput.trim());
               }}
-              className="flex gap-2"
+              className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"
             >
               <input
-                className="h-9 w-56 rounded-md border border-border bg-background px-2 text-sm"
+                className="h-9 min-w-0 rounded-md border border-border bg-background px-2 text-sm sm:w-56"
                 placeholder="Search payment id / order / EPS id"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
@@ -87,7 +87,7 @@ function TransactionsPage() {
               </button>
             </form>
             <select
-              className="h-9 rounded-md border border-border bg-background px-2 text-sm"
+              className="h-9 min-w-0 rounded-md border border-border bg-background px-2 text-sm"
               value={websiteId}
               onChange={(e) => setWebsiteId(e.target.value)}
             >
@@ -99,7 +99,7 @@ function TransactionsPage() {
               ))}
             </select>
             <select
-              className="h-9 rounded-md border border-border bg-background px-2 text-sm"
+              className="h-9 min-w-0 rounded-md border border-border bg-background px-2 text-sm"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
             >
@@ -115,7 +115,30 @@ function TransactionsPage() {
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Loading…</p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <div className="grid gap-3 lg:hidden">
+            {rows.length === 0 ? <p className="py-4 text-center text-sm text-muted-foreground">Nothing here yet.</p> : null}
+            {rows.map((t) => (
+              <article key={t.id} className="rounded-lg border border-border/70 bg-background/60 p-3 text-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold">{t.website_name}</p>
+                    <p className="text-xs text-muted-foreground">{t.website_code}</p>
+                  </div>
+                  <StatusBadge status={t.status} />
+                </div>
+                <dl className="mt-3 grid gap-2 border-t border-border/60 pt-3 text-xs">
+                  <div><dt className="text-muted-foreground">Original order</dt><dd className="break-all font-mono">{t.order_id}</dd></div>
+                  <div><dt className="text-muted-foreground">Central payment</dt><dd className="break-all font-mono font-semibold">{t.central_payment_id}</dd></div>
+                  <div><dt className="text-muted-foreground">EPS merchant transaction</dt><dd className="break-all font-mono">{t.merchant_transaction_id}</dd></div>
+                  <div className="grid grid-cols-2 gap-2"><span><dt className="text-muted-foreground">Amount</dt><dd>{bdt(t.amount)}</dd></span><span><dt className="text-muted-foreground">Created</dt><dd>{when(t.created_at)}</dd></span></div>
+                </dl>
+                <div className="mt-3 flex flex-wrap gap-2 border-t border-border/60 pt-3"><StatusBadge status={t.ipn_status} /><StatusBadge status={t.verification_status} /><StatusBadge status={t.webhook_status} /></div>
+                {t.error ? <p className="mt-2 break-words text-xs text-destructive">{t.error}</p> : null}
+              </article>
+            ))}
+          </div>
+          <div className="hidden overflow-x-auto lg:block">
             <table className="w-full min-w-[78rem] text-sm">
               <thead className="text-left text-xs uppercase text-muted-foreground">
                 <tr>
@@ -177,6 +200,7 @@ function TransactionsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </AdminPanel>
     </AdminShell>
