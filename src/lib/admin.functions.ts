@@ -535,7 +535,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
     const since = new Date();
     since.setHours(0, 0, 0, 0);
 
-    const [orders, apiOut, hiddenCount, recent] = await Promise.all([
+    const [orders, apiOut, hiddenCount, recent, qorixBalance] = await Promise.all([
       db.from("orders").select("total, status, created_at").limit(1000),
       listQorixProducts(),
       db.from("product_overrides").select("product_id", { count: "exact", head: true }).eq("hidden", true),
@@ -544,6 +544,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
         .select("id, order_no, product_name, total, status, customer_email, payment_method, created_at")
         .order("created_at", { ascending: false })
         .limit(6),
+      getQorixBalance(),
     ]);
 
     const rows = orders.data ?? [];
