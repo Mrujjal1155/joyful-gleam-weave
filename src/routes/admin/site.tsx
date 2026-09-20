@@ -11,7 +11,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { SITE_DEFAULTS } from "@/lib/site-content";
 import { ImageUploadField } from "@/components/ImageUploadField";
-import { Sparkles, Menu, LayoutList, Link2, LifeBuoy, Phone, Share2, CreditCard, Info, HelpCircle, MessageSquare, Scale, type LucideIcon } from "lucide-react";
+import { Sparkles, Menu, LayoutList, Link2, LifeBuoy, Phone, Share2, CreditCard, Info, HelpCircle, MessageSquare, Scale, Wrench, type LucideIcon } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { SettingsHub, type HubSection } from "@/components/SettingsHub";
 import { broadcastSiteUpdate } from "@/lib/site-refresh";
 
@@ -29,9 +30,31 @@ export const Route = createFileRoute("/admin/site")({
   component: SitePage,
 });
 
-type Field = { key: string; label: string; hint?: string; long?: boolean; image?: boolean };
+type Field = { key: string; label: string; hint?: string; long?: boolean; image?: boolean; bool?: boolean };
 
 const GROUPS: { title: string; desc: string; icon: LucideIcon; fields: Field[] }[] = [
+  {
+    title: "Maintenance mode",
+    desc: "Temporarily close the storefront and show a friendly maintenance banner.",
+    icon: Wrench,
+    fields: [
+      {
+        key: "site_maintenance",
+        label: "Maintenance mode",
+        bool: true,
+        hint: "When on, visitors see the maintenance screen instead of the store. Admin panel and login stay open, and you can preview the live site with ?preview=1 at the end of the address.",
+      },
+      { key: "site_maintenance_title", label: "Headline" },
+      { key: "site_maintenance_message", label: "Message to visitors", long: true },
+      { key: "site_maintenance_eta", label: "Expected return line (empty = hide)" },
+      {
+        key: "site_maintenance_image",
+        label: "Maintenance banner image",
+        hint: "Leave empty for the built-in artwork. Best size: 1536×768 px JPG or PNG, under 500KB.",
+        image: true,
+      },
+    ],
+  },
   {
     title: "Brand",
     desc: "Site name, logo, favicon, share image and footer tagline.",
@@ -280,7 +303,22 @@ function SitePage() {
                 {g.fields.map((f) => (
                   <div key={f.key} className="space-y-1.5">
                     <Label htmlFor={f.key}>{f.label}</Label>
-                    {f.image ? (
+                    {f.bool ? (
+                      <div className="flex items-center justify-between rounded-lg border border-border/60 px-3 py-2">
+                        <span className="text-sm text-muted-foreground">
+                          {values[f.key] === "1" ? "Store is closed for maintenance" : "Store is live"}
+                        </span>
+                        <Switch
+                          id={f.key}
+                          checked={values[f.key] === "1"}
+                          onCheckedChange={(on) => {
+                            const next = { ...values, [f.key]: on ? "1" : "0" };
+                            setValues(next);
+                            void persist(next, on ? "Maintenance mode is on" : "Store is live again");
+                          }}
+                        />
+                      </div>
+                    ) : f.image ? (
                       <div className="space-y-2">
                         <ImageUploadField
                           value={values[f.key] ?? ""}
