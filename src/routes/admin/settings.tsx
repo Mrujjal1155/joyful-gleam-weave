@@ -12,9 +12,10 @@ import { Switch } from "@/components/ui/switch";
 import { SettingsHub, type HubSection } from "@/components/SettingsHub";
 import { CurrencyRatesCard } from "@/components/CurrencyRatesCard";
 import { BinanceSetupCard } from "@/components/BinanceSetupCard";
+import { QorixApiKeyCard } from "@/components/QorixApiKeyCard";
 import { EmailTemplatesCard } from "@/components/EmailTemplatesCard";
 import { toast } from "sonner";
-import { Coins, Mail, Percent, Wallet, Smartphone } from "lucide-react";
+import { Coins, Mail, Percent, Wallet, Smartphone, KeyRound } from "lucide-react";
 import { broadcastSiteUpdate } from "@/lib/site-refresh";
 
 export const Route = createFileRoute("/admin/settings")({
