@@ -34,6 +34,28 @@ type Field = { key: string; label: string; hint?: string; long?: boolean; image?
 
 const GROUPS: { title: string; desc: string; icon: LucideIcon; fields: Field[] }[] = [
   {
+    title: "Maintenance mode",
+    desc: "Temporarily close the storefront and show a friendly maintenance banner.",
+    icon: Wrench,
+    fields: [
+      {
+        key: "site_maintenance",
+        label: "Maintenance mode",
+        bool: true,
+        hint: "When on, visitors see the maintenance screen instead of the store. Admin panel and login stay open, and you can preview the live site with ?preview=1 at the end of the address.",
+      },
+      { key: "site_maintenance_title", label: "Headline" },
+      { key: "site_maintenance_message", label: "Message to visitors", long: true },
+      { key: "site_maintenance_eta", label: "Expected return line (empty = hide)" },
+      {
+        key: "site_maintenance_image",
+        label: "Maintenance banner image",
+        hint: "Leave empty for the built-in artwork. Best size: 1536×768 px JPG or PNG, under 500KB.",
+        image: true,
+      },
+    ],
+  },
+  {
     title: "Brand",
     desc: "Site name, logo, favicon, share image and footer tagline.",
     icon: Sparkles,
