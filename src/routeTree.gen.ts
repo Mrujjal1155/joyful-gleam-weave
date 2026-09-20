@@ -19,6 +19,9 @@ import { Route as CartRouteImport } from './routes/cart'
 import { Route as CartCheckoutRouteImport } from './routes/cart-checkout'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RefundRouteImport } from './routes/refund'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin/analytics'
@@ -98,6 +101,21 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundRoute = RefundRouteImport.update({
+  id: '/refund',
+  path: '/refund',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TrackRoute = TrackRouteImport.update({
@@ -266,6 +284,9 @@ export interface FileRoutesByFullPath {
   '/cart-checkout': typeof CartCheckoutRoute
   '/checkout': typeof CheckoutRoute
   '/faq': typeof FaqRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund': typeof RefundRoute
+  '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
@@ -307,6 +328,9 @@ export interface FileRoutesByTo {
   '/cart-checkout': typeof CartCheckoutRoute
   '/checkout': typeof CheckoutRoute
   '/faq': typeof FaqRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund': typeof RefundRoute
+  '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
@@ -350,6 +374,9 @@ export interface FileRoutesById {
   '/cart-checkout': typeof CartCheckoutRoute
   '/checkout': typeof CheckoutRoute
   '/faq': typeof FaqRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund': typeof RefundRoute
+  '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
@@ -394,6 +421,9 @@ export interface FileRouteTypes {
     | '/cart-checkout'
     | '/checkout'
     | '/faq'
+    | '/privacy'
+    | '/refund'
+    | '/terms'
     | '/track'
     | '/admin/analytics'
     | '/admin/categories'
@@ -435,6 +465,9 @@ export interface FileRouteTypes {
     | '/cart-checkout'
     | '/checkout'
     | '/faq'
+    | '/privacy'
+    | '/refund'
+    | '/terms'
     | '/track'
     | '/admin/analytics'
     | '/admin/categories'
@@ -477,6 +510,9 @@ export interface FileRouteTypes {
     | '/cart-checkout'
     | '/checkout'
     | '/faq'
+    | '/privacy'
+    | '/refund'
+    | '/terms'
     | '/track'
     | '/admin/analytics'
     | '/admin/categories'
@@ -520,6 +556,9 @@ export interface RootRouteChildren {
   CartCheckoutRoute: typeof CartCheckoutRoute
   CheckoutRoute: typeof CheckoutRoute
   FaqRoute: typeof FaqRoute
+  PrivacyRoute: typeof PrivacyRoute
+  RefundRoute: typeof RefundRoute
+  TermsRoute: typeof TermsRoute
   TrackRoute: typeof TrackRoute
   ApiIPNReceiveRoute: typeof ApiIPNReceiveRoute
   OrderConfirmationRoute: typeof OrderConfirmationRoute
@@ -606,6 +645,27 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund': {
+      id: '/refund'
+      path: '/refund'
+      fullPath: '/refund'
+      preLoaderRoute: typeof RefundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/track': {
@@ -874,6 +934,9 @@ const rootRouteChildren: RootRouteChildren = {
   CartCheckoutRoute: CartCheckoutRoute,
   CheckoutRoute: CheckoutRoute,
   FaqRoute: FaqRoute,
+  PrivacyRoute: PrivacyRoute,
+  RefundRoute: RefundRoute,
+  TermsRoute: TermsRoute,
   TrackRoute: TrackRoute,
   ApiIPNReceiveRoute: ApiIPNReceiveRoute,
   OrderConfirmationRoute: OrderConfirmationRoute,
