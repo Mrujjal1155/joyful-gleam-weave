@@ -176,26 +176,6 @@ async function overRateLimit(websiteId: string, perMin: number) {
 
 /* ─── central payment id ──────────────────────────────────── */
 
-function datePart() {
-  const d = new Date();
-  return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
-}
-
-const REF_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
-/** Cryptographically secure 8-character alphanumeric reference. */
-function randomRef(length = 8) {
-  const bytes = randomBytes(length * 2);
-  let out = "";
-  for (let i = 0; out.length < length && i < bytes.length; i++) {
-    const b = bytes[i] as number;
-    // Rejection sampling keeps the distribution uniform.
-    if (b >= 252) continue;
-    out += REF_ALPHABET[b % REF_ALPHABET.length];
-  }
-  while (out.length < length) out += REF_ALPHABET[randomBytes(1)[0]! % REF_ALPHABET.length];
-  return out;
-}
 
 /**
  * Merchant / central payment id — numeric only, matching the format the
