@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Clock, Package, TrendingUp } from "lucide-react";
+import { CheckCircle2, Clock, Package, TrendingUp, XCircle } from "lucide-react";
 
 import { listLiveOrders } from "@/lib/store.functions";
 
@@ -69,8 +69,12 @@ export function LiveOrders() {
                 <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-success/40 bg-success/10 px-3 py-1.5 text-xs font-semibold text-success">
                   <CheckCircle2 className="h-3.5 w-3.5" /> সম্পন্ন
                 </span>
+              ) : o.state === "failed" ? (
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-destructive/40 bg-destructive/10 px-3 py-1.5 text-xs font-semibold text-destructive">
+                  <XCircle className="h-3.5 w-3.5" /> ব্যর্থ
+                </span>
               ) : (
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-muted/40 px-3 py-1.5 text-xs font-semibold text-muted-foreground">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 px-3 py-1.5 text-xs font-semibold text-warning">
                   <Clock className="h-3.5 w-3.5" /> টাইম আউট
                 </span>
               )}

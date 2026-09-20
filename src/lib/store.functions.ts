@@ -607,7 +607,7 @@ export type LiveOrderItem = {
   product: string;
   quantity: number;
   created_at: string;
-  state: "done" | "timeout";
+  state: "done" | "timeout" | "failed";
 };
 
 export const listLiveOrders = createServerFn({ method: "GET" }).handler(async () => {
@@ -618,13 +618,21 @@ export const listLiveOrders = createServerFn({ method: "GET" }).handler(async ()
     .order("created_at", { ascending: false })
     .limit(12);
   if (error || !data) return { items: [] as LiveOrderItem[] };
-  const items: LiveOrderItem[] = data.map((o) => ({
-    id: String(o.id),
-    email: maskEmail(o.customer_email),
-    product: String(o.product_name ?? ""),
-    quantity: Number(o.quantity ?? 1),
-    created_at: String(o.created_at),
-    state: ["paid", "delivered", "completed"].includes(String(o.status)) ? "done" : "timeout",
-  }));
+  const items: LiveOrderItem[] = data.map((o) => {
+    const status = String(o.status).toLowerCase();
+    const state: LiveOrderItem["state"] = ["paid", "delivered", "completed"].includes(status)
+      ? "done"
+      : ["failed", "cancelled", "refunded", "expired"].includes(status)
+        ? "failed"
+        : "timeout";
+    return {
+      id: String(o.id),
+      email: maskEmail(o.customer_email),
+      product: String(o.product_name ?? ""),
+      quantity: Number(o.quantity ?? 1),
+      created_at: String(o.created_at),
+      state,
+    };
+  });
   return { items };
 });
