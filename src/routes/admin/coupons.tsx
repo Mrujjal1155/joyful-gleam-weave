@@ -241,6 +241,7 @@ function CouponsPage() {
         ) : coupons.length === 0 ? (
           <p className="text-sm text-muted-foreground">No coupons yet. Create your first code above.</p>
         ) : (
+          <>
           <div className="grid gap-3 md:hidden">
             {coupons.map((c) => (
               <article key={c.id} className="rounded-lg border border-border/70 bg-background/60 p-3">
@@ -308,6 +309,7 @@ function CouponsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </AdminPanel>
     </AdminShell>
