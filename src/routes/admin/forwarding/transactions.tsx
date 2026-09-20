@@ -22,19 +22,40 @@ export const Route = createFileRoute("/admin/forwarding/transactions")({
   component: TransactionsPage,
 });
 
-const STATUSES = ["", "PENDING", "PROCESSING", "SUCCESS", "FAILED", "CANCELLED", "EXPIRED", "VERIFICATION_FAILED"];
+const STATUSES = [
+  "",
+  "PENDING",
+  "INITIALIZED",
+  "PROCESSING",
+  "CUSTOMER_REDIRECTED",
+  "IPN_RECEIVED",
+  "SUCCESS",
+  "FAILED",
+  "CANCELLED",
+  "EXPIRED",
+  "VERIFICATION_FAILED",
+];
 
 function TransactionsPage() {
   const listTx = useServerFn(fwdListTransactions);
   const listSites = useServerFn(fwdListWebsites);
   const [websiteId, setWebsiteId] = useState("");
   const [status, setStatus] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
 
   const { data: sitesData } = useQuery({ queryKey: ["fwd-websites"], queryFn: () => listSites() });
   const { data, isLoading } = useQuery({
-    queryKey: ["fwd-transactions", websiteId, status],
+    queryKey: ["fwd-transactions", websiteId, status, search],
     queryFn: () =>
-      listTx({ data: { ...(websiteId ? { websiteId } : {}), ...(status ? { status } : {}), limit: 200 } }),
+      listTx({
+        data: {
+          ...(websiteId ? { websiteId } : {}),
+          ...(status ? { status } : {}),
+          ...(search ? { search } : {}),
+          limit: 200,
+        },
+      }),
   });
 
   const rows = data?.transactions ?? [];
@@ -45,6 +66,26 @@ function TransactionsPage() {
         title="Transactions"
         action={
           <div className="flex flex-wrap gap-2">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSearch(searchInput.trim());
+              }}
+              className="flex gap-2"
+            >
+              <input
+                className="h-9 w-56 rounded-md border border-border bg-background px-2 text-sm"
+                placeholder="Search GP-… / order / EPS id"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+              />
+              <button
+                type="submit"
+                className="h-9 rounded-md border border-border px-3 text-sm font-semibold hover:bg-muted"
+              >
+                Search
+              </button>
+            </form>
             <select
               className="h-9 rounded-md border border-border bg-background px-2 text-sm"
               value={websiteId}
@@ -75,40 +116,62 @@ function TransactionsPage() {
           <p className="text-sm text-muted-foreground">Loading…</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[60rem] text-sm">
+            <table className="w-full min-w-[78rem] text-sm">
               <thead className="text-left text-xs uppercase text-muted-foreground">
                 <tr>
-                  <th className="py-2">Website</th>
-                  <th>Order ID</th>
-                  <th>Merchant transaction</th>
+                  <th className="py-2">Source website</th>
+                  <th>Original order</th>
+                  <th>Central payment</th>
+                  <th>EPS merchant tx</th>
                   <th>EPS transaction</th>
                   <th>Amount</th>
-                  <th>Verified</th>
-                  <th>Status</th>
+                  <th>Payment</th>
+                  <th>IPN</th>
+                  <th>Verification</th>
+                  <th>Webhook</th>
                   <th>Created</th>
+                  <th>Paid</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="py-6 text-center text-muted-foreground">
+                    <td colSpan={12} className="py-6 text-center text-muted-foreground">
                       Nothing here yet.
                     </td>
                   </tr>
                 )}
                 {rows.map((t) => (
                   <tr key={t.id} className="border-t border-border/60 align-top">
-                    <td className="py-2 font-semibold">{t.website_code}</td>
-                    <td>{t.order_id}</td>
+                    <td className="py-2">
+                      <span className="font-semibold">{t.website_name}</span>
+                      <p className="text-[0.7rem] text-muted-foreground">{t.website_code}</p>
+                    </td>
+                    <td className="font-mono text-xs">{t.order_id}</td>
+                    <td className="font-mono text-xs font-semibold">{t.central_payment_id}</td>
                     <td className="font-mono text-xs">{t.merchant_transaction_id}</td>
                     <td className="font-mono text-xs">{t.eps_transaction_id ?? "—"}</td>
-                    <td>{bdt(t.amount)}</td>
-                    <td>{t.verified_amount === null ? "—" : bdt(t.verified_amount)}</td>
+                    <td>
+                      {bdt(t.amount)}
+                      {t.verified_amount !== null && (
+                        <p className="text-[0.7rem] text-muted-foreground">verified {bdt(t.verified_amount)}</p>
+                      )}
+                    </td>
                     <td>
                       <StatusBadge status={t.status} />
                       {t.error && <p className="mt-1 max-w-[16rem] text-[0.7rem] text-muted-foreground">{t.error}</p>}
                     </td>
+                    <td>
+                      <StatusBadge status={t.ipn_status} />
+                    </td>
+                    <td>
+                      <StatusBadge status={t.verification_status} />
+                    </td>
+                    <td>
+                      <StatusBadge status={t.webhook_status} />
+                    </td>
                     <td className="whitespace-nowrap text-xs text-muted-foreground">{when(t.created_at)}</td>
+                    <td className="whitespace-nowrap text-xs text-muted-foreground">{when(t.paid_at)}</td>
                   </tr>
                 ))}
               </tbody>

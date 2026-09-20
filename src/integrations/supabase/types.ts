@@ -181,6 +181,7 @@ export type Database = {
       eps_forwarding_transactions: {
         Row: {
           amount: number
+          central_payment_id: string | null
           created_at: string
           currency: string
           customer_email: string | null
@@ -189,6 +190,7 @@ export type Database = {
           eps_transaction_id: string | null
           error: string | null
           id: string
+          ipn_status: string
           merchant_transaction_id: string
           order_id: string
           paid_at: string | null
@@ -196,12 +198,15 @@ export type Database = {
           redirect_url: string | null
           status: string
           updated_at: string
+          verification_status: string
           verified_amount: number | null
+          webhook_status: string
           website_code: string
           website_id: string
         }
         Insert: {
           amount: number
+          central_payment_id?: string | null
           created_at?: string
           currency?: string
           customer_email?: string | null
@@ -210,6 +215,7 @@ export type Database = {
           eps_transaction_id?: string | null
           error?: string | null
           id?: string
+          ipn_status?: string
           merchant_transaction_id: string
           order_id: string
           paid_at?: string | null
@@ -217,12 +223,15 @@ export type Database = {
           redirect_url?: string | null
           status?: string
           updated_at?: string
+          verification_status?: string
           verified_amount?: number | null
+          webhook_status?: string
           website_code: string
           website_id: string
         }
         Update: {
           amount?: number
+          central_payment_id?: string | null
           created_at?: string
           currency?: string
           customer_email?: string | null
@@ -231,6 +240,7 @@ export type Database = {
           eps_transaction_id?: string | null
           error?: string | null
           id?: string
+          ipn_status?: string
           merchant_transaction_id?: string
           order_id?: string
           paid_at?: string | null
@@ -238,7 +248,9 @@ export type Database = {
           redirect_url?: string | null
           status?: string
           updated_at?: string
+          verification_status?: string
           verified_amount?: number | null
+          webhook_status?: string
           website_code?: string
           website_id?: string
         }

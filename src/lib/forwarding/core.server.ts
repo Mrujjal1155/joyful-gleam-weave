@@ -13,7 +13,11 @@ import { SITE_ORIGIN } from "@/lib/site-url";
 
 export type FwdStatus =
   | "PENDING"
+  | "INITIALIZED"
   | "PROCESSING"
+  | "CUSTOMER_REDIRECTED"
+  | "IPN_RECEIVED"
+  | "VERIFYING"
   | "SUCCESS"
   | "FAILED"
   | "CANCELLED"
@@ -38,6 +42,7 @@ export type TxRow = {
   website_id: string;
   website_code: string;
   order_id: string;
+  central_payment_id: string;
   merchant_transaction_id: string;
   eps_transaction_id: string | null;
   amount: number;
@@ -99,7 +104,12 @@ export async function loadForwardingSettings(): Promise<ForwardingSettings> {
     rateLimitPerMin: num(raw["fwd_rate_limit_per_min"], 60),
     webhookMaxAttempts: Math.min(num(raw["fwd_webhook_max_attempts"], 5), 10),
     ipnToleranceMinutes: num(raw["fwd_ipn_tolerance_minutes"], 60),
-    amountTolerance: Number(raw["fwd_amount_tolerance"] ?? 1) || 1,
+    // Exact amount matching is the default. Any non-zero tolerance must be
+    // explicitly configured by an admin and is logged on every use.
+    amountTolerance: (() => {
+      const t = Number(raw["fwd_amount_tolerance"] ?? 0);
+      return Number.isFinite(t) && t > 0 ? t : 0;
+    })(),
   };
 }
 
@@ -164,32 +174,46 @@ async function overRateLimit(websiteId: string, perMin: number) {
   return (count ?? 0) >= perMin;
 }
 
-/* ─── merchant transaction id ─────────────────────────────── */
+/* ─── central payment id ──────────────────────────────────── */
 
 function datePart() {
   const d = new Date();
   return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
 }
 
-export async function nextMerchantTransactionId(websiteCode: string) {
+const REF_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+/** Cryptographically secure 8-character alphanumeric reference. */
+function randomRef(length = 8) {
+  const bytes = randomBytes(length * 2);
+  let out = "";
+  for (let i = 0; out.length < length && i < bytes.length; i++) {
+    const b = bytes[i] as number;
+    // Rejection sampling keeps the distribution uniform.
+    if (b >= 252) continue;
+    out += REF_ALPHABET[b % REF_ALPHABET.length];
+  }
+  while (out.length < length) out += REF_ALPHABET[randomBytes(1)[0]! % REF_ALPHABET.length];
+  return out;
+}
+
+/**
+ * Central Payment ID — GP-YYYYMMDD-XXXXXXXX. Server-generated only, never
+ * supplied by an external website, never reused; a collision retries.
+ * This value is also used as the EPS merchantTransactionId.
+ */
+export async function nextCentralPaymentId() {
   const supabase = await db();
-  const prefix = `${websiteCode.replace(/[^A-Z0-9]/gi, "").toUpperCase()}-${datePart()}-`;
-  const { count } = await supabase
-    .from("eps_forwarding_transactions")
-    .select("id", { count: "exact", head: true })
-    .like("merchant_transaction_id", `${prefix}%`);
-  let seq = (count ?? 0) + 1;
-  for (let i = 0; i < 20; i++) {
-    const candidate = `${prefix}${String(seq).padStart(6, "0")}`;
+  for (let i = 0; i < 10; i++) {
+    const candidate = `GP-${datePart()}-${randomRef(8)}`;
     const { data } = await supabase
       .from("eps_forwarding_transactions")
       .select("id")
-      .eq("merchant_transaction_id", candidate)
+      .or(`central_payment_id.eq.${candidate},merchant_transaction_id.eq.${candidate}`)
       .maybeSingle();
     if (!data) return candidate;
-    seq += 1;
   }
-  return `${prefix}${Date.now().toString().slice(-6)}`;
+  throw new Error("Could not allocate a central payment id.");
 }
 
 /* ─── forward request ─────────────────────────────────────── */
@@ -301,7 +325,7 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
     .maybeSingle();
   const existing = existingRow as TxRow | null;
   if (existing) {
-    if (existing.status === "PENDING" || existing.status === "PROCESSING") {
+    if (["PENDING", "INITIALIZED", "PROCESSING", "CUSTOMER_REDIRECTED"].includes(existing.status)) {
       if (existing.redirect_url) {
         await logApi({ endpoint, ip, statusCode: 200, websiteId: site.id, websiteCode, orderId });
         return {
@@ -311,6 +335,7 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
             success: true,
             duplicate: true,
             payment_id: existing.id,
+            central_payment_id: existing.central_payment_id ?? existing.merchant_transaction_id,
             order_id: existing.order_id,
             merchant_transaction_id: existing.merchant_transaction_id,
             amount: Number(existing.amount),
@@ -334,7 +359,10 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
     return fail(503, "Payment gateway is not configured.");
   }
 
-  const mtx = existing?.merchant_transaction_id ?? (await nextMerchantTransactionId(site.website_code));
+  // Central Payment ID (GP-YYYYMMDD-XXXXXXXX) is generated here, server-side
+  // only, and is what EPS sees as merchantTransactionId. The website's own
+  // order id stays stored separately in order_id.
+  const mtx = existing?.central_payment_id ?? existing?.merchant_transaction_id ?? (await nextCentralPaymentId());
 
   let txId = existing?.id ?? "";
   if (!existing) {
@@ -344,9 +372,13 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
         website_id: site.id,
         website_code: site.website_code,
         order_id: orderId,
+        central_payment_id: mtx,
         merchant_transaction_id: mtx,
         amount,
         status: "PENDING",
+        ipn_status: "NONE",
+        verification_status: "NONE",
+        webhook_status: "NONE",
         customer_name: customerName || null,
         customer_email: customerEmail,
         customer_phone: customerPhone || null,
@@ -360,6 +392,7 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
     }
     txId = created.id;
   }
+
 
   // The callback URL is ALWAYS ours — external sites cannot supply one.
   const back = `${SITE_ORIGIN}/api/public/eps/forward-return?mtx=${encodeURIComponent(mtx)}`;
@@ -389,7 +422,7 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
   await supabase
     .from("eps_forwarding_transactions")
     .update({
-      status: "PROCESSING",
+      status: "INITIALIZED",
       redirect_url: init.url,
       eps_transaction_id: init.transactionId ?? null,
       error: null,
@@ -403,11 +436,12 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
     body: {
       success: true,
       payment_id: txId,
+      central_payment_id: mtx,
       order_id: orderId,
       merchant_transaction_id: mtx,
       amount,
       currency: "BDT",
-      status: "PROCESSING",
+      status: "INITIALIZED",
       payment_url: init.url,
     },
   };
@@ -424,7 +458,7 @@ export type FwdSettle = { handled: boolean; status: FwdStatus | "UNKNOWN"; error
  */
 export async function settleForwardTransaction(
   ids: { merchantTransactionId?: string | null; epsTransactionId?: string | null },
-  hint: { cancelled?: boolean } = {},
+  hint: { cancelled?: boolean; source?: "ipn" | "return" } = {},
 ): Promise<FwdSettle> {
   const mtx = (ids.merchantTransactionId ?? "").trim();
   const etx = (ids.epsTransactionId ?? "").trim();
@@ -436,7 +470,7 @@ export async function settleForwardTransaction(
     const { data } = await supabase
       .from("eps_forwarding_transactions")
       .select("*")
-      .eq("merchant_transaction_id", mtx)
+      .or(`merchant_transaction_id.eq.${mtx},central_payment_id.eq.${mtx}`)
       .maybeSingle();
     row = data;
   }
@@ -451,11 +485,23 @@ export async function settleForwardTransaction(
   if (!row) return { handled: false, status: "UNKNOWN" };
 
   const tx = row as TxRow;
+  // Duplicate IPN / repeated browser callback: an already settled payment is
+  // never processed (or fulfilled) twice.
   if (tx.status === "SUCCESS") return { handled: true, status: "SUCCESS", txId: tx.id };
 
   const settings = await loadForwardingSettings();
   const cfg = epsConfig(await loadPaymentSettings());
   if (!cfg.enabled) return { handled: true, status: "PROCESSING", error: "EPS not configured", txId: tx.id };
+
+  const fromIpn = hint.source === "ipn";
+  await supabase
+    .from("eps_forwarding_transactions")
+    .update({
+      status: fromIpn ? "IPN_RECEIVED" : "CUSTOMER_REDIRECTED",
+      ...(fromIpn ? { ipn_status: "RECEIVED" } : {}),
+      verification_status: "VERIFYING",
+    })
+    .eq("id", tx.id);
 
   const v = await verifyTransaction(cfg, {
     merchantTransactionId: tx.merchant_transaction_id,
@@ -464,7 +510,7 @@ export async function settleForwardTransaction(
   if (!v.ok) {
     await supabase
       .from("eps_forwarding_transactions")
-      .update({ status: "VERIFICATION_FAILED", error: v.error })
+      .update({ status: "VERIFICATION_FAILED", verification_status: "FAILED", error: v.error })
       .eq("id", tx.id);
     return { handled: true, status: "VERIFICATION_FAILED", error: v.error, txId: tx.id };
   }
@@ -486,6 +532,8 @@ export async function settleForwardTransaction(
       .from("eps_forwarding_transactions")
       .update({
         status: next,
+        verification_status: next === "PROCESSING" ? "PENDING" : "NOT_PAID",
+        ...(fromIpn ? { ipn_status: "PROCESSED" } : {}),
         eps_transaction_id: v.info.epsTransactionId ?? tx.eps_transaction_id,
         error: `Gateway status: ${gatewayStatus || "unknown"}`,
       })
@@ -496,25 +544,39 @@ export async function settleForwardTransaction(
     return { handled: true, status: next, txId: tx.id };
   }
 
-  // Amount must match what we asked for — underpayment can never be SUCCESS.
-  if (paidAmount + settings.amountTolerance < Number(tx.amount)) {
+  // Amount must match exactly by default. Any configured tolerance is logged.
+  const expected = Number(tx.amount);
+  const diff = Math.abs(paidAmount - expected);
+  if (diff > settings.amountTolerance) {
     await supabase
       .from("eps_forwarding_transactions")
       .update({
         status: "VERIFICATION_FAILED",
+        verification_status: "AMOUNT_MISMATCH",
+        ...(fromIpn ? { ipn_status: "AMOUNT_MISMATCH" } : {}),
         verified_amount: paidAmount,
         eps_transaction_id: v.info.epsTransactionId ?? tx.eps_transaction_id,
-        error: `Amount mismatch: paid ${paidAmount}, expected ${tx.amount}`,
+        error: `Amount mismatch: paid ${paidAmount}, expected ${expected}`,
       })
       .eq("id", tx.id);
+    console.error(
+      `[forwarding] amount mismatch on ${tx.merchant_transaction_id}: paid ${paidAmount}, expected ${expected}`,
+    );
     await queueWebhook(tx.id, "payment.failed");
     return { handled: true, status: "VERIFICATION_FAILED", error: "Amount mismatch", txId: tx.id };
+  }
+  if (diff > 0) {
+    console.warn(
+      `[forwarding] amount accepted within configured tolerance ${settings.amountTolerance} on ${tx.merchant_transaction_id}: paid ${paidAmount}, expected ${expected}`,
+    );
   }
 
   await supabase
     .from("eps_forwarding_transactions")
     .update({
       status: "SUCCESS",
+      verification_status: "VERIFIED",
+      ...(fromIpn ? { ipn_status: "VERIFIED" } : {}),
       verified_amount: paidAmount,
       eps_transaction_id: v.info.epsTransactionId ?? tx.eps_transaction_id,
       paid_at: new Date().toISOString(),
@@ -559,6 +621,7 @@ export async function queueWebhook(transactionId: string, event: string) {
   const payload = {
     event,
     payment_id: tx.id,
+    central_payment_id: tx.central_payment_id ?? tx.merchant_transaction_id,
     order_id: tx.order_id,
     website_code: tx.website_code,
     merchant_transaction_id: tx.merchant_transaction_id,
@@ -602,6 +665,7 @@ export async function deliverWebhook(logId: string): Promise<{ ok: boolean; http
   const log = logRow as {
     id: string;
     website_id: string;
+    transaction_id: string | null;
     event: string;
     event_id: string;
     url: string;
@@ -663,6 +727,13 @@ export async function deliverWebhook(logId: string): Promise<{ ok: boolean; http
       delivered_at: delivered ? new Date().toISOString() : null,
     })
     .eq("id", log.id);
+
+  if (log.transaction_id) {
+    await supabase
+      .from("eps_forwarding_transactions")
+      .update({ webhook_status: delivered ? "DELIVERED" : exhausted ? "FAILED" : "RETRYING" })
+      .eq("id", log.transaction_id);
+  }
 
   return { ok: delivered, ...(httpStatus ? { httpStatus } : {}) };
 }

@@ -22,6 +22,8 @@ export type EpsConfig = {
   storeId: string;
   /** AES-256 secret used to decrypt IPN payloads. */
   secretKey: string;
+  /** Configurable EPS transaction type (defaults to the working value, 1). */
+  transactionTypeId: number;
   /** BDT per 1 USD */
   rate: number;
 };
@@ -35,6 +37,8 @@ export function epsConfig(settings: Record<string, string>): EpsConfig {
   const secretKey = (settings["eps_secret_key"] || process.env["EPS_SECRET_KEY"] || "").trim();
   const base = (settings["eps_base"] || DEFAULT_BASE).trim().replace(/\/+$/, "");
   const rate = Number(settings["bdt_rate"] || 129) || 129;
+  const transactionTypeId =
+    Number(settings["eps_transaction_type_id"] || process.env["EPS_TRANSACTION_TYPE_ID"] || 1) || 1;
   const ready = !!(userName && password && hashKey && merchantId && storeId);
   return {
     enabled: ready && settings["eps_enabled"] !== "0",
@@ -45,6 +49,7 @@ export function epsConfig(settings: Record<string, string>): EpsConfig {
     merchantId,
     storeId,
     secretKey,
+    transactionTypeId,
     rate,
   };
 }
@@ -130,7 +135,7 @@ export async function initializePayment(cfg: EpsConfig, input: EpsInitInput) {
     storeId: cfg.storeId,
     CustomerOrderId: input.orderNo,
     merchantTransactionId: input.merchantTransactionId,
-    transactionTypeId: 1,
+    transactionTypeId: cfg.transactionTypeId,
     financialEntityId: 0,
     transitionStatusId: 0,
     totalAmount: Number(input.amountBdt.toFixed(2)),

@@ -109,6 +109,12 @@ const SECTIONS: SectionDef[] = [
         hint: "Decrypts payment notifications. IPN URL: https://lovablecredit.com/api/public/eps/ipn",
       },
       { key: "eps_base", label: "API base URL", placeholder: "https://pgapi.eps.com.bd/v1" },
+      {
+        key: "eps_transaction_type_id",
+        label: "Transaction type ID",
+        placeholder: "1",
+        hint: "Leave as 1 unless EPS asks you to change it.",
+      },
       { key: "bdt_rate", label: "BDT per 1 USD", hint: "Used to charge the local amount.", placeholder: "129" },
     ],
   },
