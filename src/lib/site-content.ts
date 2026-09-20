@@ -7,7 +7,7 @@ export const SITE_DEFAULTS: Record<string, string> = {
   site_tagline: "Premium digital products and subscriptions at unbeatable prices.",
 
   // Header
-  site_nav: "Home|/\nProducts|/store",
+  site_nav: "Home|/\nProducts|/store\nAbout Us|/about\nBlog|/blog",
 
   // Footer columns — one item per line: Label|href
   site_footer_categories_title: "Categories",
