@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { BadgeCheck, Clock, ShieldCheck, Truck, Zap, HeartHandshake } from "lucide-react";
 import { StoreShell } from "@/components/StoreShell";
 import { useSiteContent } from "@/lib/use-site-content";
+import { useT } from "@/lib/i18n";
 import { siteCards } from "@/lib/site-content";
 import { productionUrlFor } from "@/lib/site-url";
 
@@ -33,12 +34,13 @@ const STATS = [
   { value: "40+", label: "Products in catalogue" },
   { value: "< 30 min", label: "Average support reply" },
   { value: "24/7", label: "Support availability" },
-];
+] as const;
 
 function AboutPage() {
-  const { v, site } = useSiteContent();
+  const { v, tv, site } = useSiteContent();
+  const t = useT();
   const brand = v("site_brand_name") || "Lovable Credit";
-  const title = (v("site_page_about_title") || "About {brand}").replaceAll("{brand}", brand);
+  const title = t(v("site_page_about_title") || "About {brand}", { brand });
   const points = siteCards(site, "site_page_about_points");
 
   return (
@@ -54,11 +56,11 @@ function AboutPage() {
         />
         <div className="relative mx-auto max-w-4xl px-4 py-14 text-center sm:py-20">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-            <Zap className="h-3.5 w-3.5" /> Instant digital delivery
+            <Zap className="h-3.5 w-3.5" /> {t("Instant digital delivery")}
           </span>
           <h1 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">{title}</h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {v("site_page_about_body")}
+            {tv("site_page_about_body")}
           </p>
         </div>
       </section>
@@ -72,7 +74,7 @@ function AboutPage() {
               className="rounded-2xl border border-border bg-card px-4 py-6 text-center transition hover:border-primary/50 hover:card-glow"
             >
               <p className="text-2xl font-extrabold text-primary sm:text-3xl">{s.value}</p>
-              <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{s.label}</p>
+              <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{t(s.label)}</p>
             </div>
           ))}
         </div>
@@ -80,9 +82,9 @@ function AboutPage() {
 
       {/* Why choose us */}
       <section className="mx-auto max-w-5xl px-4 pb-10">
-        <h2 className="text-center text-2xl font-bold tracking-tight sm:text-3xl">Why customers choose us</h2>
+        <h2 className="text-center text-2xl font-bold tracking-tight sm:text-3xl">{t("Why customers choose us")}</h2>
         <p className="mx-auto mt-2 max-w-xl text-center text-sm text-muted-foreground">
-          Every order is handled with the same care — from a single subscription to a bulk reseller purchase.
+          {t("Every order is handled with the same care — from a single subscription to the next.")}
         </p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {points.map((p, i) => {
@@ -105,8 +107,8 @@ function AboutPage() {
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/12 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
                   <Icon className="h-5 w-5" />
                 </span>
-                <h3 className="mt-4 text-base font-semibold">{p.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{p.text}</p>
+                <h3 className="mt-4 text-base font-semibold">{t(p.title)}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(p.text)}</p>
               </div>
             );
           })}
@@ -116,7 +118,7 @@ function AboutPage() {
       {/* How it works */}
       <section className="border-t border-border bg-card/40">
         <div className="mx-auto max-w-5xl px-4 py-12">
-          <h2 className="text-center text-2xl font-bold tracking-tight sm:text-3xl">How it works</h2>
+          <h2 className="text-center text-2xl font-bold tracking-tight sm:text-3xl">{t("How it works")}</h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {[
               { icon: Truck, step: "01", title: "Place your order", text: "Pick a product on the website or inside our Telegram bot and pay with Binance Pay, USDT (BEP-20/TRC-20) or EPS." },
@@ -128,8 +130,8 @@ function AboutPage() {
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/12 text-primary">
                   <s.icon className="h-5 w-5" />
                 </span>
-                <h3 className="mt-4 text-base font-semibold">{s.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.text}</p>
+                <h3 className="mt-4 text-base font-semibold">{t(s.title)}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(s.text)}</p>
               </div>
             ))}
           </div>
@@ -141,22 +143,22 @@ function AboutPage() {
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/12 text-primary">
           <Clock className="h-6 w-6" />
         </span>
-        <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">Ready to get started?</h2>
+        <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">{t("Ready to get started?")}</h2>
         <p className="mx-auto mt-2 max-w-lg text-sm text-muted-foreground">
-          Browse the catalogue, pay in seconds and get your subscription delivered instantly — with warranty included.
+          {t("Browse the catalogue, pay in seconds and get your subscription delivered instantly — with warranty included.")}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
             to="/store"
             className="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
           >
-            Browse products
+            {t("Browse products")}
           </Link>
           <Link
             to="/track"
             className="inline-flex items-center justify-center rounded-xl border border-border bg-card px-6 py-3 text-sm font-semibold transition hover:border-primary/50"
           >
-            Track an order
+            {t("Track an order")}
           </Link>
         </div>
       </section>

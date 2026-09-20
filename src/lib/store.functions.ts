@@ -386,7 +386,9 @@ async function priceAndCreateOrder(
     delivered_content: null,
     coupon_code: couponCode,
     discount,
-    notes: data.whatsapp?.trim() ? `WhatsApp: ${data.whatsapp.trim()}` : null,
+    notes: [data.whatsapp?.trim() ? `WhatsApp: ${data.whatsapp.trim()}` : "", data.group_id ? `CART:${data.group_id}` : ""]
+      .filter(Boolean)
+      .join(" | ") || null,
   });
   if (insertErr) {
     console.error("insert order failed", insertErr);
