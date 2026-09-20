@@ -32,6 +32,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { usePrefs } from "@/lib/prefs";
 import { productionUrlFor } from "@/lib/site-url";
+import epsCheckoutBanner from "@/assets/eps-checkout-banner.png.asset.json";
 
 const STEPS = ["details", "pay", "confirm"] as const;
 type Step = (typeof STEPS)[number];
@@ -407,19 +408,39 @@ function CheckoutPage() {
                           key={m.id}
                           type="button"
                           onClick={() => setMethod(m.id)}
-                          className={`rounded-2xl border p-4 text-left transition-all hover:-translate-y-0.5 ${
+                          aria-label={m.id === "eps" ? "Pay with EPS" : m.label}
+                          className={`rounded-2xl border text-left transition-all hover:-translate-y-0.5 ${
+                            m.id === "eps" ? "overflow-hidden p-3 sm:col-span-3" : "p-4"
+                          } ${
                             on ? "border-primary bg-primary/10 card-glow" : "border-border bg-card"
                           }`}
                         >
-                          <span
-                            className={`flex h-9 w-9 items-center justify-center rounded-xl ${
-                              on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-                            }`}
-                          >
-                            <m.icon className="h-4 w-4" />
-                          </span>
-                          <p className="mt-3 text-sm font-semibold">{m.label}</p>
-                          <p className="text-xs text-muted-foreground">{m.hint}</p>
+                          {m.id === "eps" ? (
+                            <>
+                              <img
+                                src={epsCheckoutBanner.url}
+                                alt="Pay with EPS using cards, banks and mobile financial services"
+                                loading="eager"
+                                decoding="async"
+                                className="h-auto w-full rounded-lg object-contain"
+                              />
+                              <p className="mt-2 text-xs text-muted-foreground">
+                                Instant — EPS secure gateway · pay {money(total)}
+                              </p>
+                            </>
+                          ) : (
+                            <>
+                              <span
+                                className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+                                  on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                                }`}
+                              >
+                                <m.icon className="h-4 w-4" />
+                              </span>
+                              <p className="mt-3 text-sm font-semibold">{m.label}</p>
+                              <p className="text-xs text-muted-foreground">{m.hint}</p>
+                            </>
+                          )}
                         </button>
                       );
                     })}
