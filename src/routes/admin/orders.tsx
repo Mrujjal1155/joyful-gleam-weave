@@ -42,6 +42,23 @@ export const Route = createFileRoute("/admin/orders")({
 const STATUSES = ["pending", "paid", "completed", "cancelled", "refunded"] as const;
 type Status = (typeof STATUSES)[number];
 
+function statusBadgeClass(status: string): string {
+  switch (status) {
+    case "completed":
+      return "bg-success/15 text-success";
+    case "pending":
+      return "bg-warning/15 text-warning";
+    case "paid":
+      return "bg-primary/15 text-primary";
+    case "cancelled":
+    case "refunded":
+    case "failed":
+      return "bg-destructive/15 text-destructive";
+    default:
+      return "bg-muted text-muted-foreground";
+  }
+}
+
 type OrderRow = AdminOrder;
 const s = (row: OrderRow, key: keyof AdminOrder) => {
   const v = row[key];
@@ -125,7 +142,9 @@ function OrdersPage() {
                     <td className="py-2.5 pr-3 tabular-nums">{money(r.total)}</td>
                     <td className="py-2.5 pr-3 text-xs">{s(r, "payment_method") || "—"}</td>
                     <td className="py-2.5 pr-3">
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-xs capitalize">{s(r, "status")}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-xs capitalize ${statusBadgeClass(s(r, "status"))}`}>
+                        {s(r, "status")}
+                      </span>
                     </td>
                     <td className="py-2.5">
                       <div className="flex justify-end gap-1">

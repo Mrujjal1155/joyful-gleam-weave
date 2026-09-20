@@ -196,7 +196,7 @@ export function HeroAnimation({
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="rounded-full px-7 glass-panel">
-              <Link to="/store">
+              <Link to="/track">
                 <Search className="h-4 w-4" /> {t("Track Order")}
               </Link>
             </Button>
