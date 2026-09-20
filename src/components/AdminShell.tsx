@@ -4,10 +4,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme";
 import {
+  ArrowLeftRight,
   BarChart3,
   Boxes,
   Coins,
   Globe,
+  Globe2,
+  Inbox,
   LayoutDashboard,
   LifeBuoy,
   LogOut,
@@ -16,8 +19,11 @@ import {
   ReceiptText,
   Settings,
   Shapes,
+  Share2,
+  SlidersHorizontal,
   Store,
   TicketPercent,
+  Webhook,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
