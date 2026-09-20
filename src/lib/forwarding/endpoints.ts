@@ -84,7 +84,12 @@ export async function runIpnReceive(request: Request) {
       .single();
     const logId = logRow?.id ?? null;
 
-    const setLog = async (fields: Record<string, unknown>) => {
+    const setLog = async (fields: {
+      processing_status?: string;
+      error?: string | null;
+      transaction_id?: string | null;
+      website_id?: string | null;
+    }) => {
       if (logId) await supabaseAdmin.from("eps_ipn_logs").update(fields).eq("id", logId);
     };
 
