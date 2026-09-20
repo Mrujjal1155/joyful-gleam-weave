@@ -68,11 +68,11 @@ function CartPage() {
                       <p className="text-sm text-primary">{money(i.price)}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Button variant="secondary" size="icon" className="h-8 w-8" onClick={() => setQty(i.id, i.qty - 1)}>
+                      <Button variant="secondary" size="icon" className="h-9 w-9" onClick={() => setQty(i.id, i.qty - 1)}>
                         <Minus className="h-3.5 w-3.5" />
                       </Button>
                       <span className="w-8 text-center text-sm font-bold">{i.qty}</span>
-                      <Button variant="secondary" size="icon" className="h-8 w-8" onClick={() => setQty(i.id, i.qty + 1)}>
+                      <Button variant="secondary" size="icon" className="h-9 w-9" onClick={() => setQty(i.id, i.qty + 1)}>
                         <Plus className="h-3.5 w-3.5" />
                       </Button>
                     </div>
@@ -82,7 +82,7 @@ function CartPage() {
                           Checkout
                         </Link>
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => remove(i.id)}>
+                      <Button variant="ghost" size="icon" className="h-9 w-9 text-destructive" onClick={() => remove(i.id)}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>

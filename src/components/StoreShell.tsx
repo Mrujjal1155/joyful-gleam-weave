@@ -449,7 +449,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
 
       <footer className="border-t border-border/70 bg-background pb-24 lg:pb-0">
         <div className="mx-auto max-w-7xl px-6 py-14">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-5">
             <div className="col-span-2 lg:col-span-1">
               <BrandLogo src={brandLogo} name={v("site_brand_name")} className="h-12 w-auto object-contain" textClassName="text-2xl" />
               <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted-foreground">{t(v("site_tagline"))}</p>

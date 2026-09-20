@@ -61,7 +61,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
             <span />
           )}
           {product.badge ? (
-            <span className="rounded-full border border-border/70 bg-background/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-foreground backdrop-blur">
+            <span className="rounded-full border border-border/70 bg-background/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-foreground backdrop-blur">
               {product.badge}
             </span>
           ) : null}
