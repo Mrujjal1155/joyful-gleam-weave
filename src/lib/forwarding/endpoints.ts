@@ -1,4 +1,5 @@
 /** Shared HTTP handlers for the EPS Payment Forwarding module. */
+import type { Json } from "@/integrations/supabase/types";
 
 export const FWD_CORS = {
   "Access-Control-Allow-Origin": "*",
