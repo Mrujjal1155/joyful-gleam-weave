@@ -85,7 +85,7 @@ function StorePage() {
         </div>
 
         <div className="mt-6 flex flex-wrap gap-2">
-          <CatPill active={activeCat === "all"} onClick={() => setCat("all")} label={t("All")} />
+          <CatPill active={activeCat === "all"} onClick={() => setCat("all")} label="All" />
           {categories.map((c: any) => (
             <CatPill
               key={c.id}
