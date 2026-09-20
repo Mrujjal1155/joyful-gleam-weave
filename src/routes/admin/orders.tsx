@@ -65,6 +65,16 @@ const s = (row: OrderRow, key: keyof AdminOrder) => {
   return v == null ? "" : String(v);
 };
 
+/** Orders stuck in "pending" for over 30 minutes are shown as failed. */
+const PENDING_TIMEOUT_MS = 30 * 60 * 1000;
+function displayStatus(row: OrderRow): string {
+  const status = s(row, "status");
+  if (status !== "pending") return status;
+  const created = Date.parse(s(row, "created_at"));
+  if (Number.isNaN(created)) return status;
+  return Date.now() - created > PENDING_TIMEOUT_MS ? "failed" : status;
+}
+
 function OrdersPage() {
   const qc = useQueryClient();
   const fetchOrders = useServerFn(listAdminOrders);
