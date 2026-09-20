@@ -176,36 +176,23 @@ async function overRateLimit(websiteId: string, perMin: number) {
 
 /* ─── central payment id ──────────────────────────────────── */
 
-function datePart() {
-  const d = new Date();
-  return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
-}
-
-const REF_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
-/** Cryptographically secure 8-character alphanumeric reference. */
-function randomRef(length = 8) {
-  const bytes = randomBytes(length * 2);
-  let out = "";
-  for (let i = 0; out.length < length && i < bytes.length; i++) {
-    const b = bytes[i] as number;
-    // Rejection sampling keeps the distribution uniform.
-    if (b >= 252) continue;
-    out += REF_ALPHABET[b % REF_ALPHABET.length];
-  }
-  while (out.length < length) out += REF_ALPHABET[randomBytes(1)[0]! % REF_ALPHABET.length];
-  return out;
-}
 
 /**
- * Central Payment ID — GP-YYYYMMDD-XXXXXXXX. Server-generated only, never
- * supplied by an external website, never reused; a collision retries.
- * This value is also used as the EPS merchantTransactionId.
+ * Merchant / central payment id — numeric only, matching the format the
+ * existing EPS integration already uses: YYYYMMDDHHMMSS + 3 random digits
+ * (e.g. 20260920140612345). Server-generated only, never supplied by an
+ * external website, never reused; a collision retries.
  */
 export async function nextCentralPaymentId() {
   const supabase = await db();
   for (let i = 0; i < 10; i++) {
-    const candidate = `GP-${datePart()}-${randomRef(8)}`;
+    const d = new Date();
+    const p = (n: number, w = 2) => String(n).padStart(w, "0");
+    const stamp =
+      `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}` +
+      `${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}`;
+    const rand = p(randomBytes(2).readUInt16BE(0) % 1000, 3);
+    const candidate = `${stamp}${rand}`;
     const { data } = await supabase
       .from("eps_forwarding_transactions")
       .select("id")
@@ -215,6 +202,7 @@ export async function nextCentralPaymentId() {
   }
   throw new Error("Could not allocate a central payment id.");
 }
+
 
 /* ─── forward request ─────────────────────────────────────── */
 
@@ -359,7 +347,7 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
     return fail(503, "Payment gateway is not configured.");
   }
 
-  // Central Payment ID (GP-YYYYMMDD-XXXXXXXX) is generated here, server-side
+  // Central Payment ID (numeric, YYYYMMDDHHMMSS+3) is generated here, server-side
   // only, and is what EPS sees as merchantTransactionId. The website's own
   // order id stays stored separately in order_id.
   const mtx = existing?.central_payment_id ?? existing?.merchant_transaction_id ?? (await nextCentralPaymentId());
