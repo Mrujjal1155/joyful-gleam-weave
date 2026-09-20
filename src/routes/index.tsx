@@ -172,7 +172,7 @@ function CategorySection({
             <p className="text-xs text-muted-foreground">
               {expanded
                 ? t("Hide extra categories")
-                : t("+{count} more", { count: categories.length - INITIAL_LIMIT })}
+                : t("+{count} more", { count: Math.max(0, categories.length - limit) })}
             </p>
           </button>
         )}
