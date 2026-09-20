@@ -52,6 +52,14 @@ type SectionDef = {
 
 const SECTIONS: SectionDef[] = [
   {
+    id: "supplier-api",
+    title: "Product API key",
+    description: "Supplier API key used to load products and deliver orders.",
+    icon: KeyRound,
+    fields: [],
+    extra: "qorix",
+  },
+  {
     id: "pricing",
     title: "Pricing",
     description: "Default markup applied to every supplier price.",
