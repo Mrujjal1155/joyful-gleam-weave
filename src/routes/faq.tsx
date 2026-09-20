@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronUp, HelpCircle, MessageCircleQuestion } from "lucide-react";
 import { StoreShell } from "@/components/StoreShell";
 import { useSiteContent } from "@/lib/use-site-content";
+import { useT } from "@/lib/i18n";
 import { siteCards } from "@/lib/site-content";
 import { productionUrlFor } from "@/lib/site-url";
 
@@ -30,9 +31,10 @@ export const Route = createFileRoute("/faq")({
 });
 
 function FaqPage() {
-  const { v, site } = useSiteContent();
-  const title = v("site_page_faq_title") || "Frequently asked questions";
-  const sub = v("site_page_faq_sub") || "Payment, delivery, warranty and support — answered.";
+  const { tv, site } = useSiteContent();
+  const t = useT();
+  const title = tv("site_page_faq_title") || t("Frequently asked questions");
+  const sub = tv("site_page_faq_sub") || t("Payment, delivery, warranty and support — answered.");
   const items = siteCards(site, "site_page_faq_items");
   const [openId, setOpenId] = useState<string | null>(items[0]?.title ?? null);
 
@@ -49,7 +51,7 @@ function FaqPage() {
         />
         <div className="relative mx-auto max-w-4xl px-4 py-14 text-center sm:py-20">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-            <HelpCircle className="h-3.5 w-3.5" /> Help center
+            <HelpCircle className="h-3.5 w-3.5" /> {t("Help center")}
           </span>
           <h1 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">{title}</h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">{sub}</p>
@@ -59,7 +61,7 @@ function FaqPage() {
       <section className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
         {items.length === 0 ? (
           <div className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-            No questions have been added yet.
+            {t("No questions have been added yet.")}
           </div>
         ) : (
           <div className="space-y-3">
@@ -78,7 +80,7 @@ function FaqPage() {
                     className="flex w-full items-start justify-between gap-4 p-4 text-left sm:p-5"
                     aria-expanded={isOpen}
                   >
-                    <span className="text-sm font-semibold sm:text-base">{item.title}</span>
+                    <span className="text-sm font-semibold sm:text-base">{t(item.title)}</span>
                     <span
                       className={`mt-0.5 shrink-0 rounded-lg p-1 transition ${
                         isOpen ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
@@ -89,7 +91,7 @@ function FaqPage() {
                   </button>
                   {isOpen && (
                     <div className="border-t border-border/60 px-4 pb-5 pt-3 sm:px-5">
-                      <p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-wrap">{item.text}</p>
+                      <p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-wrap">{t(item.text)}</p>
                     </div>
                   )}
                 </div>
@@ -105,9 +107,9 @@ function FaqPage() {
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/12 text-primary">
             <MessageCircleQuestion className="h-6 w-6" />
           </span>
-          <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">Still have a question?</h2>
+          <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">{t("Still have a question?")}</h2>
           <p className="mx-auto mt-2 max-w-lg text-sm text-muted-foreground">
-            Reach us on Telegram for the fastest reply — average response time under 30 minutes.
+            {t("Reach us on Telegram for the fastest reply — average response time under 30 minutes.")}
           </p>
           <div className="mt-6 flex flex-col flex-wrap items-center justify-center gap-3 sm:flex-row">
             <a
@@ -116,13 +118,13 @@ function FaqPage() {
               rel="noreferrer"
               className="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
             >
-              Telegram support
+              {t("Telegram support")}
             </a>
             <Link
               to="/contact"
               className="inline-flex items-center justify-center rounded-xl border border-border bg-card px-6 py-3 text-sm font-semibold transition hover:border-primary/50"
             >
-              Contact page
+              {t("Contact page")}
             </Link>
           </div>
         </div>
