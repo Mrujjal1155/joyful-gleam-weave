@@ -30,6 +30,12 @@ import { Route as ApiIPNReceiveRouteImport } from './routes/api/IPNReceive'
 import { Route as OrderConfirmationRouteImport } from './routes/order.confirmation'
 import { Route as StoreIndexRouteImport } from './routes/store.index'
 import { Route as StoreIdRouteImport } from './routes/store.$id'
+import { Route as AdminForwardingIndexRouteImport } from './routes/admin/forwarding/index'
+import { Route as AdminForwardingIpnLogsRouteImport } from './routes/admin/forwarding/ipn-logs'
+import { Route as AdminForwardingSettingsRouteImport } from './routes/admin/forwarding/settings'
+import { Route as AdminForwardingTransactionsRouteImport } from './routes/admin/forwarding/transactions'
+import { Route as AdminForwardingWebhookLogsRouteImport } from './routes/admin/forwarding/webhook-logs'
+import { Route as AdminForwardingWebsitesRouteImport } from './routes/admin/forwarding/websites'
 import { Route as ApiPaymentForwardRouteImport } from './routes/api/payment/forward'
 import { Route as ApiPublicIPNReceiveRouteImport } from './routes/api/public/IPNReceive'
 import { Route as ApiPublicAssetSplatRouteImport } from './routes/api/public/asset/$'
@@ -144,6 +150,38 @@ const StoreIdRoute = StoreIdRouteImport.update({
   path: '/store/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminForwardingIndexRoute = AdminForwardingIndexRouteImport.update({
+  id: '/forwarding/',
+  path: '/forwarding/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminForwardingIpnLogsRoute = AdminForwardingIpnLogsRouteImport.update({
+  id: '/forwarding/ipn-logs',
+  path: '/forwarding/ipn-logs',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminForwardingSettingsRoute = AdminForwardingSettingsRouteImport.update({
+  id: '/forwarding/settings',
+  path: '/forwarding/settings',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminForwardingTransactionsRoute =
+  AdminForwardingTransactionsRouteImport.update({
+    id: '/forwarding/transactions',
+    path: '/forwarding/transactions',
+    getParentRoute: () => AdminRouteRoute,
+  } as any)
+const AdminForwardingWebhookLogsRoute =
+  AdminForwardingWebhookLogsRouteImport.update({
+    id: '/forwarding/webhook-logs',
+    path: '/forwarding/webhook-logs',
+    getParentRoute: () => AdminRouteRoute,
+  } as any)
+const AdminForwardingWebsitesRoute = AdminForwardingWebsitesRouteImport.update({
+  id: '/forwarding/websites',
+  path: '/forwarding/websites',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const ApiPaymentForwardRoute = ApiPaymentForwardRouteImport.update({
   id: '/api/payment/forward',
   path: '/api/payment/forward',
@@ -209,8 +247,14 @@ export interface FileRoutesByFullPath {
   '/store/$id': typeof StoreIdRoute
   '/admin/': typeof AdminIndexRoute
   '/store/': typeof StoreIndexRoute
+  '/admin/forwarding/ipn-logs': typeof AdminForwardingIpnLogsRoute
+  '/admin/forwarding/settings': typeof AdminForwardingSettingsRoute
+  '/admin/forwarding/transactions': typeof AdminForwardingTransactionsRoute
+  '/admin/forwarding/webhook-logs': typeof AdminForwardingWebhookLogsRoute
+  '/admin/forwarding/websites': typeof AdminForwardingWebsitesRoute
   '/api/payment/forward': typeof ApiPaymentForwardRoute
   '/api/public/IPNReceive': typeof ApiPublicIPNReceiveRoute
+  '/admin/forwarding/': typeof AdminForwardingIndexRoute
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/eps/forward-return': typeof ApiPublicEpsForwardReturnRoute
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
@@ -239,8 +283,14 @@ export interface FileRoutesByTo {
   '/store/$id': typeof StoreIdRoute
   '/admin': typeof AdminIndexRoute
   '/store': typeof StoreIndexRoute
+  '/admin/forwarding/ipn-logs': typeof AdminForwardingIpnLogsRoute
+  '/admin/forwarding/settings': typeof AdminForwardingSettingsRoute
+  '/admin/forwarding/transactions': typeof AdminForwardingTransactionsRoute
+  '/admin/forwarding/webhook-logs': typeof AdminForwardingWebhookLogsRoute
+  '/admin/forwarding/websites': typeof AdminForwardingWebsitesRoute
   '/api/payment/forward': typeof ApiPaymentForwardRoute
   '/api/public/IPNReceive': typeof ApiPublicIPNReceiveRoute
+  '/admin/forwarding': typeof AdminForwardingIndexRoute
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/eps/forward-return': typeof ApiPublicEpsForwardReturnRoute
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
@@ -271,8 +321,14 @@ export interface FileRoutesById {
   '/store/$id': typeof StoreIdRoute
   '/admin/': typeof AdminIndexRoute
   '/store/': typeof StoreIndexRoute
+  '/admin/forwarding/ipn-logs': typeof AdminForwardingIpnLogsRoute
+  '/admin/forwarding/settings': typeof AdminForwardingSettingsRoute
+  '/admin/forwarding/transactions': typeof AdminForwardingTransactionsRoute
+  '/admin/forwarding/webhook-logs': typeof AdminForwardingWebhookLogsRoute
+  '/admin/forwarding/websites': typeof AdminForwardingWebsitesRoute
   '/api/payment/forward': typeof ApiPaymentForwardRoute
   '/api/public/IPNReceive': typeof ApiPublicIPNReceiveRoute
+  '/admin/forwarding/': typeof AdminForwardingIndexRoute
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/eps/forward-return': typeof ApiPublicEpsForwardReturnRoute
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
@@ -304,8 +360,14 @@ export interface FileRouteTypes {
     | '/store/$id'
     | '/admin/'
     | '/store/'
+    | '/admin/forwarding/ipn-logs'
+    | '/admin/forwarding/settings'
+    | '/admin/forwarding/transactions'
+    | '/admin/forwarding/webhook-logs'
+    | '/admin/forwarding/websites'
     | '/api/payment/forward'
     | '/api/public/IPNReceive'
+    | '/admin/forwarding/'
     | '/api/public/asset/$'
     | '/api/public/eps/forward-return'
     | '/api/public/eps/ipn'
@@ -334,8 +396,14 @@ export interface FileRouteTypes {
     | '/store/$id'
     | '/admin'
     | '/store'
+    | '/admin/forwarding/ipn-logs'
+    | '/admin/forwarding/settings'
+    | '/admin/forwarding/transactions'
+    | '/admin/forwarding/webhook-logs'
+    | '/admin/forwarding/websites'
     | '/api/payment/forward'
     | '/api/public/IPNReceive'
+    | '/admin/forwarding'
     | '/api/public/asset/$'
     | '/api/public/eps/forward-return'
     | '/api/public/eps/ipn'
@@ -365,8 +433,14 @@ export interface FileRouteTypes {
     | '/store/$id'
     | '/admin/'
     | '/store/'
+    | '/admin/forwarding/ipn-logs'
+    | '/admin/forwarding/settings'
+    | '/admin/forwarding/transactions'
+    | '/admin/forwarding/webhook-logs'
+    | '/admin/forwarding/websites'
     | '/api/payment/forward'
     | '/api/public/IPNReceive'
+    | '/admin/forwarding/'
     | '/api/public/asset/$'
     | '/api/public/eps/forward-return'
     | '/api/public/eps/ipn'
@@ -546,6 +620,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoreIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/forwarding/': {
+      id: '/admin/forwarding/'
+      path: '/forwarding'
+      fullPath: '/admin/forwarding/'
+      preLoaderRoute: typeof AdminForwardingIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/forwarding/ipn-logs': {
+      id: '/admin/forwarding/ipn-logs'
+      path: '/forwarding/ipn-logs'
+      fullPath: '/admin/forwarding/ipn-logs'
+      preLoaderRoute: typeof AdminForwardingIpnLogsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/forwarding/settings': {
+      id: '/admin/forwarding/settings'
+      path: '/forwarding/settings'
+      fullPath: '/admin/forwarding/settings'
+      preLoaderRoute: typeof AdminForwardingSettingsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/forwarding/transactions': {
+      id: '/admin/forwarding/transactions'
+      path: '/forwarding/transactions'
+      fullPath: '/admin/forwarding/transactions'
+      preLoaderRoute: typeof AdminForwardingTransactionsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/forwarding/webhook-logs': {
+      id: '/admin/forwarding/webhook-logs'
+      path: '/forwarding/webhook-logs'
+      fullPath: '/admin/forwarding/webhook-logs'
+      preLoaderRoute: typeof AdminForwardingWebhookLogsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/forwarding/websites': {
+      id: '/admin/forwarding/websites'
+      path: '/forwarding/websites'
+      fullPath: '/admin/forwarding/websites'
+      preLoaderRoute: typeof AdminForwardingWebsitesRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/api/payment/forward': {
       id: '/api/payment/forward'
       path: '/api/payment/forward'
@@ -616,6 +732,12 @@ interface AdminRouteRouteChildren {
   AdminSiteRoute: typeof AdminSiteRoute
   AdminSupportRoute: typeof AdminSupportRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminForwardingIpnLogsRoute: typeof AdminForwardingIpnLogsRoute
+  AdminForwardingSettingsRoute: typeof AdminForwardingSettingsRoute
+  AdminForwardingTransactionsRoute: typeof AdminForwardingTransactionsRoute
+  AdminForwardingWebhookLogsRoute: typeof AdminForwardingWebhookLogsRoute
+  AdminForwardingWebsitesRoute: typeof AdminForwardingWebsitesRoute
+  AdminForwardingIndexRoute: typeof AdminForwardingIndexRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
@@ -629,6 +751,12 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminSiteRoute: AdminSiteRoute,
   AdminSupportRoute: AdminSupportRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminForwardingIpnLogsRoute: AdminForwardingIpnLogsRoute,
+  AdminForwardingSettingsRoute: AdminForwardingSettingsRoute,
+  AdminForwardingTransactionsRoute: AdminForwardingTransactionsRoute,
+  AdminForwardingWebhookLogsRoute: AdminForwardingWebhookLogsRoute,
+  AdminForwardingWebsitesRoute: AdminForwardingWebsitesRoute,
+  AdminForwardingIndexRoute: AdminForwardingIndexRoute,
 }
 
 const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(

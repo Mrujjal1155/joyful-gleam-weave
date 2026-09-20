@@ -37,6 +37,17 @@ const NAV_GROUPS = [
     ],
   },
   {
+    label: "EPS Payment Forwarding",
+    items: [
+      { to: "/admin/forwarding", label: "Overview", icon: Share2 },
+      { to: "/admin/forwarding/websites", label: "Connected Websites", icon: Globe2 },
+      { to: "/admin/forwarding/transactions", label: "Forwarded Transactions", icon: ArrowLeftRight },
+      { to: "/admin/forwarding/ipn-logs", label: "IPN Logs", icon: Inbox },
+      { to: "/admin/forwarding/webhook-logs", label: "Webhook Logs", icon: Webhook },
+      { to: "/admin/forwarding/settings", label: "Forwarding Settings", icon: SlidersHorizontal },
+    ],
+  },
+  {
     label: "Configuration",
     items: [
       { to: "/admin/site", label: "Website", icon: Globe },
