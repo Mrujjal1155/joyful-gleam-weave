@@ -595,6 +595,10 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       })),
       catalogueOk: apiOut.ok,
       catalogueError: apiOut.error,
+      qorixBalance: qorixBalance.ok
+        ? { balance: qorixBalance.balance!, currency: qorixBalance.currency }
+        : null,
+      qorixBalanceError: qorixBalance.ok ? null : (qorixBalance.error ?? "Could not load API balance"),
     };
   });
 
