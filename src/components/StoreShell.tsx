@@ -351,42 +351,6 @@ export function StoreShell({ children }: { children: ReactNode }) {
                       </span>
                     );
                   })}
-                  <Link
-                    to="/store"
-                    onClick={() => setMenuOpen(false)}
-                    className={cn(
-                      "block rounded-xl px-4 py-3 text-base font-semibold transition-all duration-200",
-                      pathname === "/reseller"
-                        ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
-                        : "text-primary hover:bg-primary hover:text-primary-foreground"
-                    )}
-                  >
-                    {t("Become a Reseller")}
-                  </Link>
-                  <Link
-                    to="/store"
-                    onClick={() => setMenuOpen(false)}
-                    className={cn(
-                      "block rounded-xl px-4 py-3 text-base font-semibold transition-all duration-200",
-                      pathname === "/reseller/panel"
-                        ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
-                        : "text-foreground hover:bg-primary/10 hover:text-primary"
-                    )}
-                  >
-                    {t("Reseller Panel")}
-                  </Link>
-                  <Link
-                    to="/store"
-                    onClick={() => setMenuOpen(false)}
-                    className={cn(
-                      "block rounded-xl px-4 py-3 text-base font-semibold transition-all duration-200",
-                      pathname === "/reseller/docs"
-                        ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
-                        : "text-foreground hover:bg-primary/10 hover:text-primary"
-                    )}
-                  >
-                    {t("API Documentation")}
-                  </Link>
                 </nav>
 
                 <div className="space-y-4 border-t border-border/60 p-4">
@@ -492,20 +456,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
             </div>
 
             <FooterColumn title={v("site_footer_quick_title")} links={links("site_footer_quick")} />
-            <div>
-              <FooterColumn title={v("site_footer_support_title")} links={links("site_footer_support")} />
-              <div className="mt-5 space-y-2 text-sm">
-                <Link to="/store" className="block font-medium text-primary hover:underline">
-                  {t("Apply as Reseller")}
-                </Link>
-                <Link to="/store" className="block text-muted-foreground hover:text-primary">
-                  {t("Reseller Panel Login")}
-                </Link>
-                <Link to="/store" className="block text-muted-foreground hover:text-primary">
-                  {t("API Documentation")}
-                </Link>
-              </div>
-            </div>
+            <FooterColumn title={v("site_footer_support_title")} links={links("site_footer_support")} />
 
             <div>
               <h2 className="text-base font-semibold text-foreground">{v("site_footer_contact_title")}</h2>
