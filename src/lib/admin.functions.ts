@@ -164,6 +164,8 @@ export type AdminProduct = {
   selling_price: number;
   /** Which checkout flow this product uses: "default" or "wizard". */
   order_theme: string;
+  /** Optional YouTube setup-guide link shown after delivery. Empty = hidden. */
+  guide_video_url: string | null;
 };
 
 export const listAdminProducts = createServerFn({ method: "GET" })
@@ -207,6 +209,7 @@ export const listAdminProducts = createServerFn({ method: "GET" })
         sort_order: o?.sort_order ?? null,
         selling_price: selling,
         order_theme: (o as { order_theme?: string } | undefined)?.order_theme ?? "default",
+        guide_video_url: (o as { guide_video_url?: string | null } | undefined)?.guide_video_url ?? null,
       };
     });
 
@@ -234,6 +237,7 @@ export const saveProductOverride = createServerFn({ method: "POST" })
         featured: z.boolean().optional(),
         sort_order: z.number().int().nullable().optional(),
         order_theme: z.enum(["default", "wizard"]).optional(),
+        guide_video_url: z.string().max(500).nullable().optional(),
       })
       .parse(input),
   )
@@ -252,6 +256,7 @@ export const saveProductOverride = createServerFn({ method: "POST" })
         featured: data.featured ?? false,
         sort_order: data.sort_order ?? null,
         order_theme: data.order_theme ?? "default",
+        guide_video_url: clean(data.guide_video_url),
       },
       { onConflict: "product_id" },
     );
@@ -292,6 +297,7 @@ export const saveProductOrder = createServerFn({ method: "POST" })
         featured: prev?.featured ?? false,
         sort_order: i.sort_order,
         order_theme: (prev as { order_theme?: string } | undefined)?.order_theme ?? "default",
+        guide_video_url: (prev as { guide_video_url?: string | null } | undefined)?.guide_video_url ?? null,
       };
     });
 
