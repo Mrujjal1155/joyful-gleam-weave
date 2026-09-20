@@ -117,3 +117,23 @@ export async function placeQorixOrder(input: {
   }
   return { ok: true as const, error: null, order: out["order"] as QorixOrder };
 }
+
+export async function getQorixBalance() {
+  const out = await qorixFetch("/balance");
+  const raw =
+    typeof out["balance"] === "number"
+      ? out["balance"]
+      : typeof out["amount"] === "number"
+        ? out["amount"]
+        : typeof out["available"] === "number"
+          ? out["available"]
+          : typeof (out["data"] as Record<string, unknown> | undefined)?.["balance"] === "number"
+            ? Number((out["data"] as Record<string, unknown>)["balance"])
+            : null;
+  return {
+    ok: out.ok === true && raw !== null,
+    error: typeof out.error === "string" ? out.error : raw === null ? "Balance not available" : null,
+    balance: raw,
+    currency: String(out["currency"] ?? out["currency_code"] ?? "USD"),
+  };
+}
