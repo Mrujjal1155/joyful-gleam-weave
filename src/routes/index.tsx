@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronDown, ChevronUp, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { listStorefront } from "@/lib/store.functions";
 import { StoreShell } from "@/components/StoreShell";
 import { CategoryIcon } from "@/components/CategoryIcon";
@@ -110,11 +110,23 @@ function CategorySection({
 }) {
   const t = useT();
   const [expanded, setExpanded] = useState(false);
+  const [limit, setLimit] = useState(6);
 
-  // Default visible count: fills roughly one row on each breakpoint without overcrowding.
-  const INITIAL_LIMIT = 6;
-  const hasMore = categories.length > INITIAL_LIMIT;
-  const displayed = expanded ? categories : categories.slice(0, INITIAL_LIMIT);
+  // Responsive default limit: desktop shows more cards so grid slots stay full.
+  useEffect(() => {
+    const update = () => {
+      const w = window.innerWidth;
+      if (w < 640) setLimit(4);
+      else if (w < 1024) setLimit(6);
+      else setLimit(9);
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
+  const hasMore = categories.length > limit;
+  const displayed = expanded ? categories : categories.slice(0, limit);
 
   return (
     <section className="mx-auto max-w-7xl px-4 pb-14">
@@ -160,7 +172,7 @@ function CategorySection({
             <p className="text-xs text-muted-foreground">
               {expanded
                 ? t("Hide extra categories")
-                : t("+{count} more", { count: categories.length - INITIAL_LIMIT })}
+                : t("+{count} more", { count: Math.max(0, categories.length - limit) })}
             </p>
           </button>
         )}
