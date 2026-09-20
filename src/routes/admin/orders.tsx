@@ -2,7 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
-import { listAdminOrders, updateOrder, type AdminOrder } from "@/lib/admin.functions";
+import {
+  listAdminOrders,
+  updateOrder,
+  retryOrderFulfillment,
+  manualDeliverOrder,
+  type AdminOrder,
+} from "@/lib/admin.functions";
 import { AdminShell, AdminPanel, money } from "@/components/AdminShell";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,7 +22,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Search } from "lucide-react";
+import { RefreshCw, Search, Send } from "lucide-react";
 
 export const Route = createFileRoute("/admin/orders")({
   head: () => ({
