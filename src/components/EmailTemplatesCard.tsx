@@ -42,8 +42,8 @@ export function EmailTemplatesCard() {
         )}
         <span>
           {cfg?.apiKeyConfigured
-            ? `Sending as ${cfg.from}`
-            : "Email sending key (RESEND_API_KEY) is not configured yet."}
+            ? `Sending as ${cfg.from} (key from ${cfg.apiKeySource === "admin" ? "admin panel" : "environment"})`
+            : "Add your Resend API key above and save to activate automatic emails."}
         </span>
       </div>
 
