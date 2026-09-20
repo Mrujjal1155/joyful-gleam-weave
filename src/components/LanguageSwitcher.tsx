@@ -1,4 +1,4 @@
-import { Check, Globe } from "lucide-react";
+import { Check, Globe, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CountryFlag } from "@/components/CountryFlag";
 import { LOCALES, useI18n } from "@/lib/i18n";
@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export function LanguageSwitcher({ className }: { className?: string }) {
-  const { locale, option, setLocale, t } = useI18n();
+  const { locale, option, setLocale, t, translating } = useI18n();
 
   return (
     <DropdownMenu>
@@ -23,7 +23,11 @@ export function LanguageSwitcher({ className }: { className?: string }) {
             className,
           )}
         >
-          <Globe className="h-3.5 w-3.5 text-muted-foreground" />
+          {translating ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+          ) : (
+            <Globe className="h-3.5 w-3.5 text-muted-foreground" />
+          )}
           <CountryFlag country={option.flag} className="h-3.5 w-5 shrink-0 rounded-[3px]" />
           <span className="uppercase">{option.code.split("-")[0]}</span>
         </button>

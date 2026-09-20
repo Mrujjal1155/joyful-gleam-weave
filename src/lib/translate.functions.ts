@@ -153,18 +153,27 @@ export const translateTexts = createServerFn({ method: "POST" })
     const missing = unique.filter((t) => !(t in map));
     if (missing.length === 0) return { map };
 
-    const translated = await aiTranslate(language, missing);
-    if (!translated) return { map };
+    /* Small parallel chunks keep the first visible translation fast. */
+    const CHUNK = 10;
+    const chunks: string[][] = [];
+    for (let i = 0; i < missing.length; i += CHUNK) chunks.push(missing.slice(i, i + CHUNK));
 
-    const inserts = missing.map((source, i) => ({
-      locale,
-      source_hash: hashOf(source),
-      source,
-      translated: translated[i] ?? source,
-    }));
-    for (const row of inserts) map[row.source] = row.translated;
+    const results = await Promise.all(chunks.map((c) => aiTranslate(language, c)));
 
-    await supabaseAdmin.from("translation_cache").upsert(inserts, { onConflict: "locale,source_hash" });
+    const inserts: { locale: string; source_hash: string; source: string; translated: string }[] = [];
+    results.forEach((translated, ci) => {
+      if (!translated) return;
+      chunks[ci]!.forEach((source, i) => {
+        const value = translated[i];
+        if (!value) return;
+        map[source] = value;
+        inserts.push({ locale, source_hash: hashOf(source), source, translated: value });
+      });
+    });
+
+    if (inserts.length) {
+      await supabaseAdmin.from("translation_cache").upsert(inserts, { onConflict: "locale,source_hash" });
+    }
 
     return { map };
   });
