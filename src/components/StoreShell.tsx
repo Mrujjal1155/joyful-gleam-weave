@@ -26,6 +26,10 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { SiteIcons } from "@/components/SiteIcons";
 import { supabase } from "@/integrations/supabase/client";
 import { ThemeToggle } from "@/components/theme";
+import epsDesktopDark from "@/assets/eps-footer-desktop-dark.png.asset.json";
+import epsDesktopLight from "@/assets/eps-footer-desktop-light.png.asset.json";
+import epsMobileDark from "@/assets/eps-footer-mobile-dark.png.asset.json";
+import epsMobileLight from "@/assets/eps-footer-mobile-light.png.asset.json";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { usePrefs, CURRENCIES, type Currency } from "@/lib/prefs";
 import { CountryFlag } from "@/components/CountryFlag";
@@ -50,7 +54,7 @@ import { useT } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useSiteContent } from "@/lib/use-site-content";
 import { useCart } from "@/lib/cart";
-import { siteContacts, sitePayments, type SiteLink } from "@/lib/site-content";
+import { siteContacts, type SiteLink } from "@/lib/site-content";
 import { Clock } from "lucide-react";
 
 function useSignedIn() {
@@ -213,7 +217,6 @@ export function StoreShell({ children }: { children: ReactNode }) {
 
   const nav = links("site_nav");
   const socials = links("site_socials");
-  const payments = sitePayments(site);
   const more = links("site_footer_categories_more")[0];
   const whatsapp = v("site_whatsapp");
   const brandLogo = v("site_brand_logo");
@@ -515,31 +518,41 @@ export function StoreShell({ children }: { children: ReactNode }) {
             </div>
           </div>
 
-          {payments.length ? (
-            <div className="mt-12 flex flex-wrap items-center justify-center gap-3 border-t border-border/60 pt-8">
-              <span className="mr-2 text-sm font-medium text-muted-foreground">{t(v("site_payments_label"))}</span>
-              {payments.map((p, i) =>
-                p.image ? (
-                  <span
-                    key={`${p.label}-${i}`}
-                    className="inline-flex h-9 min-w-[74px] items-center justify-center overflow-hidden rounded-md border border-border/70 px-2"
-                    style={{ backgroundColor: p.bg || undefined }}
-                    title={p.label}
-                  >
-                    <img src={p.image} alt={p.label} loading="lazy" className="max-h-6 w-auto object-contain" />
-                  </span>
-                ) : (
-                  <span
-                    key={`${p.label}-${i}`}
-                    className="inline-flex h-9 min-w-[74px] items-center justify-center rounded-md border border-border/70 px-3 text-[11px] font-bold tracking-wide"
-                    style={{ backgroundColor: p.bg || undefined, color: p.color || "#fff" }}
-                  >
-                    {p.label}
-                  </span>
-                ),
-              )}
-            </div>
-          ) : null}
+          <div className="mt-12 border-t border-border/60 pt-8">
+            <picture className="block md:hidden">
+              <source srcSet={epsMobileDark.url} media="(prefers-color-scheme: dark)" />
+              <img
+                src={epsMobileLight.url}
+                alt="Pay securely with EPS-supported cards, banks and mobile financial services"
+                loading="lazy"
+                decoding="async"
+                className="hidden h-auto w-full dark:block"
+              />
+              <img
+                src={epsMobileLight.url}
+                alt="Pay securely with EPS-supported cards, banks and mobile financial services"
+                loading="lazy"
+                decoding="async"
+                className="block h-auto w-full dark:hidden"
+              />
+            </picture>
+            <picture className="hidden md:block">
+              <img
+                src={epsDesktopDark.url}
+                alt="Pay securely with EPS-supported cards, banks and mobile financial services"
+                loading="lazy"
+                decoding="async"
+                className="hidden h-auto w-full dark:block"
+              />
+              <img
+                src={epsDesktopLight.url}
+                alt="Pay securely with EPS-supported cards, banks and mobile financial services"
+                loading="lazy"
+                decoding="async"
+                className="block h-auto w-full dark:hidden"
+              />
+            </picture>
+          </div>
 
           <div className="mt-8 border-t border-border/60 pt-6 text-center text-sm text-muted-foreground">
             {copyright}
