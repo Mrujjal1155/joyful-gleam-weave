@@ -110,13 +110,23 @@ function CategorySection({
 }) {
   const t = useT();
   const [expanded, setExpanded] = useState(false);
+  const [limit, setLimit] = useState(6);
 
-  // Default visible count: fills roughly one row on each breakpoint without overcrowding.
-  const INITIAL_LIMIT = 6;
-  const hasMore = categories.length > INITIAL_LIMIT;
-  const displayed = expanded ? categories : categories.slice(0, INITIAL_LIMIT);
+  // Responsive default limit so desktop shows more cards and avoids empty grid slots.
+  useState(() => {
+    const update = () => {
+      const w = window.innerWidth;
+      if (w < 640) setLimit(4);
+      else if (w < 1024) setLimit(6);
+      else setLimit(9);
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  });
 
-  return (
+  const hasMore = categories.length > limit;
+  const displayed = expanded ? categories : categories.slice(0, limit);
     <section className="mx-auto max-w-7xl px-4 pb-14">
       <div className="mb-4 flex items-center gap-3">
         <h2 className="text-xl font-bold tracking-tight">{t("Shop by category")}</h2>
