@@ -93,34 +93,36 @@ export function ProductCard({ product }: { product: StoreProduct }) {
           ) : null}
         </div>
 
-        <div className="mt-auto flex items-center gap-2">
-          <Button asChild size="sm" variant="secondary" className="flex-1 rounded-lg">
-            <Link to="/store/$id" params={{ id: product.id }} search={{ buy: false }}>
-              <Eye className="h-4 w-4" /> {t("View Details")}
-            </Link>
-          </Button>
-          <Button
-            size="sm"
-            variant="secondary"
-            className="shrink-0 rounded-lg"
-            aria-label={t("Add to cart")}
-            onClick={() => {
-              add({ id: product.id, name: product.name, price: product.price, image_url: product.image_url ?? null });
-              toast.success(t("Added to cart"));
-            }}
-          >
-            <ShoppingCart className="h-4 w-4" />
-          </Button>
-          <span
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold ${
-              auto ? "bg-success/15 text-success" : "bg-warning/15 text-warning"
-            }`}
-          >
-            <Zap className="h-3 w-3" /> {auto ? t("Instant") : t("Manual")}
-          </span>
-          <Button asChild size="sm" className="flex-1 rounded-lg">
+        <div className="mt-auto flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <Button asChild size="sm" variant="secondary" className="min-w-0 flex-1 rounded-lg">
+              <Link to="/store/$id" params={{ id: product.id }} search={{ buy: false }}>
+                <Eye className="h-4 w-4 shrink-0" /> <span className="truncate">{t("View Details")}</span>
+              </Link>
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="shrink-0 rounded-lg"
+              aria-label={t("Add to cart")}
+              onClick={() => {
+                add({ id: product.id, name: product.name, price: product.price, image_url: product.image_url ?? null });
+                toast.success(t("Added to cart"));
+              }}
+            >
+              <ShoppingCart className="h-4 w-4" />
+            </Button>
+            <span
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold ${
+                auto ? "bg-success/15 text-success" : "bg-warning/15 text-warning"
+              }`}
+            >
+              <Zap className="h-3 w-3" /> {auto ? t("Instant") : t("Manual")}
+            </span>
+          </div>
+          <Button asChild size="sm" className="w-full rounded-lg">
             <Link to="/store/$id" params={{ id: product.id }} search={{ buy: true }}>
-              <ShoppingCart className="h-4 w-4" /> {t("Buy Now")}
+              <ShoppingCart className="h-4 w-4 shrink-0" /> <span className="truncate">{t("Buy Now")}</span>
             </Link>
           </Button>
         </div>
