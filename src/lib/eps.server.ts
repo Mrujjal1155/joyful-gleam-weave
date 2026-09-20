@@ -22,6 +22,8 @@ export type EpsConfig = {
   storeId: string;
   /** AES-256 secret used to decrypt IPN payloads. */
   secretKey: string;
+  /** Configurable EPS transaction type (defaults to the working value, 1). */
+  transactionTypeId: number;
   /** BDT per 1 USD */
   rate: number;
 };
