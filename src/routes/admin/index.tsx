@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { getAdminOverview } from "@/lib/admin.functions";
 import { AdminShell, AdminPanel, money } from "@/components/AdminShell";
 import {
+  AlertTriangle,
   Boxes,
   CheckCircle2,
   DollarSign,
@@ -12,6 +13,7 @@ import {
   ReceiptText,
   ShoppingBag,
   TrendingUp,
+  Wallet,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/")({
