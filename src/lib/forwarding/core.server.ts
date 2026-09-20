@@ -347,7 +347,7 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
     return fail(503, "Payment gateway is not configured.");
   }
 
-  // Central Payment ID (GP-YYYYMMDD-XXXXXXXX) is generated here, server-side
+  // Central Payment ID (numeric, YYYYMMDDHHMMSS+3) is generated here, server-side
   // only, and is what EPS sees as merchantTransactionId. The website's own
   // order id stays stored separately in order_id.
   const mtx = existing?.central_payment_id ?? existing?.merchant_transaction_id ?? (await nextCentralPaymentId());

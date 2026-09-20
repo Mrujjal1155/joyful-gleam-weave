@@ -75,7 +75,7 @@ function TransactionsPage() {
             >
               <input
                 className="h-9 w-56 rounded-md border border-border bg-background px-2 text-sm"
-                placeholder="Search GP-… / order / EPS id"
+                placeholder="Search payment id / order / EPS id"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
               />
