@@ -728,6 +728,13 @@ export async function deliverWebhook(logId: string): Promise<{ ok: boolean; http
     })
     .eq("id", log.id);
 
+  if (log.transaction_id) {
+    await supabase
+      .from("eps_forwarding_transactions")
+      .update({ webhook_status: delivered ? "DELIVERED" : exhausted ? "FAILED" : "RETRYING" })
+      .eq("id", log.transaction_id);
+  }
+
   return { ok: delivered, ...(httpStatus ? { httpStatus } : {}) };
 }
 
