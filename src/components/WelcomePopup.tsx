@@ -4,6 +4,7 @@ import { useSiteContent } from "@/lib/use-site-content";
 import { parseLinks } from "@/lib/site-content";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 /** Groups line format: Label|https://link|iconImageUrl(optional)|Button text(optional) */
 type Group = { label: string; href: string; icon: string; cta: string };
@@ -30,6 +31,7 @@ function FallbackIcon({ label }: { label: string }) {
 }
 
 export function WelcomePopup() {
+  const t = useT();
   const { v } = useSiteContent();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -99,9 +101,9 @@ export function WelcomePopup() {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/12 text-primary">
               <Gift className="h-6 w-6" />
             </div>
-            <h2 className="text-xl font-extrabold tracking-tight">{v("site_popup_title")}</h2>
+            <h2 className="text-xl font-extrabold tracking-tight">{t(v("site_popup_title"))}</h2>
             {v("site_popup_message") ? (
-              <p className="text-sm text-muted-foreground">{v("site_popup_message")}</p>
+              <p className="text-sm text-muted-foreground">{t(v("site_popup_message"))}</p>
             ) : null}
           </div>
 
@@ -113,11 +115,11 @@ export function WelcomePopup() {
                 </code>
                 <Button size="sm" onClick={copy} className="shrink-0">
                   {copied ? <Check className="mr-1.5 h-4 w-4" /> : <Copy className="mr-1.5 h-4 w-4" />}
-                  {copied ? "Copied" : "Copy"}
+                  {copied ? t("Copied") : t("Copy")}
                 </Button>
               </div>
               {v("site_popup_coupon_note") ? (
-                <p className="text-center text-xs text-muted-foreground">{v("site_popup_coupon_note")}</p>
+                <p className="text-center text-xs text-muted-foreground">{t(v("site_popup_coupon_note"))}</p>
               ) : null}
             </div>
           ) : null}
@@ -126,7 +128,7 @@ export function WelcomePopup() {
             <div className="space-y-2">
               {v("site_popup_groups_title") ? (
                 <p className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  {v("site_popup_groups_title")}
+                  {t(v("site_popup_groups_title"))}
                 </p>
               ) : null}
               {groups.map((g, i) => (
@@ -147,9 +149,9 @@ export function WelcomePopup() {
                       <FallbackIcon label={g.label} />
                     )}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{g.label}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{t(g.label)}</span>
                   <span className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground">
-                    {g.cta || "Join now"}
+                    {g.cta ? t(g.cta) : t("Join now")}
                   </span>
                 </a>
               ))}
@@ -157,7 +159,7 @@ export function WelcomePopup() {
           ) : null}
 
           <Button variant="ghost" className="w-full" onClick={() => setOpen(false)}>
-            {v("site_popup_dismiss") || "Continue shopping"}
+            {v("site_popup_dismiss") ? t(v("site_popup_dismiss")) : t("Continue shopping")}
           </Button>
         </div>
       </div>

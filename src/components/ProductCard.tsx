@@ -62,14 +62,14 @@ export function ProductCard({ product }: { product: StoreProduct }) {
           )}
           {product.badge ? (
             <span className="rounded-full border border-border/70 bg-background/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-foreground backdrop-blur">
-              {product.badge}
+              {t(product.badge)}
             </span>
           ) : null}
         </div>
       </Link>
 
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="line-clamp-2 text-sm font-bold leading-snug">{product.name}</h3>
+        <h3 className="line-clamp-2 text-sm font-bold leading-snug">{t(product.name)}</h3>
 
         <div className="flex items-center gap-1 text-xs text-muted-foreground">
           {[0, 1, 2, 3, 4].map((i) => (

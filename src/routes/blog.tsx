@@ -51,7 +51,7 @@ const POSTS: Post[] = [
     body: [
       "OpenAI's newest flagship model pushes reasoning, coding and long-document work noticeably further than the previous generation. The biggest practical changes are a much larger context window, persistent memory across chats, and faster responses on the Plus tier.",
       "For most users the Plus plan remains the sweet spot: you get priority access to the flagship model, advanced voice, image tools and higher usage limits. The Pro tier only makes sense if you run heavy workloads all day — large codebases, long research sessions or team usage.",
-      "Our tip: if you mainly use ChatGPT for study, writing and light coding, Plus is more than enough. Grab it from our store at reseller pricing and it activates on your own email within minutes.",
+      "Our tip: if you mainly use ChatGPT for study, writing and light coding, Plus is more than enough. Grab it from our store at the best price and it activates on your own email within minutes.",
     ],
     featured: true,
   },
