@@ -348,7 +348,13 @@ function SitePage() {
                     {f.bool ? (
                       <div className="flex items-center justify-between rounded-lg border border-border/60 px-3 py-2">
                         <span className="text-sm text-muted-foreground">
-                          {values[f.key] === "1" ? "Store is closed for maintenance" : "Store is live"}
+                          {f.key === "site_popup_enabled"
+                            ? values[f.key] === "1"
+                              ? "Popup is showing on the website"
+                              : "Popup is hidden"
+                            : values[f.key] === "1"
+                              ? "Store is closed for maintenance"
+                              : "Store is live"}
                         </span>
                         <Switch
                           id={f.key}
@@ -356,7 +362,16 @@ function SitePage() {
                           onCheckedChange={(on) => {
                             const next = { ...values, [f.key]: on ? "1" : "0" };
                             setValues(next);
-                            void persist(next, on ? "Maintenance mode is on" : "Store is live again");
+                            void persist(
+                              next,
+                              f.key === "site_popup_enabled"
+                                ? on
+                                  ? "Popup is live"
+                                  : "Popup is hidden"
+                                : on
+                                  ? "Maintenance mode is on"
+                                  : "Store is live again"
+                            );
                           }}
                         />
                       </div>
