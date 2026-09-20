@@ -37,6 +37,8 @@ export function epsConfig(settings: Record<string, string>): EpsConfig {
   const secretKey = (settings["eps_secret_key"] || process.env["EPS_SECRET_KEY"] || "").trim();
   const base = (settings["eps_base"] || DEFAULT_BASE).trim().replace(/\/+$/, "");
   const rate = Number(settings["bdt_rate"] || 129) || 129;
+  const transactionTypeId =
+    Number(settings["eps_transaction_type_id"] || process.env["EPS_TRANSACTION_TYPE_ID"] || 1) || 1;
   const ready = !!(userName && password && hashKey && merchantId && storeId);
   return {
     enabled: ready && settings["eps_enabled"] !== "0",
@@ -47,6 +49,7 @@ export function epsConfig(settings: Record<string, string>): EpsConfig {
     merchantId,
     storeId,
     secretKey,
+    transactionTypeId,
     rate,
   };
 }
