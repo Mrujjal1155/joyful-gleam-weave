@@ -10,9 +10,25 @@ async function serve(request: Request) {
   const path = decodeURIComponent(url.pathname.replace(/^\/api\/public\/asset\//, ""));
   if (!path || path.includes("..")) return new Response("Not found", { status: 404 });
 
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin.storage.from("site-assets").download(path);
-  if (error || !data) return new Response("Not found", { status: 404 });
+  // Prefer the admin client, but fall back to the publishable client so branding
+  // images keep loading even when the service-role key is not configured.
+  let data: Blob | null = null;
+  const { supabaseServiceRoleKey } = await import("@/lib/supabase-env.server");
+  if (supabaseServiceRoleKey()) {
+    try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const res = await supabaseAdmin.storage.from("site-assets").download(path);
+      if (!res.error) data = res.data;
+    } catch {
+      data = null;
+    }
+  }
+  if (!data) {
+    const { publicDb } = await import("@/lib/public-db.server");
+    const res = await publicDb().storage.from("site-assets").download(path);
+    if (res.error || !res.data) return new Response("Not found", { status: 404 });
+    data = res.data;
+  }
 
   return new Response(data, {
     headers: {
