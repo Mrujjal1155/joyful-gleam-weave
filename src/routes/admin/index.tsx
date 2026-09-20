@@ -72,6 +72,9 @@ function OverviewPage() {
   const days = data?.days ?? [];
   const peak = Math.max(1, ...days.map((d) => d.revenue));
 
+  const balanceLow =
+    data?.qorixBalance && typeof data.qorixBalance.balance === "number" && data.qorixBalance.balance < 10;
+
   return (
     <AdminShell title="Dashboard" subtitle="Your reseller storefront at a glance">
       {isError && (
@@ -87,8 +90,39 @@ function OverviewPage() {
           Catalogue error: {data.catalogueError ?? "Could not reach the supplier API."}
         </div>
       )}
+      {data?.qorixBalanceError && (
+        <div className="mb-5 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
+          API balance alert: {data.qorixBalanceError}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+        <div
+          className={`admin-panel relative rounded-2xl p-4 lg:p-5 ${
+            balanceLow ? "border-destructive/60 bg-destructive/5" : ""
+          }`}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <p className="min-w-0 truncate text-sm text-muted-foreground">API balance</p>
+            <Wallet className={`size-4 shrink-0 ${balanceLow ? "text-destructive" : "text-primary"}`} />
+          </div>
+          <p className="mt-3 text-2xl font-extrabold tracking-tight tabular-nums lg:text-3xl">
+            {isLoading ? (
+              <span className="inline-block h-7 w-20 animate-pulse rounded bg-secondary" />
+            ) : data?.qorixBalance ? (
+              <span className={balanceLow ? "text-destructive" : ""}>
+                {money(data.qorixBalance.balance)}
+              </span>
+            ) : (
+              <span className="text-muted-foreground">—</span>
+            )}
+          </p>
+          <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+            {balanceLow && <AlertTriangle className="size-3 text-destructive" />}
+            {balanceLow ? "Balance is low — top up soon" : "Qorix supplier credit"}
+          </p>
+        </div>
+
         {stats.map((s) => (
           <div key={s.label} className="admin-panel rounded-2xl p-4 lg:p-5">
             <div className="flex items-start justify-between gap-2">
