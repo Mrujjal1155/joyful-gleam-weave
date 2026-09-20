@@ -98,3 +98,73 @@ function Landing() {
     </StoreShell>
   );
 }
+
+function CategorySection({
+  categories,
+  products,
+  countFor,
+}: {
+  categories: any[];
+  products: StoreProduct[];
+  countFor: (id: string) => number;
+}) {
+  const t = useT();
+  const [expanded, setExpanded] = useState(false);
+
+  // Default visible count: fills roughly one row on each breakpoint without overcrowding.
+  const INITIAL_LIMIT = 6;
+  const hasMore = categories.length > INITIAL_LIMIT;
+  const displayed = expanded ? categories : categories.slice(0, INITIAL_LIMIT);
+
+  return (
+    <section className="mx-auto max-w-7xl px-4 pb-14">
+      <div className="mb-4 flex items-center gap-3">
+        <h2 className="text-xl font-bold tracking-tight">{t("Shop by category")}</h2>
+        <span className="h-px flex-1 bg-border" />
+        <Link to="/store" className="text-sm text-primary hover:underline">
+          {t("All categories →")}
+        </Link>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {displayed.map((c: any) => (
+          <Link
+            key={c.id}
+            to="/store"
+            search={{ c: c.name }}
+            className="group rounded-2xl border border-border bg-card px-4 py-6 text-center transition-all hover:-translate-y-1 hover:border-primary/60 hover:card-glow"
+          >
+            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-primary/12 text-primary">
+              <CategoryIcon name={c.name} iconUrl={c.icon_url} />
+            </span>
+            <h3 className="mt-3 text-sm font-semibold group-hover:text-primary">{c.name}</h3>
+            <p className="text-xs text-muted-foreground">{countFor(c.id)} {t("products")}</p>
+          </Link>
+        ))}
+
+        {hasMore && (
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            className="group flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/50 px-4 py-6 text-center transition-all hover:border-primary/60 hover:bg-card"
+          >
+            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
+              {expanded ? (
+                <ChevronUp className="h-5 w-5" />
+              ) : (
+                <ChevronDown className="h-5 w-5" />
+              )}
+            </span>
+            <h3 className="mt-3 text-sm font-semibold group-hover:text-primary">
+              {expanded ? t("Show less") : t("More categories")}
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              {expanded
+                ? t("Hide extra categories")
+                : t("+{count} more", { count: categories.length - INITIAL_LIMIT })}
+            </p>
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
