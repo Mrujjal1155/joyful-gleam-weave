@@ -325,7 +325,7 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
     .maybeSingle();
   const existing = existingRow as TxRow | null;
   if (existing) {
-    if (existing.status === "PENDING" || existing.status === "PROCESSING") {
+    if (["PENDING", "INITIALIZED", "PROCESSING", "CUSTOMER_REDIRECTED"].includes(existing.status)) {
       if (existing.redirect_url) {
         await logApi({ endpoint, ip, statusCode: 200, websiteId: site.id, websiteCode, orderId });
         return {
@@ -335,6 +335,7 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
             success: true,
             duplicate: true,
             payment_id: existing.id,
+            central_payment_id: existing.central_payment_id ?? existing.merchant_transaction_id,
             order_id: existing.order_id,
             merchant_transaction_id: existing.merchant_transaction_id,
             amount: Number(existing.amount),
