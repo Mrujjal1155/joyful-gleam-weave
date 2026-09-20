@@ -621,6 +621,7 @@ export async function queueWebhook(transactionId: string, event: string) {
   const payload = {
     event,
     payment_id: tx.id,
+    central_payment_id: tx.central_payment_id ?? tx.merchant_transaction_id,
     order_id: tx.order_id,
     website_code: tx.website_code,
     merchant_transaction_id: tx.merchant_transaction_id,
