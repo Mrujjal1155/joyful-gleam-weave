@@ -73,6 +73,7 @@ function OrdersPage() {
 
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<OrderRow | null>(null);
+  const [confirmOrder, setConfirmOrder] = useState<OrderRow | null>(null);
 
   const rows = data ?? [];
   const filtered = useMemo(() => {
@@ -152,7 +153,7 @@ function OrdersPage() {
                           Details
                         </Button>
                         {s(r, "status") === "pending" && (
-                          <Button size="sm" variant="outline" onClick={() => void setStatus(r, "paid")}>
+                          <Button size="sm" variant="outline" onClick={() => setConfirmOrder(r)}>
                             Mark paid
                           </Button>
                         )}
@@ -176,6 +177,38 @@ function OrdersPage() {
           }}
         />
       )}
+
+      <Dialog open={!!confirmOrder} onOpenChange={(o) => !o && setConfirmOrder(null)}>
+        <DialogContent className="admin-theme sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Mark this order as paid?</DialogTitle>
+            <DialogDescription>
+              {confirmOrder ? (
+                <>
+                  Order <span className="font-mono">{s(confirmOrder, "order_no")}</span> will be marked paid.
+                  {confirmOrder.customer_email ? (
+                    <> A confirmation email will be sent to {confirmOrder.customer_email}.</>
+                  ) : null}
+                </>
+              ) : null}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmOrder(null)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                const order = confirmOrder;
+                setConfirmOrder(null);
+                if (order) void setStatus(order, "paid");
+              }}
+            >
+              Yes, mark paid
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AdminShell>
   );
 }
