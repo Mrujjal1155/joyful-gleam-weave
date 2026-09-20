@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { TRANSLATIONS, type LocaleCode } from "@/lib/i18n-dictionaries";
+import { translateTexts } from "@/lib/translate.functions";
 
 export type { LocaleCode };
 
