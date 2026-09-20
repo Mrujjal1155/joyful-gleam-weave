@@ -2,7 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
-import { listAdminOrders, updateOrder, type AdminOrder } from "@/lib/admin.functions";
+import {
+  listAdminOrders,
+  updateOrder,
+  retryOrderFulfillment,
+  manualDeliverOrder,
+  type AdminOrder,
+} from "@/lib/admin.functions";
 import { AdminShell, AdminPanel, money } from "@/components/AdminShell";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,7 +22,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Search } from "lucide-react";
+import { RefreshCw, Search, Send } from "lucide-react";
 
 export const Route = createFileRoute("/admin/orders")({
   head: () => ({
@@ -165,11 +171,50 @@ function OrderDialog({
   onSaved: () => void;
 }) {
   const patch = useServerFn(updateOrder);
+  const retry = useServerFn(retryOrderFulfillment);
+  const deliver = useServerFn(manualDeliverOrder);
   const [status, setStatus] = useState<Status>((s(order, "status") || "pending") as Status);
   const [notes, setNotes] = useState(s(order, "notes"));
   const [saving, setSaving] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [manual, setManual] = useState("");
 
   const delivered = order.delivered_content;
+
+  async function retryApi() {
+    setRetrying(true);
+    try {
+      const out = await retry({ data: { order_no: s(order, "order_no") } });
+      if (out.ok) {
+        toast.success("Delivered from the supplier API");
+        onSaved();
+      } else {
+        toast.error(out.error ?? "Supplier could not deliver — try manual delivery");
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Retry failed");
+    } finally {
+      setRetrying(false);
+    }
+  }
+
+  async function sendManual() {
+    if (!manual.trim()) {
+      toast.error("Paste the credentials first");
+      return;
+    }
+    setSending(true);
+    try {
+      const out = await deliver({ data: { order_no: s(order, "order_no"), content: manual, send_email: true } });
+      toast.success(out.emailed ? "Delivered and emailed to the customer" : "Delivered (no customer email on file)");
+      onSaved();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not deliver");
+    } finally {
+      setSending(false);
+    }
+  }
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -197,6 +242,39 @@ function OrderDialog({
               </pre>
             </div>
           )}
+
+          <div className="space-y-3 rounded-lg border border-border/60 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="font-medium">Delivery</p>
+                <p className="text-xs text-muted-foreground">
+                  Retry the supplier API, or deliver manually when the API has no balance.
+                </p>
+              </div>
+              <Button size="sm" variant="outline" disabled={retrying} onClick={() => void retryApi()}>
+                <RefreshCw className={`mr-1.5 size-3.5 ${retrying ? "animate-spin" : ""}`} />
+                {retrying ? "Retrying…" : "Retry API delivery"}
+              </Button>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="o-manual">Manual delivery content</Label>
+              <Textarea
+                id="o-manual"
+                rows={5}
+                value={manual}
+                onChange={(e) => setManual(e.target.value)}
+                placeholder={"Email: user@example.com\nPassword: ••••••\nNote: do not change the password"}
+                className="font-mono text-xs"
+              />
+              <p className="text-xs text-muted-foreground">
+                Sending marks the order completed, emails the customer and shows it on the tracking page.
+              </p>
+            </div>
+            <Button size="sm" disabled={sending} onClick={() => void sendManual()}>
+              <Send className="mr-1.5 size-3.5" />
+              {sending ? "Sending…" : "Deliver & email customer"}
+            </Button>
+          </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="o-status">Status</Label>

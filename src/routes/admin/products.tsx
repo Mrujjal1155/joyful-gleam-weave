@@ -361,6 +361,7 @@ function EditDialog({
   const [orderTheme, setOrderTheme] = useState<"default" | "wizard">(
     product.order_theme === "wizard" ? "wizard" : "default",
   );
+  const [guideVideo, setGuideVideo] = useState(product.guide_video_url ?? "");
   const [saving, setSaving] = useState(false);
 
   const usd = priceBdt.trim() === "" ? null : Math.round((Number(priceBdt) / bdtRate) * 100) / 100;
@@ -384,6 +385,7 @@ function EditDialog({
           featured,
           sort_order: serial.trim() === "" || !Number.isFinite(Number(serial)) ? null : Math.round(Number(serial)),
           order_theme: orderTheme,
+          guide_video_url: guideVideo.trim() || null,
         },
       });
       toast.success("Product saved");
@@ -484,6 +486,19 @@ function EditDialog({
             >
               <ExternalLink className="h-3.5 w-3.5" /> Open the real checkout preview
             </a>
+          </div>
+          <div className="space-y-1.5 rounded-lg border border-border/60 px-3 py-3">
+            <Label htmlFor="p-guide">Setup guide video (YouTube link)</Label>
+            <Input
+              id="p-guide"
+              value={guideVideo}
+              placeholder="https://www.youtube.com/watch?v=…"
+              onChange={(e) => setGuideVideo(e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              Shown as a “Setup guide video” button under the delivered credentials. Leave empty to hide it
+              completely.
+            </p>
           </div>
           <div className="flex items-center justify-between rounded-lg border border-border/60 px-3 py-2">
             <Label htmlFor="p-hidden">Hide from the store</Label>
