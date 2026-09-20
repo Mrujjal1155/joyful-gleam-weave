@@ -16,6 +16,7 @@ import { I18nProvider } from "@/lib/i18n";
 import { PrefsProvider } from "@/lib/prefs";
 import { CartProvider } from "@/lib/cart";
 import { SiteIcons } from "@/components/SiteIcons";
+import { getSiteContent } from "@/lib/shop.functions";
 
 function NotFoundComponent() {
   return (
@@ -97,6 +98,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
   }),
+  loader: async ({ context }) => {
+    // Preload the editable site content so the header/footer render with the
+    // real menu on the very first paint (prevents the nav "blink").
+    await context.queryClient.ensureQueryData({
+      queryKey: ["site-content"],
+      queryFn: () => getSiteContent(),
+    });
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
