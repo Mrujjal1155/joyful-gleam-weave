@@ -42,6 +42,7 @@ export type TxRow = {
   website_id: string;
   website_code: string;
   order_id: string;
+  central_payment_id: string;
   merchant_transaction_id: string;
   eps_transaction_id: string | null;
   amount: number;
