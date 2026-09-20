@@ -520,9 +520,8 @@ export function StoreShell({ children }: { children: ReactNode }) {
 
           <div className="mt-12 border-t border-border/60 pt-8">
             <picture className="block md:hidden">
-              <source srcSet={epsMobileDark.url} media="(prefers-color-scheme: dark)" />
               <img
-                src={epsMobileLight.url}
+                src={epsMobileDark.url}
                 alt="Pay securely with EPS-supported cards, banks and mobile financial services"
                 loading="lazy"
                 decoding="async"
