@@ -35,13 +35,6 @@ const STATS = [
   { value: "24/7", label: "Support availability" },
 ];
 
-const ICONS: Record<string, typeof Zap> = {
-  genuine: BadgeCheck,
-  instant: Zap,
-  warranty: ShieldCheck,
-  support: HeartHandshake,
-};
-
 function AboutPage() {
   const { v, site } = useSiteContent();
   const brand = v("site_brand_name") || "Lovable Credit";
