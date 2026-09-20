@@ -137,7 +137,7 @@ export function AccountShell({
   }
 
   return (
-    <div className="flex min-h-screen bg-muted/30 text-foreground">
+    <div className="flex min-h-dvh bg-muted/30 text-foreground">
       <aside className="hidden w-64 shrink-0 border-r border-border bg-card lg:block">
         <SidebarContent tab={tab} onTab={onTab} brandLogo={brandLogo} brandName={brandName} />
       </aside>
