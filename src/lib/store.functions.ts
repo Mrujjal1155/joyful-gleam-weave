@@ -216,15 +216,29 @@ export const getStorePayInfo = createServerFn({ method: "GET" }).handler(async (
     instructions: cfg["pay_instructions"] || "",
     binance_pay_enabled: binanceActive && on(cfg["binance_enable_payid"]),
     crypto_enabled: binanceActive && on(cfg["binance_enable_crypto"]),
-    eps_enabled:
-      on(cfg["eps_enabled"], false) &&
-      !!(
-        (cfg["eps_username"] || process.env["EPS_USERNAME"]) &&
-        (cfg["eps_merchant_id"] || process.env["EPS_MERCHANT_ID"]) &&
-        (cfg["eps_store_id"] || process.env["EPS_STORE_ID"])
-      ),
+    eps_enabled: await epsReady(),
   };
 });
+
+/**
+ * EPS readiness is decided server-side: the credential keys are hidden from the
+ * anon policy, so we read them with the admin client and only return a boolean.
+ */
+async function epsReady(): Promise<boolean> {
+  try {
+    const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
+    const s = await loadPaymentSettings();
+    if (!on(s["eps_enabled"], false)) return false;
+    return !!(
+      (s["eps_username"] || process.env["EPS_USERNAME"]) &&
+      (s["eps_merchant_id"] || process.env["EPS_MERCHANT_ID"]) &&
+      (s["eps_store_id"] || process.env["EPS_STORE_ID"])
+    );
+  } catch {
+    return false;
+  }
+}
+
 
 /* ─── coupons ─────────────────────────────────────────────── */
 
