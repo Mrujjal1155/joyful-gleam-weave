@@ -9,7 +9,7 @@ import {
   checkCoupon,
   getStorePayInfo,
   placeWebsiteOrder,
-  startPaykoriCheckout,
+  startEpsCheckout,
   type StoreProduct,
 } from "@/lib/store.functions";
 import { StoreShell } from "@/components/StoreShell";
@@ -20,7 +20,7 @@ import { Label } from "@/components/ui/label";
 import { usePrefs } from "@/lib/prefs";
 
 const METHODS = [
-  { id: "paykori", label: "bKash / Nagad / Rocket", hint: "Pay Kori gateway", icon: Wallet },
+  { id: "eps", label: "কার্ড / বিকাশ / নগদ / রকেট", hint: "EPS সিকিউর গেটওয়ে", icon: Wallet },
   { id: "binance", label: "Binance Pay", hint: "Pay ID transfer", icon: CreditCard },
   { id: "usdt_bep20", label: "USDT · BEP-20", hint: "BNB Smart Chain", icon: CreditCard },
   { id: "usdt_trc20", label: "USDT · TRC-20", hint: "Tron network", icon: CreditCard },
@@ -36,7 +36,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
   const navigate = useNavigate();
   const fetchPay = useServerFn(getStorePayInfo);
   const submit = useServerFn(placeWebsiteOrder);
-  const startPaykori = useServerFn(startPaykoriCheckout);
+  const startEps = useServerFn(startEpsCheckout);
   const verifyCoupon = useServerFn(checkCoupon);
   const { money } = usePrefs();
 
@@ -46,7 +46,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
   const [qty, setQty] = useState(Math.max(1, initialQty));
   const [email, setEmail] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
-  const [method, setMethod] = useState<string>("paykori");
+  const [method, setMethod] = useState<string>("eps");
   const [txid, setTxid] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(30 * 60);
   const [coupon, setCoupon] = useState("");
@@ -78,7 +78,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
       METHODS.filter((m) => {
         if (!pay) return true;
         if (m.id === "binance") return pay.binance_pay_enabled;
-        if (m.id === "paykori") return pay.paykori_enabled;
+        if (m.id === "eps") return pay.eps_enabled;
         return pay.crypto_enabled;
       }),
     [pay],
@@ -104,10 +104,10 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
   }, [qty]);
 
   const mmss = `${String(Math.floor(secondsLeft / 60)).padStart(2, "0")} : ${String(secondsLeft % 60).padStart(2, "0")}`;
-  const isPaykori = method === "paykori";
+  const isEps = method === "eps";
   const addressKey =
     method === "binance" ? "binance_pay_id" : method === "usdt_bep20" ? "usdt_bep20_address" : "usdt_trc20_address";
-  const address = isPaykori ? "" : String(pay?.[addressKey as keyof typeof pay] ?? "");
+  const address = isEps ? "" : String(pay?.[addressKey as keyof typeof pay] ?? "");
 
   const couponMut = useMutation({
     mutationFn: () => verifyCoupon({ data: { code: coupon, product_id: product.id, quantity: qty } }),
@@ -124,10 +124,10 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
     onError: (e: Error) => setCouponError(e.message),
   });
 
-  const paykoriMut = useMutation({
+  const epsMut = useMutation({
     mutationFn: () => {
       if (stockError) throw new Error(stockError);
-      return startPaykori({
+      return startEps({
         data: {
           product_id: product.id,
           quantity: qty,
@@ -409,11 +409,11 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                   <span className="h-2 w-2 rounded-full bg-success" /> অটো পেমেন্ট চালু
                 </p>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  {isPaykori
+                  {isEps
                     ? `${money(total)} পে করুন। সিকিউর পেমেন্ট পেজে রিডাইরেক্ট হবেন।`
                     : `নিচের ঠিকানায় ঠিক ${total.toFixed(2)} USDT পাঠান, তারপর ট্রানজেকশন আইডি দিন।`}
                 </p>
-                {!isPaykori && (
+                {!isEps && (
                   <p className="mt-2 break-all rounded-xl bg-muted/60 p-3 font-mono text-xs">
                     {address || "এখনো সেট করা হয়নি — সাপোর্টে যোগাযোগ করুন"}
                   </p>
@@ -422,10 +422,10 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
 
               <Button
                 className="wizard-gradient h-14 w-full rounded-full text-base font-bold text-white"
-                disabled={paykoriMut.isPending}
-                onClick={() => (isPaykori ? paykoriMut.mutate() : setStep(4))}
+                disabled={epsMut.isPending}
+                onClick={() => (isEps ? epsMut.mutate() : setStep(4))}
               >
-                {paykoriMut.isPending ? "পেমেন্ট খোলা হচ্ছে…" : "পেমেন্ট নিশ্চিত করুন"} <Zap className="h-4 w-4" />
+                {epsMut.isPending ? "পেমেন্ট খোলা হচ্ছে…" : "পেমেন্ট নিশ্চিত করুন"} <Zap className="h-4 w-4" />
               </Button>
             </div>
           )}

@@ -30,8 +30,8 @@ import { Route as OrderConfirmationRouteImport } from './routes/order.confirmati
 import { Route as StoreIndexRouteImport } from './routes/store.index'
 import { Route as StoreIdRouteImport } from './routes/store.$id'
 import { Route as ApiPublicAssetSplatRouteImport } from './routes/api/public/asset/$'
-import { Route as ApiPublicPaykoriReturnRouteImport } from './routes/api/public/paykori/return'
-import { Route as ApiPublicPaykoriWebhookRouteImport } from './routes/api/public/paykori/webhook'
+import { Route as ApiPublicEpsIpnRouteImport } from './routes/api/public/eps/ipn'
+import { Route as ApiPublicEpsReturnRouteImport } from './routes/api/public/eps/return'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -138,14 +138,14 @@ const ApiPublicAssetSplatRoute = ApiPublicAssetSplatRouteImport.update({
   path: '/api/public/asset/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicPaykoriReturnRoute = ApiPublicPaykoriReturnRouteImport.update({
-  id: '/api/public/paykori/return',
-  path: '/api/public/paykori/return',
+const ApiPublicEpsIpnRoute = ApiPublicEpsIpnRouteImport.update({
+  id: '/api/public/eps/ipn',
+  path: '/api/public/eps/ipn',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicPaykoriWebhookRoute = ApiPublicPaykoriWebhookRouteImport.update({
-  id: '/api/public/paykori/webhook',
-  path: '/api/public/paykori/webhook',
+const ApiPublicEpsReturnRoute = ApiPublicEpsReturnRouteImport.update({
+  id: '/api/public/eps/return',
+  path: '/api/public/eps/return',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -171,8 +171,8 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/store/': typeof StoreIndexRoute
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
-  '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
-  '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
+  '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
+  '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -195,8 +195,8 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/store': typeof StoreIndexRoute
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
-  '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
-  '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
+  '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
+  '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -221,8 +221,8 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/store/': typeof StoreIndexRoute
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
-  '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
-  '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
+  '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
+  '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -248,8 +248,8 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/store/'
     | '/api/public/asset/$'
-    | '/api/public/paykori/return'
-    | '/api/public/paykori/webhook'
+    | '/api/public/eps/ipn'
+    | '/api/public/eps/return'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -272,8 +272,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/store'
     | '/api/public/asset/$'
-    | '/api/public/paykori/return'
-    | '/api/public/paykori/webhook'
+    | '/api/public/eps/ipn'
+    | '/api/public/eps/return'
   id:
     | '__root__'
     | '/'
@@ -297,8 +297,8 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/store/'
     | '/api/public/asset/$'
-    | '/api/public/paykori/return'
-    | '/api/public/paykori/webhook'
+    | '/api/public/eps/ipn'
+    | '/api/public/eps/return'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -313,8 +313,8 @@ export interface RootRouteChildren {
   StoreIdRoute: typeof StoreIdRoute
   StoreIndexRoute: typeof StoreIndexRoute
   ApiPublicAssetSplatRoute: typeof ApiPublicAssetSplatRoute
-  ApiPublicPaykoriReturnRoute: typeof ApiPublicPaykoriReturnRoute
-  ApiPublicPaykoriWebhookRoute: typeof ApiPublicPaykoriWebhookRoute
+  ApiPublicEpsIpnRoute: typeof ApiPublicEpsIpnRoute
+  ApiPublicEpsReturnRoute: typeof ApiPublicEpsReturnRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -466,18 +466,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAssetSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/paykori/return': {
-      id: '/api/public/paykori/return'
-      path: '/api/public/paykori/return'
-      fullPath: '/api/public/paykori/return'
-      preLoaderRoute: typeof ApiPublicPaykoriReturnRouteImport
+    '/api/public/eps/ipn': {
+      id: '/api/public/eps/ipn'
+      path: '/api/public/eps/ipn'
+      fullPath: '/api/public/eps/ipn'
+      preLoaderRoute: typeof ApiPublicEpsIpnRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/paykori/webhook': {
-      id: '/api/public/paykori/webhook'
-      path: '/api/public/paykori/webhook'
-      fullPath: '/api/public/paykori/webhook'
-      preLoaderRoute: typeof ApiPublicPaykoriWebhookRouteImport
+    '/api/public/eps/return': {
+      id: '/api/public/eps/return'
+      path: '/api/public/eps/return'
+      fullPath: '/api/public/eps/return'
+      preLoaderRoute: typeof ApiPublicEpsReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -525,8 +525,8 @@ const rootRouteChildren: RootRouteChildren = {
   StoreIdRoute: StoreIdRoute,
   StoreIndexRoute: StoreIndexRoute,
   ApiPublicAssetSplatRoute: ApiPublicAssetSplatRoute,
-  ApiPublicPaykoriReturnRoute: ApiPublicPaykoriReturnRoute,
-  ApiPublicPaykoriWebhookRoute: ApiPublicPaykoriWebhookRoute,
+  ApiPublicEpsIpnRoute: ApiPublicEpsIpnRoute,
+  ApiPublicEpsReturnRoute: ApiPublicEpsReturnRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

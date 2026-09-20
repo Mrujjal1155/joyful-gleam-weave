@@ -184,7 +184,10 @@ const PAY_KEYS = [
   "binance_status",
   "binance_enable_payid",
   "binance_enable_crypto",
-  "paykori_enabled",
+  "eps_enabled",
+  "eps_username",
+  "eps_merchant_id",
+  "eps_store_id",
   "pay_instructions",
   "support_contact",
 ];
@@ -213,7 +216,13 @@ export const getStorePayInfo = createServerFn({ method: "GET" }).handler(async (
     instructions: cfg["pay_instructions"] || "",
     binance_pay_enabled: binanceActive && on(cfg["binance_enable_payid"]),
     crypto_enabled: binanceActive && on(cfg["binance_enable_crypto"]),
-    paykori_enabled: on(cfg["paykori_enabled"], false) || !!process.env["PAYKORI_API_KEY"],
+    eps_enabled:
+      on(cfg["eps_enabled"], false) &&
+      !!(
+        (cfg["eps_username"] || process.env["EPS_USERNAME"]) &&
+        (cfg["eps_merchant_id"] || process.env["EPS_MERCHANT_ID"]) &&
+        (cfg["eps_store_id"] || process.env["EPS_STORE_ID"])
+      ),
   };
 });
 
@@ -393,42 +402,46 @@ async function priceAndCreateOrder(data: z.infer<typeof orderInput> & { payment_
   return { orderNo, product, total, supabaseAdmin };
 }
 
-/** Start a Pay Kori (bKash / Nagad / Rocket) hosted checkout for one product. */
-export const startPaykoriCheckout = createServerFn({ method: "POST" })
+/** Start an EPS (card / bKash / Nagad / Rocket) hosted checkout for one product. */
+export const startEpsCheckout = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => orderInput.parse(input))
   .handler(async ({ data }) => {
-    const { paykoriConfig, createPayment, usdToBdt } = await import("@/lib/paykori.server");
+    const { epsConfig, initializePayment, usdToBdt, newMerchantTransactionId } = await import("@/lib/eps.server");
     const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
-    const cfg = paykoriConfig(await loadPaymentSettings());
+    const cfg = epsConfig(await loadPaymentSettings());
     if (!cfg.enabled) {
-      return { ok: false as const, error: "bKash / Nagad / Rocket payments are not enabled yet.", url: null, order_no: null };
+      return { ok: false as const, error: "Online payment is not enabled yet.", url: null, order_no: null };
     }
 
-    const { orderNo, total, supabaseAdmin } = await priceAndCreateOrder({
+    const merchantTransactionId = newMerchantTransactionId();
+
+    const { orderNo, product, total, supabaseAdmin } = await priceAndCreateOrder({
       ...data,
-      payment_method: "paykori",
-      txid: "",
+      payment_method: "eps",
+      txid: merchantTransactionId,
     });
 
     const { siteBaseUrl } = await import("@/lib/email/resend.server");
     const base = siteBaseUrl();
-    const query = `order=${encodeURIComponent(orderNo)}&email=${encodeURIComponent(data.customer_email)}`;
+    const query = `order=${encodeURIComponent(orderNo)}&email=${encodeURIComponent(data.customer_email)}&mtx=${encodeURIComponent(merchantTransactionId)}`;
 
-    const created = await createPayment(cfg, {
+    const created = await initializePayment(cfg, {
+      orderNo,
+      merchantTransactionId,
       amountBdt: usdToBdt(total, cfg.rate),
-      successUrl: `${base}/api/public/paykori/return?${query}`,
-      cancelUrl: `${base}/api/public/paykori/return?${query}&cancel=1`,
-      orderId: orderNo,
-      email: data.customer_email,
+      successUrl: `${base}/api/public/eps/return?${query}`,
+      failUrl: `${base}/api/public/eps/return?${query}&fail=1`,
+      cancelUrl: `${base}/api/public/eps/return?${query}&cancel=1`,
+      customerName: data.customer_name,
+      customerEmail: data.customer_email,
+      customerPhone: data.whatsapp,
+      productName: product.name,
+      noOfItem: data.quantity,
     });
 
     if (!created.ok) {
       await supabaseAdmin.from("orders").update({ notes: created.error }).eq("order_no", orderNo);
       return { ok: false as const, error: created.error, url: null, order_no: orderNo };
-    }
-
-    if (created.transactionId) {
-      await supabaseAdmin.from("orders").update({ txid: created.transactionId }).eq("order_no", orderNo);
     }
 
     return { ok: true as const, error: null, url: created.url, order_no: orderNo };

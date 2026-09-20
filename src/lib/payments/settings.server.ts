@@ -12,9 +12,14 @@ const KEYS = [
   "usdt_trc20",
   "dollar_rate",
   "bdt_rate",
-  "paykori_enabled",
-  "paykori_base",
-  "paykori_methods",
+  "eps_enabled",
+  "eps_base",
+  "eps_username",
+  "eps_password",
+  "eps_hash_key",
+  "eps_merchant_id",
+  "eps_store_id",
+  "eps_secret_key",
   "pay_instructions",
 ];
 
@@ -27,7 +32,7 @@ export async function loadPaymentSettings(): Promise<PaymentSettings> {
   } catch (e) {
     console.error("[payments] settings load failed:", e);
   }
-  // bdt_rate drives Pay Kori BDT conversion; the admin field is called dollar_rate.
+  // bdt_rate drives EPS BDT conversion; the admin field is called dollar_rate.
   if (!out["bdt_rate"] && out["dollar_rate"]) out["bdt_rate"] = out["dollar_rate"];
   return out;
 }

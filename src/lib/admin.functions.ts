@@ -567,7 +567,7 @@ export const previewEmailTemplate = createServerFn({ method: "POST" })
           productName: "Netflix Premium — 1 Month (Private)",
           quantity: 2,
           total: 9.98,
-          paymentMethod: "paykori",
+          paymentMethod: "eps",
           txid: "9f31c4ab72e5",
           trackUrl,
         });

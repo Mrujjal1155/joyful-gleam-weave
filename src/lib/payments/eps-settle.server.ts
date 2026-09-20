@@ -1,0 +1,102 @@
+/**
+ * EPS settlement. Return URLs and IPN callbacks are only hints: the gateway
+ * itself is asked what happened (CheckMerchantTransactionStatus) before an
+ * order is ever marked paid, and one transaction can only settle one order.
+ */
+import { epsConfig, verifyTransaction, isPaid, bdtToUsd } from "@/lib/eps.server";
+import { loadPaymentSettings } from "@/lib/payments/settings.server";
+import { fulfilPaidOrder, type OrderRow } from "@/lib/payments/fulfil.server";
+
+export type SettleResult = {
+  ok: boolean;
+  status: "completed" | "paid" | "pending" | "error";
+  orderNo?: string | null;
+  email?: string | null;
+  error?: string;
+};
+
+export async function settleEpsTransaction(
+  ids: { merchantTransactionId?: string | null; epsTransactionId?: string | null },
+  orderNoHint?: string | null,
+): Promise<SettleResult> {
+  const cfg = epsConfig(await loadPaymentSettings());
+  if (!cfg.enabled) return { ok: false, status: "error", error: "EPS is not configured." };
+
+  const v = await verifyTransaction(cfg, ids);
+  if (!v.ok) return { ok: false, status: "pending", error: v.error ?? "Verification failed." };
+
+  const tx = (v.info.merchantTransactionId || ids.merchantTransactionId || v.info.epsTransactionId || "").trim();
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+  // Orders are matched by the merchant transaction id stored at checkout,
+  // falling back to the order number supplied in the callback.
+  let row: unknown = null;
+  if (tx) {
+    const { data } = await supabaseAdmin.from("orders").select("*").eq("txid", tx).maybeSingle();
+    row = data;
+  }
+  if (!row && orderNoHint) {
+    const { data } = await supabaseAdmin.from("orders").select("*").eq("order_no", orderNoHint).maybeSingle();
+    row = data;
+  }
+  if (!row) return { ok: false, status: "error", error: "Order not found.", orderNo: orderNoHint ?? null };
+
+  const order = row as OrderRow & { customer_email: string | null };
+  const orderNo = order.order_no;
+
+  if (order.status === "completed") {
+    return { ok: true, status: "completed", orderNo, email: order.customer_email };
+  }
+
+  if (!isPaid(v.info.status)) {
+    return {
+      ok: false,
+      status: "pending",
+      orderNo,
+      email: order.customer_email,
+      error: `Gateway status: ${v.info.status || "unknown"}`,
+    };
+  }
+
+  const paidUsd = bdtToUsd(v.info.amount, cfg.rate);
+  if (paidUsd + 0.5 < Number(order.total)) {
+    await supabaseAdmin
+      .from("orders")
+      .update({ notes: `EPS paid ${paidUsd} USD, expected ${order.total} USD.` })
+      .eq("order_no", orderNo);
+    return {
+      ok: false,
+      status: "pending",
+      orderNo,
+      email: order.customer_email,
+      error: "Paid amount is lower than the order total.",
+    };
+  }
+
+  // One transaction can only ever settle one order.
+  if (tx) {
+    const { data: used } = await supabaseAdmin
+      .from("orders")
+      .select("order_no")
+      .neq("order_no", orderNo)
+      .eq("txid", tx)
+      .limit(1);
+    if (Array.isArray(used) && used.length > 0) {
+      return { ok: false, status: "error", orderNo, error: "This transaction was already used." };
+    }
+  }
+
+  await supabaseAdmin
+    .from("orders")
+    .update({ txid: tx || order.txid, status: "paid", paid_at: new Date().toISOString() })
+    .eq("order_no", orderNo);
+
+  const done = await fulfilPaidOrder({ ...order, txid: tx || order.txid, status: "paid" });
+  return {
+    ok: done.ok,
+    status: done.status,
+    orderNo,
+    email: order.customer_email,
+    ...(done.ok ? {} : { error: (done as { error?: string }).error ?? "Fulfilment failed" }),
+  };
+}
