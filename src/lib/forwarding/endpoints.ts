@@ -8,10 +8,24 @@ export const FWD_CORS = {
   "Cache-Control": "no-store",
 };
 
+/**
+ * Retries webhook deliveries that are due. Runs opportunistically on public
+ * traffic so pending webhooks are not stuck waiting for an external scheduler.
+ */
+export async function sweepWebhookRetries() {
+  try {
+    const { processWebhookRetries } = await import("@/lib/forwarding/core.server");
+    await processWebhookRetries(5);
+  } catch (e) {
+    console.error("[forwarding] webhook sweep failed:", e);
+  }
+}
+
 export async function runForward(request: Request, endpoint: string) {
   try {
     const { handleForwardRequest } = await import("@/lib/forwarding/core.server");
     const result = await handleForwardRequest(request, endpoint);
+    void sweepWebhookRetries();
     return Response.json(result.body, { status: result.status, headers: FWD_CORS });
   } catch (e) {
     console.error("[forwarding] forward failed:", e);
