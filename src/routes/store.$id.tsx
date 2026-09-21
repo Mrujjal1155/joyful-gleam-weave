@@ -60,8 +60,6 @@ function ProductPage() {
   const { buy } = Route.useSearch();
   const navigate = useNavigate();
   const fetchProduct = useServerFn(getStoreProduct);
-  const fetchPay = useServerFn(getStorePayInfo);
-
 
   const { data: product } = useQuery({
     queryKey: ["store-product", id],
@@ -69,7 +67,6 @@ function ProductPage() {
     refetchInterval: 5_000,
     refetchIntervalInBackground: true,
   });
-  const { data: pay } = useQuery({ queryKey: ["store-pay"], queryFn: () => fetchPay() });
 
   const [qty, setQty] = useState(1);
   const { money, usd, currency } = usePrefs();
