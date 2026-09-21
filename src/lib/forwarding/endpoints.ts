@@ -137,6 +137,7 @@ export async function runIpnReceive(request: Request) {
         website_id: websiteId,
         error: fwd.error ?? null,
       });
+      void sweepWebhookRetries();
       return Response.json({ status: "OK", message: "IPN received and saved successfully" });
     }
 
