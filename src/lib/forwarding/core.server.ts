@@ -534,30 +534,35 @@ export async function settleForwardTransaction(
     return { handled: true, status: next, txId: tx.id };
   }
 
-  // Amount must match exactly by default. Any configured tolerance is logged.
+  // The customer may be charged a gateway fee on top of the order amount, so
+  // EPS reports a higher TotalAmount than what the store receives. Only an
+  // underpayment is a real mismatch; the store amount is preferred when EPS
+  // reports it.
   const expected = Number(tx.amount);
-  const diff = Math.abs(paidAmount - expected);
-  if (diff > settings.amountTolerance) {
+  const storeAmount = Number(v.info.storeAmount) || 0;
+  const effectivePaid = storeAmount > 0 ? storeAmount : paidAmount;
+  const shortfall = expected - Math.max(effectivePaid, paidAmount);
+  if (shortfall > settings.amountTolerance) {
     await supabase
       .from("eps_forwarding_transactions")
       .update({
         status: "VERIFICATION_FAILED",
         verification_status: "AMOUNT_MISMATCH",
         ...(fromIpn ? { ipn_status: "AMOUNT_MISMATCH" } : {}),
-        verified_amount: paidAmount,
+        verified_amount: effectivePaid,
         eps_transaction_id: v.info.epsTransactionId ?? tx.eps_transaction_id,
-        error: `Amount mismatch: paid ${paidAmount}, expected ${expected}`,
+        error: `Amount mismatch: paid ${effectivePaid}, expected ${expected}`,
       })
       .eq("id", tx.id);
     console.error(
-      `[forwarding] amount mismatch on ${tx.merchant_transaction_id}: paid ${paidAmount}, expected ${expected}`,
+      `[forwarding] amount mismatch on ${tx.merchant_transaction_id}: paid ${effectivePaid}, expected ${expected}`,
     );
     await queueWebhook(tx.id, "payment.failed");
     return { handled: true, status: "VERIFICATION_FAILED", error: "Amount mismatch", txId: tx.id };
   }
-  if (diff > 0) {
+  if (Math.abs(effectivePaid - expected) > 0) {
     console.warn(
-      `[forwarding] amount accepted within configured tolerance ${settings.amountTolerance} on ${tx.merchant_transaction_id}: paid ${paidAmount}, expected ${expected}`,
+      `[forwarding] amount accepted on ${tx.merchant_transaction_id}: paid ${effectivePaid} (total ${paidAmount}), expected ${expected}`,
     );
   }
 
