@@ -287,31 +287,18 @@ function ProductPage() {
               </Button>
             </div>
 
-            <p className="mt-4 text-center">
-              <span className="rounded-full bg-warning/15 px-3 py-1 text-xs font-semibold text-warning">
-                ⭐ {t("Recommended")}
-              </span>
-            </p>
-
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <Button asChild variant="outline" size="lg" className="rounded-xl border-success/50 text-success">
-                <a href={`https://t.me/${supportContact || "vibexAcademybd"}`} target="_blank" rel="noreferrer">
-                  <MessageCircle className="h-4 w-4" /> {t("Order on Support")}
-                </a>
-              </Button>
-              <Button asChild variant="outline" size="lg" className="rounded-xl border-primary/50 text-primary">
-                <a href={`https://t.me/${botUser || "QORIX3_bot"}?start=p_${id}`} target="_blank" rel="noreferrer">
-                  <Send className="h-4 w-4" /> {t("Order on Telegram")}
-                </a>
-              </Button>
-            </div>
-
-
-            <p className="mt-5 text-xs font-semibold">{t("We Accept:")}</p>
+            <p className="mt-5 text-xs font-semibold">{t("We accept:")}</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {["Binance Pay", "USDT BEP-20", "USDT TRC-20", "Bitcoin", "Bank Transfer"].map((m) => (
-                <span key={m} className="rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] font-semibold">
-                  {m}
+              {sitePayments(site).map((m) => (
+                <span
+                  key={m.label}
+                  className="rounded-lg border border-border/70 px-2.5 py-1 text-[11px] font-semibold"
+                  style={m.bg ? { backgroundColor: `${m.bg}18`, borderColor: `${m.bg}40`, color: m.color || m.bg } : undefined}
+                >
+                  {m.image ? (
+                    <img src={m.image} alt={m.label} className="mr-1 inline-block h-3 w-auto" />
+                  ) : null}
+                  {t(m.label)}
                 </span>
               ))}
             </div>
