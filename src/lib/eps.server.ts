@@ -188,6 +188,8 @@ export async function initializePayment(cfg: EpsConfig, input: EpsInitInput) {
 export type EpsVerify = {
   status: string;
   amount: number;
+  /** Amount credited to the store (total minus gateway fee), when EPS reports it. */
+  storeAmount: number;
   merchantTransactionId: string | null;
   epsTransactionId: string | null;
   financialEntity: string;

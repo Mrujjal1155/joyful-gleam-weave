@@ -385,7 +385,9 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
   // The callback URL is ALWAYS ours — external sites cannot supply one.
   const back = `${SITE_ORIGIN}/api/public/eps/forward-return?mtx=${encodeURIComponent(mtx)}`;
   const init = await initializePayment(cfg, {
-    orderNo: `${site.website_code}-${orderId}`.slice(0, 60),
+    // EPS always sees a plain, uniform order reference — never the source
+    // website code or the site's own order id.
+    orderNo: `Order${mtx}`,
     merchantTransactionId: mtx,
     amountBdt: Number(amount.toFixed(2)),
     successUrl: back,
