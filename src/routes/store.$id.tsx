@@ -284,7 +284,7 @@ function ProductPage() {
               </Button>
             </div>
 
-            <p className="mt-5 text-xs font-semibold">{t("We accept:")}</p>
+            <p className="mt-5 text-xs font-semibold">{t("We accept")}:</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {sitePayments(site).map((m) => (
                 <span
