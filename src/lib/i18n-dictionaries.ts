@@ -40,6 +40,9 @@ export const TRANSLATIONS: Record<string, Entry> = {
   Nagad: { "pt-BR": "Nagad", es: "Nagad", hi: "Nagad", ur: "Nagad", bn: "নগদ", ar: "Nagad" },
   bKash: { "pt-BR": "bKash", es: "bKash", hi: "bKash", ur: "bKash", bn: "বিকাশ", ar: "bKash" },
   Rocket: { "pt-BR": "Rocket", es: "Rocket", hi: "Rocket", ur: "Rocket", bn: "রকেট", ar: "Rocket" },
+  "Binance Pay": { "pt-BR": "Binance Pay", es: "Binance Pay", hi: "Binance Pay", ur: "Binance Pay", bn: "Binance Pay", ar: "Binance Pay" },
+  "USDT BEP-20": { "pt-BR": "USDT BEP-20", es: "USDT BEP-20", hi: "USDT BEP-20", ur: "USDT BEP-20", bn: "USDT BEP-20", ar: "USDT BEP-20" },
+  "USDT TRC-20": { "pt-BR": "USDT TRC-20", es: "USDT TRC-20", hi: "USDT TRC-20", ur: "USDT TRC-20", bn: "USDT TRC-20", ar: "USDT TRC-20" },
 
   /* ---------- home ---------- */
   "Shop by category": { "pt-BR": "Compre por categoria", es: "Compra por categoría", hi: "श्रेणी के अनुसार खरीदें", ur: "زمرے کے مطابق خریداری", bn: "ক্যাটাগরি অনুযায়ী কিনুন", ar: "تسوّق حسب الفئة" },
