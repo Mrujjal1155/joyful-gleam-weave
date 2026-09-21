@@ -11,7 +11,6 @@ import {
   Eye,
   Headphones,
   Link2 as LinkIcon,
-  MessageCircle,
   Minus,
   Plus,
   Send,
@@ -22,7 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 
-import { getStoreProduct, getStorePayInfo } from "@/lib/store.functions";
+import { getStoreProduct } from "@/lib/store.functions";
 import { ProductImage } from "@/components/ProductImage";
 import { useT } from "@/lib/i18n";
 import { StoreShell } from "@/components/StoreShell";
@@ -61,8 +60,6 @@ function ProductPage() {
   const { buy } = Route.useSearch();
   const navigate = useNavigate();
   const fetchProduct = useServerFn(getStoreProduct);
-  const fetchPay = useServerFn(getStorePayInfo);
-
 
   const { data: product } = useQuery({
     queryKey: ["store-product", id],
@@ -70,7 +67,6 @@ function ProductPage() {
     refetchInterval: 5_000,
     refetchIntervalInBackground: true,
   });
-  const { data: pay } = useQuery({ queryKey: ["store-pay"], queryFn: () => fetchPay() });
 
   const [qty, setQty] = useState(1);
   const { money, usd, currency } = usePrefs();
@@ -83,8 +79,6 @@ function ProductPage() {
   const sold = Number((product as any)?.sold ?? 0);
   const inStock = auto ? stock > 0 : true;
   const claimed = stock + sold > 0 ? Math.round((sold / (stock + sold)) * 100) : 0;
-  const botUser = "";
-  const supportContact = (pay?.["support_contact"] ?? "").replace(/^@/, "");
 
   const startCheckout = () => void navigate({ to: "/checkout", search: { id, qty, step: "details" } });
 
@@ -284,31 +278,20 @@ function ProductPage() {
               </Button>
             </div>
 
-            <p className="mt-4 text-center">
-              <span className="rounded-full bg-warning/15 px-3 py-1 text-xs font-semibold text-warning">
-                ⭐ {t("Recommended")}
-              </span>
-            </p>
-
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <Button asChild variant="outline" size="lg" className="rounded-xl border-success/50 text-success">
-                <a href={`https://t.me/${supportContact || "vibexAcademybd"}`} target="_blank" rel="noreferrer">
-                  <MessageCircle className="h-4 w-4" /> {t("Order on Support")}
-                </a>
-              </Button>
-              <Button asChild variant="outline" size="lg" className="rounded-xl border-primary/50 text-primary">
-                <a href={`https://t.me/${botUser || "QORIX3_bot"}?start=p_${id}`} target="_blank" rel="noreferrer">
-                  <Send className="h-4 w-4" /> {t("Order on Telegram")}
-                </a>
-              </Button>
-            </div>
-
-
-            <p className="mt-5 text-xs font-semibold">{t("We Accept:")}</p>
+            <p className="mt-5 text-xs font-semibold">{t("We accept")}:</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {["Binance Pay", "USDT BEP-20", "USDT TRC-20", "Bitcoin", "Bank Transfer"].map((m) => (
-                <span key={m} className="rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] font-semibold">
-                  {m}
+              {[
+                { label: "EPS", bg: "#1a4db8" },
+                { label: "Nagad", bg: "#f60" },
+                { label: "bKash", bg: "#e2136e" },
+                { label: "Rocket", bg: "#8c3494" },
+              ].map((m) => (
+                <span
+                  key={m.label}
+                  className="rounded-lg border px-2.5 py-1 text-[11px] font-semibold"
+                  style={{ backgroundColor: `${m.bg}18`, borderColor: `${m.bg}40`, color: m.bg }}
+                >
+                  {t(m.label)}
                 </span>
               ))}
             </div>

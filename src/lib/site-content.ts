@@ -36,7 +36,7 @@ export const SITE_DEFAULTS: Record<string, string> = {
 
   // Payment chips — one per line: Label|#bgColor|#textColor|imageURL(image optional)
   site_payments:
-    "bKash|#e2136e\nNagad|#f60\nBINANCE|#0b0e11|#f0b90b\nUddoktaPay|#00a8ff\nNOWPayments|#0b1b2b\nskrill|#862165\nRocket|#8c3494\nUBA|#111\neasypay|#f5820b\nUPI|#1b1b1b",
+    "EPS|#1a4db8\nNagad|#f60\nbKash|#e2136e\nRocket|#8c3494",
   site_payments_label: "We accept:",
 
   site_copyright: "© {year} lovableCredit.com. All rights reserved. Made with ❤️ in Bangladesh.",
