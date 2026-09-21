@@ -285,6 +285,9 @@ function ProductPage() {
                 { label: "Nagad", bg: "#f60" },
                 { label: "bKash", bg: "#e2136e" },
                 { label: "Rocket", bg: "#8c3494" },
+                { label: "Binance Pay", bg: "#f0b90b" },
+                { label: "USDT BEP-20", bg: "#26a17b" },
+                { label: "USDT TRC-20", bg: "#ff060a" },
               ].map((m) => (
                 <span
                   key={m.label}
