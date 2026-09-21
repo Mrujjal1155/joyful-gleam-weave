@@ -11,7 +11,6 @@ import {
   Eye,
   Headphones,
   Link2 as LinkIcon,
-  MessageCircle,
   Minus,
   Plus,
   Send,
