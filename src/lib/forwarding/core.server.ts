@@ -572,7 +572,7 @@ export async function settleForwardTransaction(
       status: "SUCCESS",
       verification_status: "VERIFIED",
       ...(fromIpn ? { ipn_status: "VERIFIED" } : {}),
-      verified_amount: paidAmount,
+      verified_amount: effectivePaid,
       eps_transaction_id: v.info.epsTransactionId ?? tx.eps_transaction_id,
       paid_at: new Date().toISOString(),
       error: null,
