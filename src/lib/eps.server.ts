@@ -188,6 +188,8 @@ export async function initializePayment(cfg: EpsConfig, input: EpsInitInput) {
 export type EpsVerify = {
   status: string;
   amount: number;
+  /** Amount credited to the store (total minus gateway fee), when EPS reports it. */
+  storeAmount: number;
   merchantTransactionId: string | null;
   epsTransactionId: string | null;
   financialEntity: string;
@@ -236,6 +238,7 @@ export async function verifyTransaction(
   const info: EpsVerify = {
     status: (pick(json, ["Status", "status"]) ?? "").toLowerCase(),
     amount: Number(pick(json, ["TotalAmount", "totalAmount"]) ?? 0) || 0,
+    storeAmount: Number(pick(json, ["StoreAmount", "storeAmount"]) ?? 0) || 0,
     merchantTransactionId: pick(json, ["MerchantTransactionId", "merchantTransactionId"]),
     epsTransactionId: pick(json, ["EpsTransactionId", "epsTransactionId", "EPSTransactionId"]),
     financialEntity: pick(json, ["FinancialEntity", "financialEntity"]) ?? "",
