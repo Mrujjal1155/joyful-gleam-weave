@@ -21,7 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 
-import { getStoreProduct, getStorePayInfo } from "@/lib/store.functions";
+import { getStoreProduct } from "@/lib/store.functions";
 import { ProductImage } from "@/components/ProductImage";
 import { useT } from "@/lib/i18n";
 import { StoreShell } from "@/components/StoreShell";
@@ -29,7 +29,6 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { usePrefs } from "@/lib/prefs";
 import { productionUrlFor } from "@/lib/site-url";
-import { useSiteContent } from "@/lib/use-site-content";
 
 
 
