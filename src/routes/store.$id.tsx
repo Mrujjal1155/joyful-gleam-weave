@@ -280,15 +280,17 @@ function ProductPage() {
 
             <p className="mt-5 text-xs font-semibold">{t("We accept")}:</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {sitePayments(site).map((m) => (
+              {[
+                { label: "EPS", bg: "#1a4db8" },
+                { label: "Nagad", bg: "#f60" },
+                { label: "bKash", bg: "#e2136e" },
+                { label: "Rocket", bg: "#8c3494" },
+              ].map((m) => (
                 <span
                   key={m.label}
-                  className="rounded-lg border border-border/70 px-2.5 py-1 text-[11px] font-semibold"
-                  style={m.bg ? { backgroundColor: `${m.bg}18`, borderColor: `${m.bg}40`, color: m.color || m.bg } : undefined}
+                  className="rounded-lg border px-2.5 py-1 text-[11px] font-semibold"
+                  style={{ backgroundColor: `${m.bg}18`, borderColor: `${m.bg}40`, color: m.bg }}
                 >
-                  {m.image ? (
-                    <img src={m.image} alt={m.label} className="mr-1 inline-block h-3 w-auto" />
-                  ) : null}
                   {t(m.label)}
                 </span>
               ))}
