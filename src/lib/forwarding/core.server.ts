@@ -706,7 +706,26 @@ export async function deliverWebhook(logId: string): Promise<{ ok: boolean; http
   }
 
   const delivered = httpStatus >= 200 && httpStatus < 300;
-  const exhausted = !delivered && attempt >= log.max_attempts;
+
+  // A webhook URL on our own domain can never be reached from this server
+  // (the request loops back into the same worker and times out, HTTP 522).
+  let selfTarget = false;
+  try {
+    selfTarget = new URL(log.url).host === new URL(SITE_ORIGIN).host;
+  } catch {
+    selfTarget = false;
+  }
+  if (!delivered && selfTarget) {
+    responseText =
+      "Webhook URL points to this same server, so it cannot be called from here. " +
+      "Register the connected website's own domain as the webhook URL.";
+  }
+
+  // Retrying only helps for temporary problems. A rejected request (4xx) or a
+  // self-pointing URL is permanent, so it is failed right away.
+  const permanent =
+    selfTarget || (httpStatus >= 400 && httpStatus < 500 && httpStatus !== 408 && httpStatus !== 429);
+  const exhausted = !delivered && (permanent || attempt >= log.max_attempts);
   // Backoff: 1m, 5m, 15m, 60m
   const delays = [60, 300, 900, 3600];
   const nextRetry = delivered || exhausted ? null : new Date(Date.now() + (delays[Math.min(attempt - 1, delays.length - 1)] ?? 3600) * 1000).toISOString();
