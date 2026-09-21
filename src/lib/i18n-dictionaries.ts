@@ -36,6 +36,10 @@ export const TRANSLATIONS: Record<string, Entry> = {
   "Quick Links": { "pt-BR": "Links rápidos", es: "Enlaces rápidos", hi: "त्वरित लिंक", ur: "فوری لنکس", bn: "কুইক লিংক", ar: "روابط سريعة" },
   Support: { "pt-BR": "Suporte", es: "Soporte", hi: "सहायता", ur: "سپورٹ", bn: "সাপোর্ট", ar: "الدعم" },
   "We accept": { "pt-BR": "Aceitamos", es: "Aceptamos", hi: "हम स्वीकार करते हैं", ur: "ہم قبول کرتے ہیں", bn: "আমরা গ্রহণ করি", ar: "نقبل" },
+  EPS: { "pt-BR": "EPS", es: "EPS", hi: "EPS", ur: "EPS", bn: "EPS", ar: "EPS" },
+  Nagad: { "pt-BR": "Nagad", es: "Nagad", hi: "Nagad", ur: "Nagad", bn: "নগদ", ar: "Nagad" },
+  bKash: { "pt-BR": "bKash", es: "bKash", hi: "bKash", ur: "bKash", bn: "বিকাশ", ar: "bKash" },
+  Rocket: { "pt-BR": "Rocket", es: "Rocket", hi: "Rocket", ur: "Rocket", bn: "রকেট", ar: "Rocket" },
 
   /* ---------- home ---------- */
   "Shop by category": { "pt-BR": "Compre por categoria", es: "Compra por categoría", hi: "श्रेणी के अनुसार खरीदें", ur: "زمرے کے مطابق خریداری", bn: "ক্যাটাগরি অনুযায়ী কিনুন", ar: "تسوّق حسب الفئة" },
