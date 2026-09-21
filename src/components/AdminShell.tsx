@@ -78,12 +78,51 @@ export function AdminShell({
   const queryClient = useQueryClient();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [orderAlerts, setOrderAlerts] = useState(0);
+  const [supportAlerts, setSupportAlerts] = useState(0);
   const { v } = useSiteContent();
   const brandLogo = v("site_brand_logo");
   const brandName = v("site_brand_name") || "lovableCredit.com";
 
   useEffect(() => {
     setCollapsed(localStorage.getItem("qorix-admin-rail") === "collapsed");
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadAlerts() {
+      const freshOrderCutoff = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+      const [ordersResult, ticketsResult] = await Promise.all([
+        supabase
+          .from("orders")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "pending")
+          .gte("created_at", freshOrderCutoff),
+        supabase
+          .from("support_tickets")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "open"),
+      ]);
+
+      if (!active) return;
+      if (!ordersResult.error) setOrderAlerts(ordersResult.count ?? 0);
+      if (!ticketsResult.error) setSupportAlerts(ticketsResult.count ?? 0);
+    }
+
+    void loadAlerts();
+    const channel = supabase
+      .channel("admin-navigation-alerts")
+      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => void loadAlerts())
+      .on("postgres_changes", { event: "*", schema: "public", table: "support_tickets" }, () => void loadAlerts())
+      .subscribe();
+
+    const timer = window.setInterval(() => void loadAlerts(), 60_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      void supabase.removeChannel(channel);
+    };
   }, []);
 
   function toggleRail() {
@@ -148,23 +187,43 @@ export function AdminShell({
                 {group.label}
               </p>
               {collapsed && <div className="my-2 hidden h-px bg-sidebar-border lg:block" />}
-              {group.items.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  activeOptions={{ exact: item.to === "/admin" }}
-                  title={item.label}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    "flex items-center justify-start gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                    collapsed && "lg:justify-center",
-                  )}
-                  activeProps={{ className: "admin-rail-active text-foreground hover:text-foreground" }}
-                >
-                  <item.icon className="size-[1.15rem] shrink-0" />
-                  <span className={labelCls}>{item.label}</span>
-                </Link>
-              ))}
+              {group.items.map((item) => {
+                const alertCount = item.to === "/admin/orders"
+                  ? orderAlerts
+                  : item.to === "/admin/support"
+                    ? supportAlerts
+                    : 0;
+                const alertLabel = alertCount > 99 ? "99+" : String(alertCount);
+
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    activeOptions={{ exact: item.to === "/admin" }}
+                    title={alertCount > 0 ? `${item.label}: ${alertCount} need attention` : item.label}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "relative flex items-center justify-start gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                      collapsed && "lg:justify-center",
+                    )}
+                    activeProps={{ className: "admin-rail-active text-foreground hover:text-foreground" }}
+                  >
+                    <item.icon className="size-[1.15rem] shrink-0" />
+                    <span className={labelCls}>{item.label}</span>
+                    {alertCount > 0 && (
+                      <span
+                        aria-label={`${alertCount} ${item.label.toLowerCase()} need attention`}
+                        className={cn(
+                          "ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 py-0.5 text-[0.65rem] font-extrabold leading-none text-destructive-foreground shadow-sm",
+                          collapsed && "lg:absolute lg:right-0.5 lg:top-0.5 lg:min-w-4 lg:px-1 lg:py-0.5 lg:text-[0.55rem]",
+                        )}
+                      >
+                        {alertLabel}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
             </div>
           ))}
         </nav>
