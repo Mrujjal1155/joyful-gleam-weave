@@ -57,7 +57,6 @@ export const Route = createFileRoute("/store/$id")({
 
 function ProductPage() {
   const t = useT();
-  const { site } = useSiteContent();
   const { id } = Route.useParams();
   const { buy } = Route.useSearch();
   const navigate = useNavigate();
