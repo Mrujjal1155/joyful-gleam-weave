@@ -84,6 +84,12 @@ export function ProductCard({ product }: { product: StoreProduct }) {
           {product.delivery_time ? t(product.delivery_time) : auto ? t("Instant delivery") : t("Manual delivery")}
         </p>
 
+        {auto ? (
+          <p className={`text-xs font-semibold ${stock > 0 ? "text-muted-foreground" : "text-destructive"}`}>
+            {stock > 0 ? t("Available: {n} units", { n: stock }) : t("Out of stock")}
+          </p>
+        ) : null}
+
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <span className="text-xl font-extrabold text-primary">{money(product.price)}</span>
           {product.old_price ? (
