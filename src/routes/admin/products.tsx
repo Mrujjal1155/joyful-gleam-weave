@@ -171,6 +171,9 @@ function ProductsPage() {
       subtitle="Supplier catalogue with your own names, images and prices"
       actions={
         <div className="flex flex-wrap items-center justify-end gap-2">
+          {lastSync ? (
+            <span className="hidden text-xs text-muted-foreground sm:inline">Last sync: {lastSync}</span>
+          ) : null}
           <Input
             className="w-20 shrink-0"
             placeholder={String(data?.margin ?? 50)}
@@ -180,6 +183,10 @@ function ProductsPage() {
           />
           <Button variant="outline" size="sm" onClick={saveMargin}>
             Save margin %
+          </Button>
+          <Button variant="outline" size="sm" onClick={runSync} disabled={syncing}>
+            <RefreshCw className={`mr-1 size-4 ${syncing ? "animate-spin" : ""}`} />
+            {syncing ? "Syncing…" : "Sync catalogue"}
           </Button>
           <Button size="sm" onClick={submitOrder} disabled={savingOrder || !Object.keys(order).length}>
             <ListOrdered className="mr-1 size-4" />
