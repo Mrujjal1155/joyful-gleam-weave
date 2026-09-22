@@ -362,22 +362,33 @@ function SupportPanel({ userId, email }: { userId: string; email: string }) {
           {tickets.length === 0 ? (
             <p className="text-sm text-muted-foreground">No tickets yet.</p>
           ) : (
-            tickets.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => { setActiveId(t.id); setCreating(false); }}
-                className={cn(
-                  "w-full rounded-xl border p-3 text-left transition-colors",
-                  activeId === t.id ? "border-primary bg-primary/10" : "border-border bg-secondary/30 hover:border-primary/50",
-                )}
-              >
-                <p className="truncate text-sm font-semibold">{t.subject}</p>
-                <p className="text-xs text-muted-foreground">
-                  {t.order_no ? `${t.order_no} · ` : ""}
-                  {t.status}
-                </p>
-              </button>
-            ))
+            tickets.map((t) => {
+              const linked = myOrders.find((o) => o.order_no === t.order_no);
+              const alert = !!linked && needsAttention(linked.status);
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => { setActiveId(t.id); setCreating(false); }}
+                  className={cn(
+                    "w-full rounded-xl border p-3 text-left transition-colors",
+                    activeId === t.id ? "border-primary bg-primary/10" : "border-border bg-secondary/30 hover:border-primary/50",
+                    alert && "border-destructive/60",
+                  )}
+                >
+                  <p className="flex items-center gap-2 truncate text-sm font-semibold">
+                    {alert ? <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-destructive" /> : null}
+                    <span className="truncate">{t.subject}</span>
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t.order_no ? `${t.order_no} · ` : ""}
+                    {t.status}
+                    {linked && needsAttention(linked.status)
+                      ? ` · ${isAwaitingPayment(linked.status, linked.created_at) ? `unpaid ${countdown(linked.created_at)}` : "payment failed"}`
+                      : ""}
+                  </p>
+                </button>
+              );
+            })
           )}
         </CardContent>
       </Card>
