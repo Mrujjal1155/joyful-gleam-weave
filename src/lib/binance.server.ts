@@ -97,16 +97,6 @@ async function signedGet(path: string, params: Record<string, string | number>, 
   return last ?? { ok: false as const, status: 0, error: "Binance API unreachable.", data: null };
 }
 
-/** Fetch (or create) the merchant's USDT deposit address for a network. */
-export async function getDepositAddress(network: string) {
-  const creds = await getCreds();
-  if (!creds) return { ok: false as const, error: "Binance API keys are not configured." };
-  const r = await signedGet("/sapi/v1/capital/deposit/address", { coin: "USDT", network }, creds);
-  if (!r.ok || !r.data?.address) {
-    return { ok: false as const, error: r.ok ? "No address returned by Binance." : String(r.error) };
-  }
-  return { ok: true as const, address: r.data.address as string, tag: (r.data.tag ?? "") as string };
-}
 
 export type MatchResult =
   | { ok: true; txId: string; amount: number }
