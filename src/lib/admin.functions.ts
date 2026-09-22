@@ -175,7 +175,7 @@ async function buildAdminCatalogue(userId: string, fresh: boolean) {
   const [{ data: overrides }, { data: settings }, out] = await Promise.all([
     db.from("product_overrides").select("*"),
     db.from("bot_settings").select("key, value").eq("key", "pricing_margin_percent").maybeSingle(),
-    listQorixProducts({}, { fresh }),
+    listQorixProducts({}, { reloadKey: fresh }),
   ]);
 
   const margin = Number(settings?.value ?? 50);
