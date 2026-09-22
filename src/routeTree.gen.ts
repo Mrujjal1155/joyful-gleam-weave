@@ -52,7 +52,6 @@ import { Route as ApiPublicEpsForwardReturnRouteImport } from './routes/api/publ
 import { Route as ApiPublicEpsIpnRouteImport } from './routes/api/public/eps/ipn'
 import { Route as ApiPublicEpsReturnRouteImport } from './routes/api/public/eps/return'
 import { Route as ApiPublicForwardingRetryRouteImport } from './routes/api/public/forwarding/retry'
-import { Route as ApiPublicOrdersRetryDeliveryRouteImport } from './routes/api/public/orders/retry-delivery'
 import { Route as ApiPublicPaymentForwardRouteImport } from './routes/api/public/payment/forward'
 
 const IndexRoute = IndexRouteImport.update({
@@ -274,12 +273,6 @@ const ApiPublicForwardingRetryRoute =
     path: '/api/public/forwarding/retry',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicOrdersRetryDeliveryRoute =
-  ApiPublicOrdersRetryDeliveryRouteImport.update({
-    id: '/api/public/orders/retry-delivery',
-    path: '/api/public/orders/retry-delivery',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPublicPaymentForwardRoute = ApiPublicPaymentForwardRouteImport.update({
   id: '/api/public/payment/forward',
   path: '/api/public/payment/forward',
@@ -330,7 +323,6 @@ export interface FileRoutesByFullPath {
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
   '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
   '/api/public/forwarding/retry': typeof ApiPublicForwardingRetryRoute
-  '/api/public/orders/retry-delivery': typeof ApiPublicOrdersRetryDeliveryRoute
   '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
 }
 export interface FileRoutesByTo {
@@ -376,7 +368,6 @@ export interface FileRoutesByTo {
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
   '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
   '/api/public/forwarding/retry': typeof ApiPublicForwardingRetryRoute
-  '/api/public/orders/retry-delivery': typeof ApiPublicOrdersRetryDeliveryRoute
   '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
 }
 export interface FileRoutesById {
@@ -424,7 +415,6 @@ export interface FileRoutesById {
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
   '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
   '/api/public/forwarding/retry': typeof ApiPublicForwardingRetryRoute
-  '/api/public/orders/retry-delivery': typeof ApiPublicOrdersRetryDeliveryRoute
   '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
 }
 export interface FileRouteTypes {
@@ -473,7 +463,6 @@ export interface FileRouteTypes {
     | '/api/public/eps/ipn'
     | '/api/public/eps/return'
     | '/api/public/forwarding/retry'
-    | '/api/public/orders/retry-delivery'
     | '/api/public/payment/forward'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -519,7 +508,6 @@ export interface FileRouteTypes {
     | '/api/public/eps/ipn'
     | '/api/public/eps/return'
     | '/api/public/forwarding/retry'
-    | '/api/public/orders/retry-delivery'
     | '/api/public/payment/forward'
   id:
     | '__root__'
@@ -566,7 +554,6 @@ export interface FileRouteTypes {
     | '/api/public/eps/ipn'
     | '/api/public/eps/return'
     | '/api/public/forwarding/retry'
-    | '/api/public/orders/retry-delivery'
     | '/api/public/payment/forward'
   fileRoutesById: FileRoutesById
 }
@@ -598,7 +585,6 @@ export interface RootRouteChildren {
   ApiPublicEpsIpnRoute: typeof ApiPublicEpsIpnRoute
   ApiPublicEpsReturnRoute: typeof ApiPublicEpsReturnRoute
   ApiPublicForwardingRetryRoute: typeof ApiPublicForwardingRetryRoute
-  ApiPublicOrdersRetryDeliveryRoute: typeof ApiPublicOrdersRetryDeliveryRoute
   ApiPublicPaymentForwardRoute: typeof ApiPublicPaymentForwardRoute
 }
 
@@ -905,13 +891,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicForwardingRetryRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/orders/retry-delivery': {
-      id: '/api/public/orders/retry-delivery'
-      path: '/api/public/orders/retry-delivery'
-      fullPath: '/api/public/orders/retry-delivery'
-      preLoaderRoute: typeof ApiPublicOrdersRetryDeliveryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/payment/forward': {
       id: '/api/public/payment/forward'
       path: '/api/public/payment/forward'
@@ -992,7 +971,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicEpsIpnRoute: ApiPublicEpsIpnRoute,
   ApiPublicEpsReturnRoute: ApiPublicEpsReturnRoute,
   ApiPublicForwardingRetryRoute: ApiPublicForwardingRetryRoute,
-  ApiPublicOrdersRetryDeliveryRoute: ApiPublicOrdersRetryDeliveryRoute,
   ApiPublicPaymentForwardRoute: ApiPublicPaymentForwardRoute,
 }
 export const routeTree = rootRouteImport
