@@ -108,6 +108,35 @@ function CartCheckoutPage() {
     /\S+@\S+\.\S+/.test(email) &&
     (active?.id === "eps" || txid.trim().length > 5);
 
+  // Fire Meta InitiateCheckout once for the whole cart.
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (!items.length || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    metaEvent("InitiateCheckout", {
+      content_ids: items.map((i) => i.id),
+      value: subtotal,
+      currency: "USD",
+      num_items: items.reduce((n, i) => n + i.qty, 0),
+    });
+  }, [items, subtotal]);
+
+  // Fire Meta Purchase once after a successful cart payment.
+  const purchaseTracked = useRef(false);
+  useEffect(() => {
+    if (!done || !done.length || purchaseTracked.current) return;
+    const snap = cartSnapshotRef.current;
+    if (!snap) return;
+    purchaseTracked.current = true;
+    metaEvent("Purchase", {
+      content_ids: snap.ids,
+      value: snap.value,
+      currency: "USD",
+      num_items: snap.qty,
+      order_number: done.join(", "),
+    });
+  }, [done]);
+
   if (done) {
     return (
       <StoreShell>
