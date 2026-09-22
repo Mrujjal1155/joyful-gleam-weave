@@ -60,7 +60,7 @@ function ProductsPage() {
     queryKey: ["admin-products"],
     queryFn: () => fetchProducts(),
     // Keeps supplier prices, stock and new products flowing in automatically.
-    refetchInterval: 30_000,
+    refetchInterval: 15_000,
     refetchIntervalInBackground: true,
     refetchOnWindowFocus: true,
   });
