@@ -74,19 +74,29 @@ export async function verifyQorixKey(key: string): Promise<{ ok: boolean; messag
   }
 }
 
-export async function qorixFetch(path: string, init: RequestInit = {}): Promise<QorixResult> {
+export async function qorixFetch(
+  path: string,
+  init: RequestInit = {},
+  opts: { fresh?: boolean } = {},
+): Promise<QorixResult> {
   const base = qorixApiBase();
+  if (opts.fresh) clearQorixKeyCache();
   const key = await qorixKey();
   if (!key) {
     console.error("[Qorix] Missing API key (admin setting or QORIX_KEY binding).");
     return { ok: false, error: "The product catalogue is temporarily unavailable (missing API key)." };
   }
   try {
-    const res = await fetch(base + path, {
+    const url = opts.fresh
+      ? base + path + (path.includes("?") ? "&" : "?") + `_ts=${Date.now()}`
+      : base + path;
+    const res = await fetch(url, {
       ...init,
+      ...(opts.fresh ? { cache: "no-store" as RequestCache } : {}),
       headers: {
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
+        ...(opts.fresh ? { "Cache-Control": "no-cache" } : {}),
         ...(init.headers ?? {}),
       },
     });
@@ -111,11 +121,14 @@ export async function qorixFetch(path: string, init: RequestInit = {}): Promise<
   }
 }
 
-export async function listQorixProducts(input: { search?: string; category_id?: string } = {}) {
+export async function listQorixProducts(
+  input: { search?: string; category_id?: string } = {},
+  opts: { fresh?: boolean } = {},
+) {
   const params = new URLSearchParams({ channel: "website" });
   if (input.search) params.set("search", input.search);
   if (input.category_id) params.set("category_id", input.category_id);
-  const out = await qorixFetch(`/products?${params.toString()}`);
+  const out = await qorixFetch(`/products?${params.toString()}`, {}, opts);
   return {
     ok: out.ok === true,
     error: typeof out.error === "string" ? out.error : null,
