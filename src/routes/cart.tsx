@@ -19,6 +19,7 @@ export const Route = createFileRoute("/cart")({
       { property: "og:description", content: "Review saved products and check out securely." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, follow" },
     ],
     links: [{ rel: "canonical", href: productionUrlFor("/cart") }],
   }),
