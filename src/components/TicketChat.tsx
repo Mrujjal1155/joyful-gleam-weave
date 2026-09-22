@@ -27,6 +27,50 @@ function fileToBase64(file: File) {
   });
 }
 
+/**
+ * Ticket attachments are private: the stored path is exchanged for a
+ * short-lived signed link that only the ticket owner or an admin can obtain.
+ */
+function Attachment({ url }: { url: string }) {
+  const sign = useServerFn(signSupportImage);
+  const isPrivate = url.includes("/asset/support/");
+  const [src, setSrc] = useState<string | null>(isPrivate ? null : url);
+
+  useEffect(() => {
+    if (!isPrivate) {
+      setSrc(url);
+      return;
+    }
+    let active = true;
+    setSrc(null);
+    sign({ data: { url } })
+      .then((r) => {
+        if (active) setSrc(r.url);
+      })
+      .catch(() => {
+        if (active) setSrc(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [url, isPrivate, sign]);
+
+  if (!src) {
+    return <p className="text-[11px] opacity-70">📎 Attachment</p>;
+  }
+  return (
+    <a href={src} target="_blank" rel="noreferrer" className="block">
+      <img
+        src={src}
+        alt="Attachment"
+        loading="lazy"
+        decoding="async"
+        className="max-h-56 w-full rounded-xl border border-border/40 object-contain"
+      />
+    </a>
+  );
+}
+
 export function TicketChat({
   ticketId,
   userId,
