@@ -33,21 +33,83 @@ import { productionUrlFor } from "@/lib/site-url";
 
 
 export const Route = createFileRoute("/store/$id")({
-  head: ({ params }) => ({
-    meta: [
-      { title: "Product — Lovable Credit" },
-      {
-        name: "description",
-        content: "Review the product, pay with Binance Pay or USDT and submit your transaction ID to complete the order.",
-      },
-      { property: "og:title", content: "Product — Lovable Credit" },
-      { property: "og:description", content: "Secure crypto checkout for premium digital products." },
+  loader: async ({ params }) => {
+    try {
+      return { product: await getStoreProduct({ data: { id: params.id } }) };
+    } catch {
+      return { product: null };
+    }
+  },
+  head: ({ params, loaderData }) => {
+    const p = loaderData?.product ?? null;
+    const url = productionUrlFor(`/store/${params.id}`);
+    const name = p?.name ?? "Product";
+    const title = `${name} — Buy at the best price | Lovable Credit`;
+    const desc = (
+      (p?.description ? plainRich(p.description) : "") ||
+      `Buy ${name} at the best price with instant automatic delivery. Pay with bKash, Nagad, Rocket, card, Binance Pay or USDT.`
+    )
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 300);
+    const image = p?.image_url && /^https:\/\//.test(p.image_url) ? p.image_url : null;
+
+    const meta: Record<string, string>[] = [
+      { title },
+      { name: "description", content: desc },
+      { property: "og:title", content: title },
+      { property: "og:description", content: desc },
       { property: "og:type", content: "product" },
-      { name: "twitter:card", content: "summary" },
-      { property: "og:url", content: productionUrlFor(`/store/${params.id}`) },
-    ],
-    links: [{ rel: "canonical", href: productionUrlFor(`/store/${params.id}`) }],
-  }),
+      { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
+      { property: "og:url", content: url },
+    ];
+    if (image) {
+      meta.push({ property: "og:image", content: image });
+      meta.push({ name: "twitter:image", content: image });
+    }
+
+    const scripts = p
+      ? [
+          {
+            type: "application/ld+json",
+            children: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Product",
+                  name: p.name,
+                  description: desc,
+                  ...(image ? { image: [image] } : {}),
+                  sku: p.id,
+                  brand: { "@type": "Brand", name: p.name },
+                  offers: {
+                    "@type": "Offer",
+                    url,
+                    priceCurrency: "USD",
+                    price: Number(p.price ?? 0).toFixed(2),
+                    availability:
+                      p.delivery_type === "auto" && Number((p as any).stock ?? 0) <= 0
+                        ? "https://schema.org/OutOfStock"
+                        : "https://schema.org/InStock",
+                    seller: { "@id": "https://lovablecredit.com/#organization" },
+                  },
+                },
+                {
+                  "@type": "BreadcrumbList",
+                  itemListElement: [
+                    { "@type": "ListItem", position: 1, name: "Home", item: productionUrlFor("/") },
+                    { "@type": "ListItem", position: 2, name: "Products", item: productionUrlFor("/store") },
+                    { "@type": "ListItem", position: 3, name: p.name, item: url },
+                  ],
+                },
+              ],
+            }),
+          },
+        ]
+      : [];
+
+    return { meta, links: [{ rel: "canonical", href: url }], scripts };
+  },
   validateSearch: (search: Record<string, unknown>) => ({
     buy: search["buy"] === true || search["buy"] === "true" || search["buy"] === "1",
   }),

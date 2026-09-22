@@ -29,6 +29,27 @@ export const Route = createFileRoute("/store/")({
       { property: "og:url", content: productionUrlFor("/store") },
     ],
     links: [{ rel: "canonical", href: productionUrlFor("/store") }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "All Products — Lovable Credit",
+          url: productionUrlFor("/store"),
+          description:
+            "Browse AI tools, creative apps, VPN, streaming and productivity subscriptions with instant delivery.",
+          isPartOf: { "@id": "https://lovablecredit.com/#website" },
+          breadcrumb: {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: productionUrlFor("/") },
+              { "@type": "ListItem", position: 2, name: "Products", item: productionUrlFor("/store") },
+            ],
+          },
+        }),
+      },
+    ],
   }),
   component: StorePage,
 });

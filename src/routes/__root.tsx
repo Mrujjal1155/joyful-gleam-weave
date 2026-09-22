@@ -97,6 +97,59 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": "https://lovablecredit.com/#organization",
+              name: "Lovable Credit",
+              url: "https://lovablecredit.com/",
+              logo: "https://lovablecredit.com/favicon.png",
+              description:
+                "Premium digital subscriptions — AI tools, VPN, creative and productivity apps — delivered instantly.",
+              sameAs: ["https://t.me/vibexAcademybd"],
+              contactPoint: [
+                {
+                  "@type": "ContactPoint",
+                  contactType: "customer support",
+                  availableLanguage: ["en", "bn"],
+                  url: "https://t.me/vibexAcademybd",
+                },
+              ],
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://lovablecredit.com/#website",
+              url: "https://lovablecredit.com/",
+              name: "Lovable Credit",
+              publisher: { "@id": "https://lovablecredit.com/#organization" },
+              inLanguage: "en",
+              potentialAction: {
+                "@type": "SearchAction",
+                target: {
+                  "@type": "EntryPoint",
+                  urlTemplate: "https://lovablecredit.com/store?q={search_term_string}",
+                },
+                "query-input": "required name=search_term_string",
+              },
+            },
+            {
+              "@type": "OnlineStore",
+              "@id": "https://lovablecredit.com/#store",
+              name: "Lovable Credit",
+              url: "https://lovablecredit.com/store",
+              parentOrganization: { "@id": "https://lovablecredit.com/#organization" },
+              paymentAccepted: "bKash, Nagad, Rocket, Card, Binance Pay, USDT BEP-20, USDT TRC-20",
+              currenciesAccepted: "BDT, USD",
+            },
+          ],
+        }),
+      },
+    ],
   }),
   loader: async ({ context }) => {
     // Preload the editable site content so the header/footer render with the
