@@ -18,5 +18,5 @@ Manual steps for the owner:
 - [ ] Add RESEND_API_KEY so delivery emails actually send
 - [ ] Enable "Leaked password protection" in Supabase
 
-- [ ] Product stock/quantity must match supplier API exactly (admin + storefront)
-- [ ] Pending orders expire after 30 minutes -> failed; red mark on order button + support ticket until failed
+- [x] Product stock/quantity must match supplier API exactly (admin + storefront)
+- [x] Pending orders expire after 30 minutes -> failed; red mark on order button + support ticket until failed
