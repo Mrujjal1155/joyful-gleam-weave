@@ -8,7 +8,11 @@ import { createFileRoute } from "@tanstack/react-router";
 async function serve(request: Request) {
   const url = new URL(request.url);
   const path = decodeURIComponent(url.pathname.replace(/^\/api\/public\/asset\//, ""));
-  if (!path || path.includes("..")) return new Response("Not found", { status: 404 });
+  // Only flat branding files are public. Anything in a folder (support ticket
+  // attachments in particular) stays private and needs a signed link.
+  if (!path || path.includes("..") || path.includes("/")) {
+    return new Response("Not found", { status: 404 });
+  }
 
   // Prefer the admin client, but fall back to the publishable client so branding
   // images keep loading even when the service-role key is not configured.
