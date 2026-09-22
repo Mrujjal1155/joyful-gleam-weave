@@ -53,7 +53,14 @@ function ProductsPage() {
   const saveSettings = useServerFn(saveBotSettings);
   const saveOrder = useServerFn(saveProductOrder);
 
-  const { data, isLoading } = useQuery({ queryKey: ["admin-products"], queryFn: () => fetchProducts() });
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin-products"],
+    queryFn: () => fetchProducts(),
+    // Keeps supplier prices, stock and new products flowing in automatically.
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
+  });
   const { data: rates } = useQuery({ queryKey: ["currency-rates"], queryFn: () => listCurrencyRates() });
 
   const bdtRate = Number(rates?.find((r) => r.code === "BDT")?.rate ?? 0) || 122;
