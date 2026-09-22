@@ -36,10 +36,6 @@ export async function getCreds(): Promise<BinanceCreds | null> {
   return { apiKey, secretKey };
 }
 
-/** True when keys are stored (without revealing them). */
-export async function hasStoredCreds() {
-  return (await getCreds()) !== null;
-}
 
 /** Validate a key pair without persisting it. */
 export async function validateCreds(creds: BinanceCreds) {
