@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -35,6 +35,7 @@ import { usePrefs } from "@/lib/prefs";
 import { productionUrlFor } from "@/lib/site-url";
 import epsCheckoutBanner from "@/assets/eps-checkout-banner.png.asset.json";
 import { useT } from "@/lib/i18n";
+import { metaEvent } from "@/components/MetaPixel";
 
 const STEPS = ["details", "pay", "confirm"] as const;
 type Step = (typeof STEPS)[number];
