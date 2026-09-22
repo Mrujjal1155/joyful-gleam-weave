@@ -379,6 +379,8 @@ export const listAdminOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<AdminOrder[]> => {
     const db = await assertAdmin(context.userId);
+    const { expireStaleOrders } = await import("@/lib/orders-expiry.server");
+    await expireStaleOrders();
     const { data } = await db
       .from("orders")
       .select("*")
