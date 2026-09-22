@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { ImagePlus, Loader2, Send, X } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
-import { uploadSupportImage } from "@/lib/support.functions";
+import { signSupportImage, uploadSupportImage } from "@/lib/support.functions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
