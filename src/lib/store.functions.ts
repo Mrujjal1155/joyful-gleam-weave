@@ -695,6 +695,17 @@ export const getOrderConfirmation = createServerFn({ method: "GET" })
     z.object({ order_no: z.string().min(1), email: z.string().email() }).parse(input),
   )
   .handler(async ({ data }) => {
+    // Throttle guessing: a real customer opens their order a few times, not 20x/min.
+    const { allow, callerKey } = await import("@/lib/rate-limit.server");
+    if (!allow(callerKey("order-lookup"), 20, 60_000)) {
+      return {
+        ok: false as const,
+        error: "Too many attempts. Please wait a minute and try again.",
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        order: null as any,
+      };
+    }
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("orders")
