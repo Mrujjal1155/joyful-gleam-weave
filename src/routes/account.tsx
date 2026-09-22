@@ -207,8 +207,23 @@ function MyOrders() {
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="text-sm font-bold text-primary">${o.total.toFixed(2)}</span>
-                      <span className="rounded-full bg-primary/15 px-3 py-1 text-[11px] font-bold uppercase text-primary">
-                        {formatStatus(o.status)}
+                      {needsAttention(o.status) ? (
+                        <span className="relative flex h-2.5 w-2.5" aria-label="Needs attention">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive opacity-75" />
+                          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-destructive" />
+                        </span>
+                      ) : null}
+                      <span
+                        className={cn(
+                          "rounded-full px-3 py-1 text-[11px] font-bold uppercase",
+                          needsAttention(o.status)
+                            ? "bg-destructive/15 text-destructive"
+                            : "bg-primary/15 text-primary",
+                        )}
+                      >
+                        {isAwaitingPayment(o.status, o.created_at)
+                          ? `Pay in ${countdown(o.created_at)}`
+                          : formatStatus(o.status)}
                       </span>
                       <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
                     </div>
