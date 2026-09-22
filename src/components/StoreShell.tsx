@@ -62,7 +62,10 @@ import { WelcomePopup } from "@/components/WelcomePopup";
 function useSignedIn() {
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setSignedIn(!!data.session))
+      .catch(() => {});
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => setSignedIn(!!session));
     return () => sub.subscription.unsubscribe();
   }, []);

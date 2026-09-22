@@ -39,7 +39,10 @@ function AdminSupportPage() {
   }
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? ""));
+    supabase.auth
+      .getUser()
+      .then(({ data }) => setUserId(data.user?.id ?? ""))
+      .catch(() => {});
     void load();
     const channel = supabase
       .channel("admin-tickets")
