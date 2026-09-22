@@ -121,6 +121,41 @@ export async function qorixFetch(
   }
 }
 
+/**
+ * The supplier's list endpoint reports a stale/rounded stock figure, so real
+ * stock is taken from each product's own detail endpoint and cached briefly.
+ */
+const STOCK_TTL_MS = 60_000;
+const stockCache = new Map<string, { stock: number; at: number }>();
+
+async function hydrateStock(products: QorixProduct[], force = false): Promise<QorixProduct[]> {
+  const now = Date.now();
+  const stale = products.filter((p) => {
+    const hit = stockCache.get(p.id);
+    return force || !hit || now - hit.at > STOCK_TTL_MS;
+  });
+
+  const CONCURRENCY = 25;
+  for (let i = 0; i < stale.length; i += CONCURRENCY) {
+    const batch = stale.slice(i, i + CONCURRENCY);
+    await Promise.all(
+      batch.map(async (p) => {
+        const out = await qorixFetch(`/products/${encodeURIComponent(p.id)}`, {}, { fresh: true });
+        const detail = out["product"] as QorixProduct | undefined;
+        if (detail && typeof detail.stock === "number") {
+          stockCache.set(p.id, { stock: detail.stock, at: Date.now() });
+        }
+      }),
+    );
+  }
+
+  return products.map((p) => {
+    const hit = stockCache.get(p.id);
+    if (!hit) return p;
+    return { ...p, stock: hit.stock, in_stock: hit.stock > 0 };
+  });
+}
+
 export async function listQorixProducts(
   input: { search?: string; category_id?: string } = {},
   opts: { fresh?: boolean; reloadKey?: boolean } = {},
@@ -130,13 +165,16 @@ export async function listQorixProducts(
   if (input.category_id) params.set("category_id", input.category_id);
   // Stock changes constantly upstream, so product reads never use a cached copy.
   const out = await qorixFetch(`/products?${params.toString()}`, {}, { ...opts, fresh: true });
+  const products = (out["products"] as QorixProduct[] | undefined) ?? [];
+  const ok = out.ok === true;
   return {
-    ok: out.ok === true,
+    ok,
     error: typeof out.error === "string" ? out.error : null,
     categories: (out["categories"] as QorixCategory[] | undefined) ?? [],
-    products: (out["products"] as QorixProduct[] | undefined) ?? [],
+    products: ok ? await hydrateStock(products, opts.reloadKey === true) : products,
   };
 }
+
 
 export async function getQorixProduct(id: string) {
   const out = await qorixFetch(`/products/${encodeURIComponent(id)}`, {}, { fresh: true });
