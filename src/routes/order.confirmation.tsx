@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useRef } from "react";
 import { CheckCircle2, Copy } from "lucide-react";
 import { getOrderConfirmation } from "@/lib/store.functions";
 import { StoreShell } from "@/components/StoreShell";
