@@ -1,10 +1,9 @@
+import { ORDER_WINDOW_MS } from "@/lib/order-window";
+
 /**
  * Unpaid orders stay payable for 30 minutes. After that the order is marked
- * `failed` so the customer can start a fresh one and stock isn't held hostage.
+ * `failed` so the customer can start a fresh one.
  */
-export const ORDER_WINDOW_MS = 30 * 60 * 1000;
-
-/** Marks every pending order older than the window as failed. Safe to call often. */
 export async function expireStaleOrders(orderNo?: string) {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -19,11 +18,4 @@ export async function expireStaleOrders(orderNo?: string) {
   } catch {
     /* expiry is best-effort; never block a read */
   }
-}
-
-/** Milliseconds left in the payment window (0 when expired). */
-export function msLeft(createdAt: string | Date) {
-  const started = new Date(createdAt).getTime();
-  if (!Number.isFinite(started)) return 0;
-  return Math.max(0, started + ORDER_WINDOW_MS - Date.now());
 }
