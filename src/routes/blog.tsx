@@ -24,6 +24,31 @@ export const Route = createFileRoute("/blog")({
       { property: "og:url", content: productionUrlFor("/blog") },
     ],
     links: [{ rel: "canonical", href: productionUrlFor("/blog") }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Blog",
+          "@id": `${productionUrlFor("/blog")}#blog`,
+          name: "Lovable Credit Blog",
+          url: productionUrlFor("/blog"),
+          description:
+            "AI tools news, subscription updates, price changes and buying guides from Lovable Credit.",
+          publisher: { "@id": "https://lovablecredit.com/#organization" },
+          blogPost: POSTS.map((p) => ({
+            "@type": "BlogPosting",
+            headline: p.title,
+            description: p.excerpt,
+            datePublished: new Date(p.date).toISOString().slice(0, 10),
+            articleSection: p.tag,
+            url: `${productionUrlFor("/blog")}#${p.id}`,
+            author: { "@type": "Organization", name: "Lovable Credit" },
+            publisher: { "@id": "https://lovablecredit.com/#organization" },
+          })),
+        }),
+      },
+    ],
   }),
   component: BlogPage,
 });
