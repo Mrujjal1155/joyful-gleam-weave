@@ -8,9 +8,11 @@ import {
   resetProductOverride,
   saveBotSettings,
   saveProductOrder,
+  syncCatalogue,
   type AdminProduct,
 } from "@/lib/admin.functions";
 import { listCurrencyRates } from "@/lib/currency.functions";
+import { broadcastSiteUpdate } from "@/lib/site-refresh";
 import { AdminShell, AdminPanel } from "@/components/AdminShell";
 import { ProductImage } from "@/components/ProductImage";
 import { Button } from "@/components/ui/button";
@@ -27,7 +29,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Eye, EyeOff, Pencil, RotateCcw, Search, ArrowUp, ArrowDown, ListOrdered, ExternalLink } from "lucide-react";
+import { Eye, EyeOff, Pencil, RotateCcw, Search, ArrowUp, ArrowDown, ListOrdered, ExternalLink, RefreshCw } from "lucide-react";
 import { OrderThemePreview } from "@/components/OrderThemePreview";
 
 export const Route = createFileRoute("/admin/products")({
