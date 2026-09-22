@@ -40,9 +40,12 @@ function AuthPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) void navigate({ to: "/account" });
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (data.session) void navigate({ to: "/account" });
+      })
+      .catch(() => {});
   }, [navigate]);
 
   async function submit(e: React.FormEvent) {

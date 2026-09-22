@@ -38,8 +38,3 @@ export async function loadPaymentSettings(): Promise<PaymentSettings> {
   return out;
 }
 
-export function flagOn(value: string | undefined, fallback = true): boolean {
-  const v = (value ?? "").trim().toLowerCase();
-  if (!v) return fallback;
-  return v === "1" || v === "on" || v === "true" || v === "yes";
-}

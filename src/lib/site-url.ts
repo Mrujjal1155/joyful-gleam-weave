@@ -93,17 +93,6 @@ export const SITE_URL = resolveSiteOrigin();
 /** SITE_URL without a trailing slash. */
 export const SITE_ORIGIN = strip(SITE_URL);
 
-/** Public domain without protocol, e.g. for display: `lovablecredit.com`. */
-export const SITE_DOMAIN = SITE_ORIGIN.replace(/^https?:\/\//, "");
-
-/** Canonical origin for anything sent outside the browser (bot, webhook, email). */
-export function canonicalOrigin(origin?: string): string {
-  if (origin && /^https?:\/\//.test(origin) && !isDisallowedUrl(origin)) {
-    return strip(origin);
-  }
-  return PRODUCTION_SITE_URL;
-}
-
 /** Build an absolute public URL for a path, resolved at call time. */
 export function siteUrlFor(path = "/") {
   const origin = resolveSiteOrigin();
@@ -114,11 +103,3 @@ export function siteUrlFor(path = "/") {
 export function productionUrlFor(path = "/") {
   return `${PRODUCTION_SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
-
-/** Base URL of the public reseller REST API (environment-aware). */
-export const RESELLER_API_BASE = siteUrlFor("/api/public/reseller/v1");
-
-/** Base URL of the reseller REST API on the live domain (for docs/copy). */
-export const RESELLER_API_BASE_PRODUCTION = productionUrlFor(
-  "/api/public/reseller/v1",
-);

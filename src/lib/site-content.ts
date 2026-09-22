@@ -130,20 +130,6 @@ export function siteLinks(site: SiteContent | undefined, key: string): SiteLink[
   return parseLinks(siteValue(site, key));
 }
 
-/* Payment badges: one per line → Label|#bgColor|#textColor|imageURL(optional) */
-export type SitePayment = { label: string; bg: string; color: string; image: string };
-
-export function sitePayments(site: SiteContent | undefined): SitePayment[] {
-  return siteValue(site, "site_payments")
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .map((line) => {
-      const [label = "", bg = "", color = "", image = ""] = line.split("|").map((p) => p.trim());
-      return { label, bg, color, image };
-    })
-    .filter((p) => p.label || p.image);
-}
 
 /* Page "cards"/"points" lists: one per line → Title|Text|link(optional)|icon(optional) */
 export type SiteCard = { title: string; text: string; link: string; icon: string };
