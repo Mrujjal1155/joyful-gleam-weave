@@ -5,23 +5,19 @@
  * caller key). It cannot stop a distributed attack, but it stops the cheap
  * abuse cases — brute-forcing order lookups or hammering the AI translator.
  */
-type Bucket = { hits: number[]; };
+import { getRequestHeader } from "@tanstack/react-start/server";
+
+type Bucket = { hits: number[] };
 const buckets = new Map<string, Bucket>();
 
 /** Best-effort caller IP from the incoming request headers. */
 export function callerKey(prefix: string): string {
   let ip = "unknown";
   try {
-    // getRequestHeader is only available inside a server handler.
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { getRequest } = require("@tanstack/react-start/server") as {
-      getRequest: () => Request;
-    };
-    const h = getRequest().headers;
     ip =
-      h.get("cf-connecting-ip") ??
-      h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-      h.get("x-real-ip") ??
+      getRequestHeader("cf-connecting-ip") ??
+      getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim() ??
+      getRequestHeader("x-real-ip") ??
       "unknown";
   } catch {
     ip = "unknown";
