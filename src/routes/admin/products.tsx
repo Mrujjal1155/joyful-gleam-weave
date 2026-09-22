@@ -54,6 +54,7 @@ function ProductsPage() {
   const resetOverride = useServerFn(resetProductOverride);
   const saveSettings = useServerFn(saveBotSettings);
   const saveOrder = useServerFn(saveProductOrder);
+  const syncNow = useServerFn(syncCatalogue);
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-products"],
@@ -74,6 +75,8 @@ function ProductsPage() {
   /** Serial numbers being edited before they are saved. */
   const [order, setOrder] = useState<Record<string, string>>({});
   const [savingOrder, setSavingOrder] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [lastSync, setLastSync] = useState<string | null>(null);
 
   const products = data?.products ?? [];
 
