@@ -763,31 +763,6 @@ export const getOrderConfirmation = createServerFn({ method: "GET" })
       }
     }
 
-    // A paid-but-undelivered order (supplier was briefly out of stock) retries
-    // itself whenever the customer opens the tracking page.
-    if (order.status === "paid" && order.delivered_content == null) {
-      const { fulfilPaidOrder } = await import("@/lib/payments/fulfil.server");
-      const done = await fulfilPaidOrder({
-        order_no: String(order.order_no),
-        product_id: String(order.product_id),
-        product_name: String(order.product_name),
-        quantity: Number(order.quantity),
-        total: Number(order.total),
-        status: "paid",
-        customer_name: order.customer_name ?? null,
-        customer_email: order.customer_email ?? null,
-        payment_method: order.payment_method ?? null,
-        txid: order.txid ?? null,
-        unit_price: order.unit_price ?? null,
-        discount: order.discount ?? null,
-        coupon_code: order.coupon_code ?? null,
-        created_at: order.created_at ?? null,
-      });
-      order.status = done.status;
-      if (done.items) order.delivered_content = done.items;
-    }
-
-
     // Optional per-product setup guide video, shown under the delivered items.
     try {
       const { data: ov } = await supabaseAdmin
