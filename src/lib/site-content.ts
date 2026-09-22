@@ -50,6 +50,9 @@ export const SITE_DEFAULTS: Record<string, string> = {
   site_og_image: "", // social share image (empty = bundled Lovable Credit share image)
   site_show_scrolltop: "1",
 
+  // Meta Pixel (Facebook / Meta ads conversion tracking)
+  site_meta_pixel_id: "", // e.g. 1477527860416322 — leave empty to disable
+
   // ── Maintenance mode ──────────────────────────────────────────────
   site_maintenance: "0", // "1" = storefront closed, maintenance screen shown
   site_maintenance_title: "We’ll be back very soon",
