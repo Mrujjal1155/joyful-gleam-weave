@@ -148,7 +148,13 @@ function StatCard({
 
 function MyOrders() {
   const fetchOrders = useServerFn(listMyOrders);
-  const { data, isLoading } = useQuery({ queryKey: ["my-orders"], queryFn: () => fetchOrders() });
+  const { data, isLoading } = useQuery({
+    queryKey: ["my-orders"],
+    queryFn: () => fetchOrders(),
+    // Keeps the 30-minute payment countdown and the failed status up to date.
+    refetchInterval: 15_000,
+    refetchIntervalInBackground: true,
+  });
   const orders = data?.orders ?? [];
   const [openId, setOpenId] = useState<string | null>(null);
 
