@@ -12,6 +12,10 @@ import { createHmac, createDecipheriv } from "crypto";
 
 const DEFAULT_BASE = "https://pgapi.eps.com.bd/v1";
 
+/** The only product label EPS ever sees, for every payment we send. */
+export const EPS_PRODUCT_LABEL = "Wallet top-up";
+
+
 export type EpsConfig = {
   enabled: boolean;
   base: string;
