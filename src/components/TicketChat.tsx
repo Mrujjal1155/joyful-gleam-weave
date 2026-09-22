@@ -132,17 +132,7 @@ export function TicketChat({
                 )}
               >
                 {m.body ? <p className="whitespace-pre-wrap break-words">{m.body}</p> : null}
-                {m.image_url ? (
-                  <a href={m.image_url} target="_blank" rel="noreferrer" className="block">
-                    <img
-                      src={m.image_url}
-                      alt="Attachment"
-                      loading="lazy"
-                      decoding="async"
-                      className="max-h-56 w-full rounded-xl border border-border/40 object-contain"
-                    />
-                  </a>
-                ) : null}
+                {m.image_url ? <Attachment url={m.image_url} /> : null}
                 <p className="text-[10px] opacity-70">{new Date(m.created_at).toLocaleString()}</p>
               </div>
             </div>
