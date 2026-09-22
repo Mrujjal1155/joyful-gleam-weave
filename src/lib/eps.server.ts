@@ -157,9 +157,11 @@ export async function initializePayment(cfg: EpsConfig, input: EpsInitInput) {
     CustomerPhone: input.customerPhone?.trim() || "01000000000",
     ShippingMethod: "NO",
     NoOfItem: String(input.noOfItem),
-    // EPS must always see a single uniform product label ("Wallet top-up") so
-    // settlement reports never expose per-store or per-product details.
-    ProductName: EPS_PRODUCT_LABEL,
+    // Callers decide what EPS sees as the product name:
+    //   - Own storefront orders send the real product name.
+    //   - Forwarded payments from other stores send the uniform "Wallet top-up"
+    //     label so EPS settlement reports never expose source-store details.
+    ProductName: input.productName || EPS_PRODUCT_LABEL,
     ProductProfile: "digital-goods",
 
     ProductCategory: "Digital",
