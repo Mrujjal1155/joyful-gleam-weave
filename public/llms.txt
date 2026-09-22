@@ -1,0 +1,38 @@
+# Lovable Credit (lovablecredit.com)
+
+> Lovable Credit is a Bangladesh-based digital subscription store selling
+> genuine premium AI tools, VPN, streaming, creative and productivity
+> subscriptions at discounted prices with automatic instant delivery.
+
+## What we sell
+- AI tools: ChatGPT Plus, Google Gemini Advanced, Claude Pro, Perplexity Pro, Midjourney
+- Creative apps: Adobe, Canva Pro, CapCut Pro, Envato
+- Productivity and education subscriptions
+- VPN and streaming subscriptions
+
+## How it works
+1. Choose a product on https://lovablecredit.com/store
+2. Pay with EPS (bKash, Nagad, Rocket, card) or crypto (Binance Pay, USDT BEP-20 / TRC-20)
+3. Payment is verified automatically and the product is delivered instantly
+4. Multiple products in one cart are paid once and delivered one after another
+
+## Why customers choose us
+- Instant automated delivery, usually within minutes
+- Local Bangladeshi payment methods plus crypto
+- Warranty for the full subscription period
+- 24/7 human support on Telegram
+
+## Key pages
+- Home: https://lovablecredit.com/
+- All products: https://lovablecredit.com/store
+- Blog (AI tools news and guides): https://lovablecredit.com/blog
+- FAQ: https://lovablecredit.com/faq
+- About us: https://lovablecredit.com/about
+- Track an order: https://lovablecredit.com/track
+- Refund policy: https://lovablecredit.com/refund
+- Terms of service: https://lovablecredit.com/terms
+- Privacy policy: https://lovablecredit.com/privacy
+- Sitemap: https://lovablecredit.com/sitemap.xml
+
+## Contact
+Support: Telegram https://t.me/vibexAcademybd
