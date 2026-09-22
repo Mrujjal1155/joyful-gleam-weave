@@ -12,6 +12,7 @@ import { usePrefs } from "@/lib/prefs";
 import { toast } from "sonner";
 import { DeliveryPanel } from "@/components/DeliveryPanel";
 import { metaEvent } from "@/components/MetaPixel";
+import { countdown, isAwaitingPayment, needsAttention } from "@/lib/order-window";
 
 export const Route = createFileRoute("/order/confirmation")({
   validateSearch: (search: Record<string, unknown>): { order: string; email: string } => ({

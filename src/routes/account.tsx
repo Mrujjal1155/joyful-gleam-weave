@@ -303,7 +303,11 @@ function SupportPanel({ userId, email }: { userId: string; email: string }) {
   const [orderNo, setOrderNo] = useState("");
   const [body, setBody] = useState("");
   const fetchOrders = useServerFn(listMyOrders);
-  const { data: ordersData } = useQuery({ queryKey: ["my-orders"], queryFn: () => fetchOrders() });
+  const { data: ordersData } = useQuery({
+    queryKey: ["my-orders"],
+    queryFn: () => fetchOrders(),
+    refetchInterval: 15_000,
+  });
   const myOrders = ordersData?.orders ?? [];
 
   async function loadTickets() {
