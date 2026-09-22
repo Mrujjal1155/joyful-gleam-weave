@@ -23,6 +23,7 @@ export const Route = createFileRoute("/auth")({
       { property: "og:description", content: "Account access for orders and live support tickets." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, follow" },
     ],
     links: [{ rel: "canonical", href: productionUrlFor("/auth") }],
   }),
