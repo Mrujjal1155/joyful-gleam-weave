@@ -382,6 +382,11 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
   }
 
 
+  // EPS must only ever see a uniform "Wallet top-up" product for forwarded
+  // payments — never the source store's product names. The real product name
+  // stays in our own database (product_name) for internal reporting.
+  const EPS_PRODUCT_LABEL = "Wallet top-up";
+
   // The callback URL is ALWAYS ours — external sites cannot supply one.
   const back = `${SITE_ORIGIN}/api/public/eps/forward-return?mtx=${encodeURIComponent(mtx)}`;
   const init = await initializePayment(cfg, {
@@ -396,9 +401,10 @@ export async function handleForwardRequest(request: Request, endpoint: string): 
     customerName: customerName || "Customer",
     customerEmail,
     customerPhone: customerPhone || undefined,
-    productName,
+    productName: EPS_PRODUCT_LABEL,
     noOfItem: 1,
   });
+
 
   if (!init.ok) {
     await supabase

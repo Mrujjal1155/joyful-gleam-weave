@@ -12,6 +12,10 @@ import { createHmac, createDecipheriv } from "crypto";
 
 const DEFAULT_BASE = "https://pgapi.eps.com.bd/v1";
 
+/** The only product label EPS ever sees, for every payment we send. */
+export const EPS_PRODUCT_LABEL = "Wallet top-up";
+
+
 export type EpsConfig = {
   enabled: boolean;
   base: string;
@@ -153,8 +157,11 @@ export async function initializePayment(cfg: EpsConfig, input: EpsInitInput) {
     CustomerPhone: input.customerPhone?.trim() || "01000000000",
     ShippingMethod: "NO",
     NoOfItem: String(input.noOfItem),
-    ProductName: input.productName,
+    // EPS must always see a single uniform product label ("Wallet top-up") so
+    // settlement reports never expose per-store or per-product details.
+    ProductName: EPS_PRODUCT_LABEL,
     ProductProfile: "digital-goods",
+
     ProductCategory: "Digital",
   };
 
