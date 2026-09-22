@@ -23,18 +23,46 @@ export type OrderRow = {
   created_at?: string | null;
 };
 
+/** Supplier hiccups that are worth retrying a moment later. */
+function isTransient(error: string | null | undefined) {
+  const e = (error ?? "").toLowerCase();
+  return (
+    e.includes("stock") ||
+    e.includes("timeout") ||
+    e.includes("temporar") ||
+    e.includes("network") ||
+    e.includes("try again") ||
+    e.includes("429") ||
+    e.includes("500") ||
+    e.includes("502") ||
+    e.includes("503")
+  );
+}
+
 export async function fulfilPaidOrder(order: OrderRow) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   if (order.status === "completed") {
     return { ok: true as const, status: "completed" as const, items: null };
   }
 
-  const out = await placeQorixOrder({
+  // Supplier stock can flicker to zero for a second while it restocks, so a
+  // paid order gets a few quick attempts before it is parked for the admin.
+  let out = await placeQorixOrder({
     product_id: order.product_id,
     quantity: order.quantity,
     customer_name: order.customer_name,
     customer_email: order.customer_email,
   });
+  for (let attempt = 1; attempt < 3 && (!out.ok || !out.order) && isTransient(out.error); attempt++) {
+    await new Promise((r) => setTimeout(r, attempt * 1500));
+    out = await placeQorixOrder({
+      product_id: order.product_id,
+      quantity: order.quantity,
+      customer_name: order.customer_name,
+      customer_email: order.customer_email,
+    });
+  }
+
 
   if (!out.ok || !out.order) {
     await supabaseAdmin
