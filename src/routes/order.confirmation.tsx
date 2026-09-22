@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useRef } from "react";
 import { CheckCircle2, Copy } from "lucide-react";
 import { getOrderConfirmation } from "@/lib/store.functions";
 import { StoreShell } from "@/components/StoreShell";
@@ -10,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { usePrefs } from "@/lib/prefs";
 import { toast } from "sonner";
 import { DeliveryPanel } from "@/components/DeliveryPanel";
+import { metaEvent } from "@/components/MetaPixel";
 
 export const Route = createFileRoute("/order/confirmation")({
   validateSearch: (search: Record<string, unknown>): { order: string; email: string } => ({
@@ -52,6 +54,24 @@ function ConfirmationPage() {
   });
 
   const o = data?.order as any;
+
+  // Meta Purchase event: fire once when a completed/paid order is confirmed.
+  const purchaseTracked = useRef(false);
+  useEffect(() => {
+    if (!o || purchaseTracked.current) return;
+    const successStatus = ["completed", "paid", "success"].includes(String(o.status).toLowerCase());
+    if (!successStatus) return;
+    purchaseTracked.current = true;
+    metaEvent("Purchase", {
+      content_ids: [o.product_id ?? o.id ?? o.order_no],
+      content_name: o.product_name,
+      content_type: "product",
+      value: Number(o.total ?? 0),
+      currency: "USD",
+      num_items: Number(o.quantity ?? 1),
+      order_number: o.order_no,
+    });
+  }, [o?.order_no]);
 
   return (
     <StoreShell>

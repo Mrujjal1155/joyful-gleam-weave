@@ -2,7 +2,7 @@
  * Cart checkout: pay once for every product in the cart. After the payment is
  * confirmed each product is delivered one after another, in cart order.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -19,6 +19,7 @@ import { usePrefs } from "@/lib/prefs";
 import { useI18n } from "@/lib/i18n";
 import { getStorePayInfo, placeCartOrder, startEpsCartCheckout } from "@/lib/store.functions";
 import { productionUrlFor } from "@/lib/site-url";
+import { metaEvent } from "@/components/MetaPixel";
 
 export const Route = createFileRoute("/cart-checkout")({
   head: () => ({
@@ -49,6 +50,7 @@ function CartCheckoutPage() {
   const [txid, setTxid] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string[] | null>(null);
+  const cartSnapshotRef = useRef<{ ids: string[]; value: number; qty: number } | null>(null);
 
   const { data: pay } = useQuery({ queryKey: ["pay-info"], queryFn: () => getStorePayInfo() });
   const payCart = useServerFn(placeCartOrder);
@@ -76,6 +78,12 @@ function CartCheckoutPage() {
   const submit = useMutation({
     mutationFn: async () => {
       setError(null);
+      // Capture cart totals before clear() empties the cart.
+      cartSnapshotRef.current = {
+        ids: items.map((i) => i.id),
+        value: subtotal,
+        qty: items.reduce((n, i) => n + i.qty, 0),
+      };
       if (active?.id === "eps") {
         const res = await startEps({ data: payload });
         if (!res.ok || !res.url) throw new Error(res.error ?? t("Could not start the payment."));
@@ -99,6 +107,35 @@ function CartCheckoutPage() {
     name.trim().length > 1 &&
     /\S+@\S+\.\S+/.test(email) &&
     (active?.id === "eps" || txid.trim().length > 5);
+
+  // Fire Meta InitiateCheckout once for the whole cart.
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (!items.length || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    metaEvent("InitiateCheckout", {
+      content_ids: items.map((i) => i.id),
+      value: subtotal,
+      currency: "USD",
+      num_items: items.reduce((n, i) => n + i.qty, 0),
+    });
+  }, [items, subtotal]);
+
+  // Fire Meta Purchase once after a successful cart payment.
+  const purchaseTracked = useRef(false);
+  useEffect(() => {
+    if (!done || !done.length || purchaseTracked.current) return;
+    const snap = cartSnapshotRef.current;
+    if (!snap) return;
+    purchaseTracked.current = true;
+    metaEvent("Purchase", {
+      content_ids: snap.ids,
+      value: snap.value,
+      currency: "USD",
+      num_items: snap.qty,
+      order_number: done.join(", "),
+    });
+  }, [done]);
 
   if (done) {
     return (

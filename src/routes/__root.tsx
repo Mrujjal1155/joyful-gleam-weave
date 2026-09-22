@@ -16,6 +16,7 @@ import { I18nProvider } from "@/lib/i18n";
 import { PrefsProvider } from "@/lib/prefs";
 import { CartProvider } from "@/lib/cart";
 import { SiteIcons } from "@/components/SiteIcons";
+import { MetaPixel } from "@/components/MetaPixel";
 import { getSiteContent } from "@/lib/shop.functions";
 
 function NotFoundComponent() {
@@ -196,6 +197,7 @@ function RootComponent() {
         <PrefsProvider>
           <CartProvider>
             <SiteIcons />
+            <MetaPixel />
             <Outlet />
             <Toaster position="top-center" richColors />
           </CartProvider>

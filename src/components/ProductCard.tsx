@@ -6,6 +6,7 @@ import { usePrefs } from "@/lib/prefs";
 import { useT } from "@/lib/i18n";
 import { useCart } from "@/lib/cart";
 import { toast } from "sonner";
+import { metaEvent } from "@/components/MetaPixel";
 
 export type StoreProduct = {
   id: string;
@@ -107,6 +108,13 @@ export function ProductCard({ product }: { product: StoreProduct }) {
               aria-label={t("Add to cart")}
               onClick={() => {
                 add({ id: product.id, name: product.name, price: product.price, image_url: product.image_url ?? null });
+                metaEvent("AddToCart", {
+                  content_ids: [product.id],
+                  content_name: product.name,
+                  content_type: "product",
+                  value: Number(product.price ?? 0),
+                  currency: "USD",
+                });
                 toast.success(t("Added to cart"));
               }}
             >

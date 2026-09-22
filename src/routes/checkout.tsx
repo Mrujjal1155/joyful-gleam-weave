@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -35,6 +35,7 @@ import { usePrefs } from "@/lib/prefs";
 import { productionUrlFor } from "@/lib/site-url";
 import epsCheckoutBanner from "@/assets/eps-checkout-banner.png.asset.json";
 import { useT } from "@/lib/i18n";
+import { metaEvent } from "@/components/MetaPixel";
 
 const STEPS = ["details", "pay", "confirm"] as const;
 type Step = (typeof STEPS)[number];
@@ -155,6 +156,21 @@ function CheckoutPage() {
   useEffect(() => {
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }, [step]);
+
+  // Fire Meta InitiateCheckout once when the checkout product is known.
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (!product || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    metaEvent("InitiateCheckout", {
+      content_ids: [product.id],
+      content_name: product.name,
+      content_type: "product",
+      value: total,
+      currency: "USD",
+      num_items: qty,
+    });
+  }, [product?.id, qty, total]);
 
   // Coupons are always re-checked on the server; the browser only shows the result.
   const couponMut = useMutation({
