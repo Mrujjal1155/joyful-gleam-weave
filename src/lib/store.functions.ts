@@ -711,6 +711,8 @@ export const getOrderConfirmation = createServerFn({ method: "GET" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { expireStaleOrders } = await import("@/lib/orders-expiry.server");
+    await expireStaleOrders(data.order_no);
     const { data: rows, error } = await supabaseAdmin
       .from("orders")
       .select("*")
