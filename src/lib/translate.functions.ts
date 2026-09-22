@@ -135,6 +135,10 @@ export const translateTexts = createServerFn({ method: "POST" })
     const unique = Array.from(new Set(data.texts.map((t) => t.trim()).filter(Boolean)));
     if (!language || unique.length === 0) return { map: {} as Record<string, string> };
 
+    // Cheap abuse guard: a normal visitor sends a handful of batches per page.
+    const { allow, callerKey } = await import("@/lib/rate-limit.server");
+    const withinLimit = allow(callerKey("translate"), 40, 60_000);
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const hashes = new Map(unique.map((t) => [hashOf(t), t]));
 
@@ -151,7 +155,8 @@ export const translateTexts = createServerFn({ method: "POST" })
     }
 
     const missing = unique.filter((t) => !(t in map));
-    if (missing.length === 0) return { map };
+    // Over the limit: cached translations are still served, only new AI calls stop.
+    if (missing.length === 0 || !withinLimit) return { map };
 
     /* Small parallel chunks keep the first visible translation fast. */
     const CHUNK = 10;
