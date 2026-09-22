@@ -29,6 +29,7 @@ export const Route = createFileRoute("/cart-checkout")({
       { property: "og:description", content: "One payment for the whole cart, instant delivery for every product." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, follow" },
     ],
     links: [{ rel: "canonical", href: productionUrlFor("/cart-checkout") }],
   }),
