@@ -104,3 +104,34 @@ export const getSupportOrder = createServerFn({ method: "POST" })
       created_at: String(o.created_at),
     };
   });
+
+/**
+ * Private support attachments: ticket images live in a private folder and are
+ * never served through the public asset route. This returns a short-lived
+ * signed URL, but only to the person who uploaded it or to an admin.
+ */
+export const signSupportImage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ url: z.string().min(1).max(500) }).parse(input))
+  .handler(async ({ data, context }): Promise<{ url: string | null }> => {
+    const raw = data.url.trim();
+    const path = raw.replace(/^https?:\/\/[^/]+/, "").replace(/^\/api\/public\/asset\//, "");
+    if (!path.startsWith("support/") || path.includes("..")) return { url: null };
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const owner = path.split("/")[1] ?? "";
+    if (owner !== context.userId) {
+      const { data: role } = await supabaseAdmin
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", context.userId)
+        .eq("role", "admin")
+        .maybeSingle();
+      if (!role) return { url: null };
+    }
+
+    const { data: signed } = await supabaseAdmin.storage
+      .from("site-assets")
+      .createSignedUrl(path, 3600);
+    return { url: signed?.signedUrl ?? null };
+  });
