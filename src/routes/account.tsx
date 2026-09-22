@@ -50,16 +50,21 @@ function AccountPage() {
 
   useEffect(() => {
     let alive = true;
-    supabase.auth.getUser().then(({ data, error }) => {
-      if (!alive) return;
-      if (error || !data.user) {
-        void navigate({ to: "/auth" });
-        return;
-      }
-      setUserId(data.user.id);
-      setEmail(data.user.email ?? "");
-      setReady(true);
-    });
+    supabase.auth
+      .getUser()
+      .then(({ data, error }) => {
+        if (!alive) return;
+        if (error || !data.user) {
+          void navigate({ to: "/auth" });
+          return;
+        }
+        setUserId(data.user.id);
+        setEmail(data.user.email ?? "");
+        setReady(true);
+      })
+      .catch(() => {
+        if (alive) void navigate({ to: "/auth" });
+      });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
       if (!session) void navigate({ to: "/auth" });
     });
