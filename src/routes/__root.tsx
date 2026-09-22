@@ -197,6 +197,7 @@ function RootComponent() {
         <PrefsProvider>
           <CartProvider>
             <SiteIcons />
+            <MetaPixel />
             <Outlet />
             <Toaster position="top-center" richColors />
           </CartProvider>

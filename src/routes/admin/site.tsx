@@ -98,6 +98,18 @@ const GROUPS: { title: string; desc: string; icon: LucideIcon; fields: Field[] }
     ],
   },
   {
+    title: "Meta Pixel",
+    desc: "Facebook / Meta ads conversion pixel ID. PageView, AddToCart, InitiateCheckout and Purchase events are sent automatically.",
+    icon: Megaphone,
+    fields: [
+      {
+        key: "site_meta_pixel_id",
+        label: "Meta Pixel ID",
+        hint: "Paste only the numeric Pixel ID (e.g. 1477527860416322). Leave empty to disable the pixel completely.",
+      },
+    ],
+  },
+  {
     title: "Brand",
     desc: "Site name, logo, favicon, share image and footer tagline.",
     icon: Sparkles,
