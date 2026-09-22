@@ -156,6 +156,21 @@ function CheckoutPage() {
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }, [step]);
 
+  // Fire Meta InitiateCheckout once when the checkout product is known.
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (!product || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    metaEvent("InitiateCheckout", {
+      content_ids: [product.id],
+      content_name: product.name,
+      content_type: "product",
+      value: total,
+      currency: "USD",
+      num_items: qty,
+    });
+  }, [product?.id, qty, total]);
+
   // Coupons are always re-checked on the server; the browser only shows the result.
   const couponMut = useMutation({
     mutationFn: () => verifyCoupon({ data: { code: coupon, product_id: id, quantity: qty } }),
