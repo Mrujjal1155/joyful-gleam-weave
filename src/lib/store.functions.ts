@@ -171,6 +171,7 @@ export const listStorefront = createServerFn({ method: "GET" }).handler(async ()
 export const getStoreProduct = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => z.object({ id: z.string().min(1) }).parse(input))
   .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
     const [out, layer] = await Promise.all([getQorixProduct(data.id), loadLayer()]);
     if (!out.ok || !out.product) {
       throw new Error(out.error ?? "Product not found.");
