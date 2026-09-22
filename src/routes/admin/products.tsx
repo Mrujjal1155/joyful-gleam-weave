@@ -8,9 +8,11 @@ import {
   resetProductOverride,
   saveBotSettings,
   saveProductOrder,
+  syncCatalogue,
   type AdminProduct,
 } from "@/lib/admin.functions";
 import { listCurrencyRates } from "@/lib/currency.functions";
+import { broadcastSiteUpdate } from "@/lib/site-refresh";
 import { AdminShell, AdminPanel } from "@/components/AdminShell";
 import { ProductImage } from "@/components/ProductImage";
 import { Button } from "@/components/ui/button";
@@ -27,7 +29,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Eye, EyeOff, Pencil, RotateCcw, Search, ArrowUp, ArrowDown, ListOrdered, ExternalLink } from "lucide-react";
+import { Eye, EyeOff, Pencil, RotateCcw, Search, ArrowUp, ArrowDown, ListOrdered, ExternalLink, RefreshCw } from "lucide-react";
 import { OrderThemePreview } from "@/components/OrderThemePreview";
 
 export const Route = createFileRoute("/admin/products")({
@@ -52,8 +54,16 @@ function ProductsPage() {
   const resetOverride = useServerFn(resetProductOverride);
   const saveSettings = useServerFn(saveBotSettings);
   const saveOrder = useServerFn(saveProductOrder);
+  const syncNow = useServerFn(syncCatalogue);
 
-  const { data, isLoading } = useQuery({ queryKey: ["admin-products"], queryFn: () => fetchProducts() });
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin-products"],
+    queryFn: () => fetchProducts(),
+    // Keeps supplier prices, stock and new products flowing in automatically.
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
+  });
   const { data: rates } = useQuery({ queryKey: ["currency-rates"], queryFn: () => listCurrencyRates() });
 
   const bdtRate = Number(rates?.find((r) => r.code === "BDT")?.rate ?? 0) || 122;
@@ -65,6 +75,8 @@ function ProductsPage() {
   /** Serial numbers being edited before they are saved. */
   const [order, setOrder] = useState<Record<string, string>>({});
   const [savingOrder, setSavingOrder] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [lastSync, setLastSync] = useState<string | null>(null);
 
   const products = data?.products ?? [];
 
@@ -128,6 +140,29 @@ function ProductsPage() {
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin-products"] });
 
+  /** Pull every product straight from the supplier API, bypassing all caches. */
+  async function runSync() {
+    setSyncing(true);
+    try {
+      const out = await syncNow();
+      if (!out.ok) {
+        toast.error(out.error ?? "Sync failed");
+        return;
+      }
+      setLastSync(new Date(out.synced_at ?? Date.now()).toLocaleTimeString());
+      await qc.invalidateQueries({ queryKey: ["admin-products"] });
+      await qc.invalidateQueries({ queryKey: ["storefront"] });
+      broadcastSiteUpdate();
+      toast.success(
+        `Synced ${out.total} products${out.stale ? ` · ${out.stale} no longer offered` : ""}`,
+      );
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Sync failed");
+    } finally {
+      setSyncing(false);
+    }
+  }
+
   async function saveMargin() {
     const value = Number(margin);
     if (!Number.isFinite(value) || value < 0) {
@@ -171,6 +206,9 @@ function ProductsPage() {
       subtitle="Supplier catalogue with your own names, images and prices"
       actions={
         <div className="flex flex-wrap items-center justify-end gap-2">
+          {lastSync ? (
+            <span className="hidden text-xs text-muted-foreground sm:inline">Last sync: {lastSync}</span>
+          ) : null}
           <Input
             className="w-20 shrink-0"
             placeholder={String(data?.margin ?? 50)}
@@ -180,6 +218,10 @@ function ProductsPage() {
           />
           <Button variant="outline" size="sm" onClick={saveMargin}>
             Save margin %
+          </Button>
+          <Button variant="outline" size="sm" onClick={runSync} disabled={syncing}>
+            <RefreshCw className={`mr-1 size-4 ${syncing ? "animate-spin" : ""}`} />
+            {syncing ? "Syncing…" : "Sync catalogue"}
           </Button>
           <Button size="sm" onClick={submitOrder} disabled={savingOrder || !Object.keys(order).length}>
             <ListOrdered className="mr-1 size-4" />
