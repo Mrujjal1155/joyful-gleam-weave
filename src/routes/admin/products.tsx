@@ -128,6 +128,29 @@ function ProductsPage() {
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin-products"] });
 
+  /** Pull every product straight from the supplier API, bypassing all caches. */
+  async function runSync() {
+    setSyncing(true);
+    try {
+      const out = await syncNow();
+      if (!out.ok) {
+        toast.error(out.error ?? "Sync failed");
+        return;
+      }
+      setLastSync(new Date(out.synced_at ?? Date.now()).toLocaleTimeString());
+      await qc.invalidateQueries({ queryKey: ["admin-products"] });
+      await qc.invalidateQueries({ queryKey: ["storefront"] });
+      broadcastSiteUpdate();
+      toast.success(
+        `Synced ${out.total} products${out.stale ? ` · ${out.stale} no longer offered` : ""}`,
+      );
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Sync failed");
+    } finally {
+      setSyncing(false);
+    }
+  }
+
   async function saveMargin() {
     const value = Number(margin);
     if (!Number.isFinite(value) || value < 0) {
