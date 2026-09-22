@@ -128,25 +128,39 @@ export async function qorixFetch(
 const STOCK_TTL_MS = 60_000;
 const stockCache = new Map<string, { stock: number; at: number }>();
 
-async function hydrateStock(products: QorixProduct[], force = false): Promise<QorixProduct[]> {
-  const now = Date.now();
-  const stale = products.filter((p) => {
-    const hit = stockCache.get(p.id);
-    return force || !hit || now - hit.at > STOCK_TTL_MS;
-  });
-
-  const CONCURRENCY = 25;
-  for (let i = 0; i < stale.length; i += CONCURRENCY) {
-    const batch = stale.slice(i, i + CONCURRENCY);
+async function fetchStock(ids: string[]) {
+  const CONCURRENCY = 40;
+  for (let i = 0; i < ids.length; i += CONCURRENCY) {
+    const batch = ids.slice(i, i + CONCURRENCY);
     await Promise.all(
-      batch.map(async (p) => {
-        const out = await qorixFetch(`/products/${encodeURIComponent(p.id)}`, {}, { fresh: true });
+      batch.map(async (id) => {
+        const out = await qorixFetch(`/products/${encodeURIComponent(id)}`, {}, { fresh: true });
         const detail = out["product"] as QorixProduct | undefined;
         if (detail && typeof detail.stock === "number") {
-          stockCache.set(p.id, { stock: detail.stock, at: Date.now() });
+          stockCache.set(id, { stock: detail.stock, at: Date.now() });
         }
       }),
     );
+  }
+}
+
+async function hydrateStock(products: QorixProduct[], force = false): Promise<QorixProduct[]> {
+  const now = Date.now();
+  // Products never seen before must be awaited; known-but-stale ones refresh in
+  // the background so the page never waits on the supplier.
+  const missing = products.filter((p) => !stockCache.has(p.id)).map((p) => p.id);
+  const stale = products
+    .filter((p) => {
+      const hit = stockCache.get(p.id);
+      return !!hit && (force || now - hit.at > STOCK_TTL_MS);
+    })
+    .map((p) => p.id);
+
+  if (missing.length) await fetchStock(missing);
+  if (force) {
+    await fetchStock(stale);
+  } else if (stale.length) {
+    void fetchStock(stale).catch(() => {});
   }
 
   return products.map((p) => {
@@ -155,6 +169,7 @@ async function hydrateStock(products: QorixProduct[], force = false): Promise<Qo
     return { ...p, stock: hit.stock, in_stock: hit.stock > 0 };
   });
 }
+
 
 export async function listQorixProducts(
   input: { search?: string; category_id?: string } = {},
