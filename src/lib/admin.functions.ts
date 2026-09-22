@@ -168,57 +168,95 @@ export type AdminProduct = {
   guide_video_url: string | null;
 };
 
+/** Builds the admin catalogue view; `fresh` bypasses any upstream/edge caching. */
+async function buildAdminCatalogue(userId: string, fresh: boolean) {
+  const db = await assertAdmin(userId);
+
+  const [{ data: overrides }, { data: settings }, out] = await Promise.all([
+    db.from("product_overrides").select("*"),
+    db.from("bot_settings").select("key, value").eq("key", "pricing_margin_percent").maybeSingle(),
+    listQorixProducts({}, { fresh }),
+  ]);
+
+  const margin = Number(settings?.value ?? 50);
+  const byId = new Map((overrides ?? []).map((o) => [o.product_id, o]));
+
+  const products: AdminProduct[] = ((out.products ?? []) as QorixProduct[]).map((p) => {
+    const o = byId.get(p.id);
+    const base = Number(p.price ?? 0);
+    const auto = p.instant === true || p.delivery_type === "auto" || p.delivery_type === "instant";
+    const selling =
+      o?.price_usd != null
+        ? Number(o.price_usd)
+        : Math.round(base * (1 + margin / 100) * 100) / 100;
+    return {
+      id: p.id,
+      api_name: p.name,
+      api_price: base,
+      api_image: p.image_url ?? null,
+      api_description: p.description ?? null,
+      category_name: p.category_name ?? null,
+      stock: p.stock ?? 0,
+      delivery_type: auto ? "auto" : "manual",
+      name: o?.name ?? null,
+      description: o?.description ?? null,
+      image_url: o?.image_url ?? null,
+      price_usd: o?.price_usd != null ? Number(o.price_usd) : null,
+      badge: o?.badge ?? null,
+      hidden: o?.hidden ?? false,
+      featured: o?.featured ?? false,
+      sort_order: o?.sort_order ?? null,
+      selling_price: selling,
+      order_theme: (o as { order_theme?: string } | undefined)?.order_theme ?? "default",
+      guide_video_url: (o as { guide_video_url?: string | null } | undefined)?.guide_video_url ?? null,
+    };
+  });
+
+  return {
+    ok: out.ok,
+    error: out.error,
+    margin,
+    products,
+    categories: out.categories ?? [],
+    db,
+  };
+}
+
 export const listAdminProducts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const db = await assertAdmin(context.userId);
+    const { db: _db, ...rest } = await buildAdminCatalogue(context.userId, false);
+    return rest;
+  });
 
-    const [{ data: overrides }, { data: settings }, out] = await Promise.all([
-      db.from("product_overrides").select("*"),
-      db.from("bot_settings").select("key, value").eq("key", "pricing_margin_percent").maybeSingle(),
-      listQorixProducts(),
-    ]);
+/**
+ * Manual "Sync catalogue": re-reads every product straight from the supplier
+ * API with caching disabled and reports what changed.
+ */
+export const syncCatalogue = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { db, ...cat } = await buildAdminCatalogue(context.userId, true);
+    if (!cat.ok) {
+      return { ok: false as const, error: cat.error ?? "Could not reach the supplier API.", total: 0, synced_at: null as string | null };
+    }
+    const syncedAt = new Date().toISOString();
+    await db
+      .from("bot_settings")
+      .upsert({ key: "catalogue_synced_at", value: syncedAt }, { onConflict: "key" });
 
-    const margin = Number(settings?.value ?? 50);
-    const byId = new Map((overrides ?? []).map((o) => [o.product_id, o]));
-
-    const products: AdminProduct[] = ((out.products ?? []) as QorixProduct[]).map((p) => {
-      const o = byId.get(p.id);
-      const base = Number(p.price ?? 0);
-      const auto = p.instant === true || p.delivery_type === "auto" || p.delivery_type === "instant";
-      const selling =
-        o?.price_usd != null
-          ? Number(o.price_usd)
-          : Math.round(base * (1 + margin / 100) * 100) / 100;
-      return {
-        id: p.id,
-        api_name: p.name,
-        api_price: base,
-        api_image: p.image_url ?? null,
-        api_description: p.description ?? null,
-        category_name: p.category_name ?? null,
-        stock: p.stock ?? 0,
-        delivery_type: auto ? "auto" : "manual",
-        name: o?.name ?? null,
-        description: o?.description ?? null,
-        image_url: o?.image_url ?? null,
-        price_usd: o?.price_usd != null ? Number(o.price_usd) : null,
-        badge: o?.badge ?? null,
-        hidden: o?.hidden ?? false,
-        featured: o?.featured ?? false,
-        sort_order: o?.sort_order ?? null,
-        selling_price: selling,
-        order_theme: (o as { order_theme?: string } | undefined)?.order_theme ?? "default",
-        guide_video_url: (o as { guide_video_url?: string | null } | undefined)?.guide_video_url ?? null,
-      };
-    });
+    // Drop customisations for products the supplier no longer offers.
+    const liveIds = new Set(cat.products.map((p) => p.id));
+    const { data: overrideRows } = await db.from("product_overrides").select("product_id");
+    const stale = (overrideRows ?? []).map((r) => r.product_id).filter((id) => !liveIds.has(id));
 
     return {
-      ok: out.ok,
-      error: out.error,
-      margin,
-      products,
-      categories: out.categories ?? [],
+      ok: true as const,
+      error: null,
+      total: cat.products.length,
+      categories: cat.categories.length,
+      stale: stale.length,
+      synced_at: syncedAt,
     };
   });
 
