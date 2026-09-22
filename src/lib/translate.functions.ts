@@ -155,7 +155,8 @@ export const translateTexts = createServerFn({ method: "POST" })
     }
 
     const missing = unique.filter((t) => !(t in map));
-    if (missing.length === 0) return { map };
+    // Over the limit: cached translations are still served, only new AI calls stop.
+    if (missing.length === 0 || !withinLimit) return { map };
 
     /* Small parallel chunks keep the first visible translation fast. */
     const CHUNK = 10;
