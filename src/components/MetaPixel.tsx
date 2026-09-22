@@ -4,7 +4,13 @@ import { useSiteContent } from "@/lib/use-site-content";
 
 declare global {
   interface Window {
-    fbq?: (...args: any[]) => void;
+    fbq?: ((...args: any[]) => void) & {
+      callMethod?: (...args: any[]) => void;
+      queue?: any[];
+      loaded?: boolean;
+      version?: string;
+      push?: ((...args: any[]) => void) & ((arg: any) => number);
+    };
   }
 }
 
@@ -17,22 +23,26 @@ function loadPixel(pixelId: string) {
   const e = "script";
   const v = "https://connect.facebook.net/en_US/fbevents.js";
 
-  const n = (f.fbq = function () {
-    n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
-  });
+  const n = (f.fbq = function (...args: any[]) {
+    n.callMethod ? n.callMethod.apply(n, args) : n.queue?.push(args);
+  } as Window["fbq"]);
   if (!f._fbq) f._fbq = n;
-  n.push = n;
-  n.loaded = true;
-  n.version = "2.0";
-  n.queue = [];
+  if (n) {
+    n.push = n;
+    n.loaded = true;
+    n.version = "2.0";
+    n.queue = [];
+  }
   const t = b.createElement(e) as HTMLScriptElement;
   t.async = true;
   t.src = v;
   const s = b.getElementsByTagName(e)[0];
   if (s?.parentNode) s.parentNode.insertBefore(t, s);
 
-  window.fbq("init", pixelId);
-  window.fbq("track", "PageView");
+  if (window.fbq) {
+    window.fbq("init", pixelId);
+    window.fbq("track", "PageView");
+  }
 }
 
 /** Fire a Meta standard event safely. No-op if the pixel is not loaded. */
