@@ -36,6 +36,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
   const { add } = useCart();
   const auto = product.delivery_type === "auto";
   const sold = Number(product.sold ?? 0);
+  const stock = Number(product.stock ?? 0);
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:card-glow">
@@ -83,6 +84,12 @@ export function ProductCard({ product }: { product: StoreProduct }) {
           <ShieldCheck className="h-3.5 w-3.5" />
           {product.delivery_time ? t(product.delivery_time) : auto ? t("Instant delivery") : t("Manual delivery")}
         </p>
+
+        {auto ? (
+          <p className={`text-xs font-semibold ${stock > 0 ? "text-muted-foreground" : "text-destructive"}`}>
+            {stock > 0 ? t("Available: {n} units", { n: stock }) : t("Out of stock")}
+          </p>
+        ) : null}
 
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <span className="text-xl font-extrabold text-primary">{money(product.price)}</span>

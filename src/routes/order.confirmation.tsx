@@ -12,6 +12,7 @@ import { usePrefs } from "@/lib/prefs";
 import { toast } from "sonner";
 import { DeliveryPanel } from "@/components/DeliveryPanel";
 import { metaEvent } from "@/components/MetaPixel";
+import { countdown, isAwaitingPayment, needsAttention } from "@/lib/order-window";
 
 export const Route = createFileRoute("/order/confirmation")({
   validateSearch: (search: Record<string, unknown>): { order: string; email: string } => ({
@@ -51,6 +52,8 @@ function ConfirmationPage() {
     queryFn: () => fetchOrder({ data: { order_no: orderNo, email } }),
     enabled: Boolean(orderNo && email),
     retry: false,
+    // Keeps the 30-minute payment window and its status current.
+    refetchInterval: 15_000,
   });
 
   const o = data?.order as any;
@@ -107,8 +110,13 @@ function ConfirmationPage() {
             <Card>
               <CardHeader className="flex-row items-center justify-between space-y-0">
                 <CardTitle className="text-base">Order details</CardTitle>
-                <Badge variant="secondary" className="uppercase">
-                  {o.status}
+                <Badge
+                  variant={needsAttention(String(o.status)) ? "destructive" : "secondary"}
+                  className="uppercase"
+                >
+                  {isAwaitingPayment(String(o.status), String(o.created_at))
+                    ? `Pay in ${countdown(String(o.created_at))}`
+                    : o.status}
                 </Badge>
               </CardHeader>
               <CardContent className="pt-0">

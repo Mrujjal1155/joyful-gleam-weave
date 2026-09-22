@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TicketChat } from "@/components/TicketChat";
 import { productionUrlFor } from "@/lib/site-url";
+import { countdown, isAwaitingPayment, needsAttention } from "@/lib/order-window";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/account")({
@@ -147,7 +148,13 @@ function StatCard({
 
 function MyOrders() {
   const fetchOrders = useServerFn(listMyOrders);
-  const { data, isLoading } = useQuery({ queryKey: ["my-orders"], queryFn: () => fetchOrders() });
+  const { data, isLoading } = useQuery({
+    queryKey: ["my-orders"],
+    queryFn: () => fetchOrders(),
+    // Keeps the 30-minute payment countdown and the failed status up to date.
+    refetchInterval: 15_000,
+    refetchIntervalInBackground: true,
+  });
   const orders = data?.orders ?? [];
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -207,8 +214,23 @@ function MyOrders() {
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="text-sm font-bold text-primary">${o.total.toFixed(2)}</span>
-                      <span className="rounded-full bg-primary/15 px-3 py-1 text-[11px] font-bold uppercase text-primary">
-                        {formatStatus(o.status)}
+                      {needsAttention(o.status) ? (
+                        <span className="relative flex h-2.5 w-2.5" aria-label="Needs attention">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive opacity-75" />
+                          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-destructive" />
+                        </span>
+                      ) : null}
+                      <span
+                        className={cn(
+                          "rounded-full px-3 py-1 text-[11px] font-bold uppercase",
+                          needsAttention(o.status)
+                            ? "bg-destructive/15 text-destructive"
+                            : "bg-primary/15 text-primary",
+                        )}
+                      >
+                        {isAwaitingPayment(o.status, o.created_at)
+                          ? `Pay in ${countdown(o.created_at)}`
+                          : formatStatus(o.status)}
                       </span>
                       <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
                     </div>
@@ -281,7 +303,11 @@ function SupportPanel({ userId, email }: { userId: string; email: string }) {
   const [orderNo, setOrderNo] = useState("");
   const [body, setBody] = useState("");
   const fetchOrders = useServerFn(listMyOrders);
-  const { data: ordersData } = useQuery({ queryKey: ["my-orders"], queryFn: () => fetchOrders() });
+  const { data: ordersData } = useQuery({
+    queryKey: ["my-orders"],
+    queryFn: () => fetchOrders(),
+    refetchInterval: 15_000,
+  });
   const myOrders = ordersData?.orders ?? [];
 
   async function loadTickets() {
@@ -340,22 +366,33 @@ function SupportPanel({ userId, email }: { userId: string; email: string }) {
           {tickets.length === 0 ? (
             <p className="text-sm text-muted-foreground">No tickets yet.</p>
           ) : (
-            tickets.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => { setActiveId(t.id); setCreating(false); }}
-                className={cn(
-                  "w-full rounded-xl border p-3 text-left transition-colors",
-                  activeId === t.id ? "border-primary bg-primary/10" : "border-border bg-secondary/30 hover:border-primary/50",
-                )}
-              >
-                <p className="truncate text-sm font-semibold">{t.subject}</p>
-                <p className="text-xs text-muted-foreground">
-                  {t.order_no ? `${t.order_no} · ` : ""}
-                  {t.status}
-                </p>
-              </button>
-            ))
+            tickets.map((t) => {
+              const linked = myOrders.find((o) => o.order_no === t.order_no);
+              const alert = !!linked && needsAttention(linked.status);
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => { setActiveId(t.id); setCreating(false); }}
+                  className={cn(
+                    "w-full rounded-xl border p-3 text-left transition-colors",
+                    activeId === t.id ? "border-primary bg-primary/10" : "border-border bg-secondary/30 hover:border-primary/50",
+                    alert && "border-destructive/60",
+                  )}
+                >
+                  <p className="flex items-center gap-2 truncate text-sm font-semibold">
+                    {alert ? <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-destructive" /> : null}
+                    <span className="truncate">{t.subject}</span>
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t.order_no ? `${t.order_no} · ` : ""}
+                    {t.status}
+                    {linked && needsAttention(linked.status)
+                      ? ` · ${isAwaitingPayment(linked.status, linked.created_at) ? `unpaid ${countdown(linked.created_at)}` : "payment failed"}`
+                      : ""}
+                  </p>
+                </button>
+              );
+            })
           )}
         </CardContent>
       </Card>

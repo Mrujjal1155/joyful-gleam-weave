@@ -30,6 +30,8 @@ export const listMyOrders = createServerFn({ method: "GET" })
     if (!email) return { email: "", orders: [] as AccountOrder[] };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { expireStaleOrders } = await import("@/lib/orders-expiry.server");
+    await expireStaleOrders();
     const { data } = await supabaseAdmin
       .from("orders")
       .select(

@@ -1,5 +1,8 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { listMyOrders } from "@/lib/account.functions";
+import { needsAttention } from "@/lib/order-window";
 import { useState, type ReactNode } from "react";
 import {
   LifeBuoy,
@@ -44,6 +47,14 @@ function SidebarContent({
   brandName: string;
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const fetchOrders = useServerFn(listMyOrders);
+  const { data: ordersData } = useQuery({
+    queryKey: ["my-orders"],
+    queryFn: () => fetchOrders(),
+    refetchInterval: 15_000,
+  });
+  // Red mark while an order is still unpaid or has failed.
+  const alertOrders = (ordersData?.orders ?? []).some((o) => needsAttention(o.status));
 
   const itemCls = (active: boolean) =>
     cn(
@@ -73,10 +84,12 @@ function SidebarContent({
         <button type="button" onClick={() => { onTab?.("orders"); onNavigate?.(); }} className={itemCls(tab === "orders")}>
           <ReceiptText className="h-4 w-4 shrink-0" />
           <span className="flex-1 truncate text-left">My orders</span>
+          {alertOrders ? <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-destructive" aria-label="Needs attention" /> : null}
         </button>
         <button type="button" onClick={() => { onTab?.("support"); onNavigate?.(); }} className={itemCls(tab === "support")}>
           <LifeBuoy className="h-4 w-4 shrink-0" />
           <span className="flex-1 truncate text-left">Support tickets</span>
+          {alertOrders ? <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-destructive" aria-label="Needs attention" /> : null}
         </button>
 
         <p className="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">

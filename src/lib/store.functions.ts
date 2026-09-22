@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { getQorixProduct, listQorixProducts, type QorixProduct, type QorixCategory } from "@/lib/qorix.server";
 import { verifyPayment as verifyAnyPayment } from "@/lib/payments/verify.server";
@@ -152,6 +153,8 @@ function generateOrderNo() {
 }
 
 export const listStorefront = createServerFn({ method: "GET" }).handler(async () => {
+  // Live stock must never be served from a shared/edge cache.
+  setResponseHeader("Cache-Control", "no-store");
   const [out, layer, icons] = await Promise.all([listQorixProducts(), loadLayer(), loadCategoryIcons()]);
   if (!out.ok) {
     return { ok: false as const, error: out.error ?? "Could not load catalogue.", categories: [] as StoreCategory[], products: [] as StoreProduct[], heroItems: [] as { id: string; name: string; image_url: string | null }[] };
@@ -168,6 +171,7 @@ export const listStorefront = createServerFn({ method: "GET" }).handler(async ()
 export const getStoreProduct = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => z.object({ id: z.string().min(1) }).parse(input))
   .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
     const [out, layer] = await Promise.all([getQorixProduct(data.id), loadLayer()]);
     if (!out.ok || !out.product) {
       throw new Error(out.error ?? "Product not found.");
@@ -707,6 +711,8 @@ export const getOrderConfirmation = createServerFn({ method: "GET" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { expireStaleOrders } = await import("@/lib/orders-expiry.server");
+    await expireStaleOrders(data.order_no);
     const { data: rows, error } = await supabaseAdmin
       .from("orders")
       .select("*")
