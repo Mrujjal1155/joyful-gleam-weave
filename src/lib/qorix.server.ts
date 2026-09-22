@@ -77,10 +77,10 @@ export async function verifyQorixKey(key: string): Promise<{ ok: boolean; messag
 export async function qorixFetch(
   path: string,
   init: RequestInit = {},
-  opts: { fresh?: boolean } = {},
+  opts: { fresh?: boolean; reloadKey?: boolean } = {},
 ): Promise<QorixResult> {
   const base = qorixApiBase();
-  if (opts.fresh) clearQorixKeyCache();
+  if (opts.reloadKey) clearQorixKeyCache();
   const key = await qorixKey();
   if (!key) {
     console.error("[Qorix] Missing API key (admin setting or QORIX_KEY binding).");
@@ -123,12 +123,13 @@ export async function qorixFetch(
 
 export async function listQorixProducts(
   input: { search?: string; category_id?: string } = {},
-  opts: { fresh?: boolean } = {},
+  opts: { fresh?: boolean; reloadKey?: boolean } = {},
 ) {
   const params = new URLSearchParams({ channel: "website" });
   if (input.search) params.set("search", input.search);
   if (input.category_id) params.set("category_id", input.category_id);
-  const out = await qorixFetch(`/products?${params.toString()}`, {}, opts);
+  // Stock changes constantly upstream, so product reads never use a cached copy.
+  const out = await qorixFetch(`/products?${params.toString()}`, {}, { ...opts, fresh: true });
   return {
     ok: out.ok === true,
     error: typeof out.error === "string" ? out.error : null,
@@ -138,7 +139,7 @@ export async function listQorixProducts(
 }
 
 export async function getQorixProduct(id: string) {
-  const out = await qorixFetch(`/products/${encodeURIComponent(id)}`);
+  const out = await qorixFetch(`/products/${encodeURIComponent(id)}`, {}, { fresh: true });
   return {
     ok: out.ok === true,
     error: typeof out.error === "string" ? out.error : null,
