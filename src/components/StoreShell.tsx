@@ -52,6 +52,7 @@ const CURRENCY_FLAG: Record<Currency, string> = {
 };
 import { useT } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { InstallAppButton } from "@/components/InstallAppButton";
 import { useSiteContent } from "@/lib/use-site-content";
 import { useCart } from "@/lib/cart";
 import { siteContacts, type SiteLink } from "@/lib/site-content";
@@ -277,6 +278,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
             >
               <Search className="h-4 w-4" />
             </Link>
+            <InstallAppButton />
             <LanguageSwitcher />
             <CurrencySwitch />
             <ThemeToggle />
