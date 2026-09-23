@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Clock, Package, TrendingUp, XCircle } from "lucide-react";
 
@@ -13,6 +14,26 @@ function timeAgo(iso: string) {
   if (h < 24) return `${h}h ago`;
   const d = Math.floor(h / 24);
   return `${d}d ago`;
+}
+
+function LiveLogo({ src, alt }: { src: string | null; alt: string }) {
+  const [failed, setFailed] = useState(false);
+  const show = !!src && !failed;
+  return (
+    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/70 bg-primary/10 text-primary shadow-sm sm:size-12">
+      {show ? (
+        <img
+          src={src!}
+          alt={alt}
+          loading="lazy"
+          onError={() => setFailed(true)}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <Package className="size-5" />
+      )}
+    </span>
+  );
 }
 
 /**
@@ -54,9 +75,7 @@ export function LiveOrders() {
               key={o.id}
               className="flex items-center gap-3 rounded-2xl border border-border/70 bg-card px-4 py-3 transition-colors hover:border-primary/40"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Package className="h-4.5 w-4.5" />
-              </span>
+              <LiveLogo src={o.image_url} alt={o.product} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">
                   {o.email} <span className="text-muted-foreground">·</span>{" "}
