@@ -798,6 +798,7 @@ export type LiveOrderItem = {
   product: string;
   quantity: number;
   created_at: string;
+  image_url: string | null;
   state: "done" | "timeout" | "failed";
 };
 
