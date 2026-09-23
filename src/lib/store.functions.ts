@@ -805,10 +805,36 @@ export const listLiveOrders = createServerFn({ method: "GET" }).handler(async ()
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin
     .from("orders")
-    .select("id, customer_email, product_name, quantity, status, created_at")
+    .select("id, customer_email, product_id, product_name, quantity, status, created_at")
     .order("created_at", { ascending: false })
     .limit(12);
   if (error || !data) return { items: [] as LiveOrderItem[] };
+
+  /* product logos: admin override image first, else the supplier image */
+  const ids = Array.from(new Set(data.map((o) => String(o.product_id ?? "")).filter(Boolean)));
+  const images = new Map<string, string | null>();
+  try {
+    const { data: ov } = await supabaseAdmin.from("product_overrides").select("product_id, image_url").in("product_id", ids);
+    for (const r of ov ?? []) if (r.image_url) images.set(String(r.product_id), String(r.image_url));
+    const missing = ids.filter((id) => !images.has(id) && !liveImageCache.has(id));
+    if (missing.length) {
+      const { getQorixProduct } = await import("@/lib/qorix.server");
+      await Promise.all(
+        missing.map(async (id) => {
+          try {
+            const res = (await getQorixProduct(id)) as { product?: { image_url?: string | null } } | null;
+            liveImageCache.set(id, res?.product?.image_url ?? null);
+          } catch {
+            /* ignore */
+          }
+        }),
+      );
+    }
+    for (const id of ids) if (!images.has(id)) images.set(id, liveImageCache.get(id) ?? null);
+  } catch {
+    /* logos are optional */
+  }
+
   const items: LiveOrderItem[] = data.map((o) => {
     const status = String(o.status).toLowerCase();
     const state: LiveOrderItem["state"] = ["paid", "delivered", "completed"].includes(status)
@@ -820,6 +846,7 @@ export const listLiveOrders = createServerFn({ method: "GET" }).handler(async ()
       id: String(o.id),
       email: maskEmail(o.customer_email),
       product: String(o.product_name ?? ""),
+      image_url: images.get(String(o.product_id ?? "")) ?? null,
       quantity: Number(o.quantity ?? 1),
       created_at: String(o.created_at),
       state,
@@ -827,3 +854,5 @@ export const listLiveOrders = createServerFn({ method: "GET" }).handler(async ()
   });
   return { items };
 });
+
+const liveImageCache = new Map<string, string | null>();
