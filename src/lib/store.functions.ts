@@ -832,6 +832,17 @@ export const listLiveOrders = createServerFn({ method: "GET" }).handler(async ()
       );
     }
     for (const id of ids) if (!images.has(id)) images.set(id, liveImageCache.get(id) ?? null);
+    /* product removed/renamed upstream → match the current catalogue by name */
+    if (data.some((o) => !images.get(String(o.product_id ?? "")))) {
+      const byName = await liveNameImages();
+      for (const o of data) {
+        const id = String(o.product_id ?? "");
+        if (images.get(id)) continue;
+        const key = normName(String(o.product_name ?? ""));
+        const hit = byName.get(key) ?? [...byName.entries()].find(([n]) => n && (n.includes(key) || key.includes(n)))?.[1];
+        if (hit) images.set(id, hit);
+      }
+    }
   } catch {
     /* logos are optional */
   }
@@ -857,3 +868,18 @@ export const listLiveOrders = createServerFn({ method: "GET" }).handler(async ()
 });
 
 const liveImageCache = new Map<string, string | null>();
+const normName = (s: string) => s.toLowerCase().replace(/\bai\b/g, "").replace(/[^a-z0-9]/g, "");
+let nameImages: { at: number; map: Map<string, string> } | null = null;
+async function liveNameImages() {
+  if (nameImages && Date.now() - nameImages.at < 10 * 60_000) return nameImages.map;
+  const map = new Map<string, string>();
+  try {
+    const { listQorixProducts } = await import("@/lib/qorix.server");
+    const out = await listQorixProducts();
+    for (const p of out.products) if (p.image_url) map.set(normName(p.name), p.image_url);
+  } catch {
+    /* ignore */
+  }
+  nameImages = { at: Date.now(), map };
+  return map;
+}
