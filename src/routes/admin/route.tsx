@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
+import { siteUrlFor } from "@/lib/site-url";
 
 export const Route = createFileRoute("/admin")({
   // ssr disabled previously caused a client-only hydration hang; keep SSR on (component is guarded by useEffect).
@@ -137,7 +138,7 @@ function AdminLogin({ denied }: { denied: boolean }) {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/admin` },
+          options: { emailRedirectTo: siteUrlFor("/admin") },
         });
         if (error) throw error;
         toast.success("Account created. If email confirmation is on, confirm it first.");
