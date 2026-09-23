@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { productionUrlFor } from "@/lib/site-url";
+import { productionUrlFor, siteUrlFor } from "@/lib/site-url";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -68,7 +68,7 @@ function AuthPage() {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: window.location.origin + "/account" },
+          options: { emailRedirectTo: siteUrlFor("/account") },
         });
         if (error) throw error;
         if (data.session) {
