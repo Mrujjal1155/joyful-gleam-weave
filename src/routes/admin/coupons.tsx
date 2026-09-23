@@ -10,6 +10,7 @@ import {
   saveCoupon,
   toggleCoupon,
   deleteCoupon,
+  getAdminRates,
   type AdminCoupon,
 } from "@/lib/admin.functions";
 import { AdminShell, AdminPanel } from "@/components/AdminShell";
@@ -73,6 +74,9 @@ function CouponsPage() {
 
   const { data, isLoading } = useQuery({ queryKey: ["admin-coupons"], queryFn: () => fetchCoupons() });
   const coupons = data?.coupons ?? [];
+  const fetchRates = useServerFn(getAdminRates);
+  const { data: rates } = useQuery({ queryKey: ["admin-rates"], queryFn: () => fetchRates() });
+  const bdtRate = Number(rates?.find((r) => String(r.code).toUpperCase() === "BDT")?.rate ?? 0);
 
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => ({ ...d, [k]: v }));
@@ -179,14 +183,25 @@ function CouponsPage() {
 
           <div className="space-y-1.5">
             <Label htmlFor="c-value">{draft.discount_type === "percent" ? "Percent off" : "Amount off (USD)"}</Label>
-            <Input
-              id="c-value"
-              type="number"
-              min="0"
-              step="0.01"
-              value={draft.discount_value}
-              onChange={(e) => set("discount_value", e.target.value)}
-            />
+            <div className="relative">
+              <Input
+                id="c-value"
+                type="number"
+                min="0"
+                step="0.01"
+                value={draft.discount_value}
+                onChange={(e) => set("discount_value", e.target.value)}
+                className={draft.discount_type === "fixed" ? "pr-32" : undefined}
+              />
+              {draft.discount_type === "fixed" && bdtRate > 0 && Number(draft.discount_value) > 0 ? (
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-primary">
+                  ≈ ৳{(Number(draft.discount_value) * bdtRate).toLocaleString("en-US", { maximumFractionDigits: 2 })}
+                </span>
+              ) : null}
+            </div>
+            {draft.discount_type === "fixed" && bdtRate > 0 ? (
+              <p className="text-xs text-muted-foreground">1 USD = ৳{bdtRate}</p>
+            ) : null}
           </div>
 
           <div className="space-y-1.5">
