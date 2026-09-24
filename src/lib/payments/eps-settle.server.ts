@@ -111,6 +111,10 @@ export async function settleEpsTransaction(
   if (claimErr) {
     return { ok: false, status: "error", orderNo, error: "This transaction was already used." };
   }
+  if (order.status !== "paid") {
+    const { countCouponUse } = await import("@/lib/payments/verify.server");
+    await countCouponUse(order.coupon_code);
+  }
 
   const done = await fulfilPaidOrder({ ...order, txid: tx || order.txid, status: "paid" });
 

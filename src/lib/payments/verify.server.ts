@@ -39,12 +39,26 @@ export async function claimPayment(orderNo: string, txId: string): Promise<boole
     .update({ txid: txId, status: "paid", paid_at: new Date().toISOString() })
     .eq("order_no", orderNo)
     .in("status", ["pending", "failed"])
-    .select("id");
+    .select("id, coupon_code");
   if (error) {
     console.error("claimPayment rejected", orderNo, error.message);
     return false;
   }
-  return !!data && data.length > 0;
+  if (!data || data.length === 0) return false;
+  await countCouponUse(data[0]?.coupon_code ?? null);
+  return true;
+}
+
+/** A coupon use is counted only once its order is actually paid. */
+export async function countCouponUse(code: string | null | undefined) {
+  if (!code) return;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: row } = await supabaseAdmin.from("coupons").select("used_count").eq("code", code).maybeSingle();
+  if (!row) return;
+  await supabaseAdmin
+    .from("coupons")
+    .update({ used_count: Number(row.used_count ?? 0) + 1 })
+    .eq("code", code);
 }
 
 async function verifyCryptoPayment(input: VerifyInput): Promise<VerifyResult> {
