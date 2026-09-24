@@ -399,15 +399,7 @@ async function priceAndCreateOrder(
     throw new Error("Could not create order. Please try again.");
   }
 
-  if (couponCode) {
-    const { data: row } = await supabaseAdmin
-      .from("coupons")
-      .select("used_count")
-      .eq("code", couponCode)
-      .maybeSingle();
-    const used = Number((row as { used_count?: number } | null)?.used_count ?? 0) + 1;
-    await supabaseAdmin.from("coupons").update({ used_count: used }).eq("code", couponCode);
-  }
+  // Coupon uses are counted when the order is paid (see claimPayment / EPS settle).
 
   const { sendNewOrderEmails } = await import("@/lib/email/notify.server");
   await sendNewOrderEmails({
