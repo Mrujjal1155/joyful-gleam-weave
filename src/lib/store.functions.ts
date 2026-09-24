@@ -614,9 +614,26 @@ export const placeCartOrder = createServerFn({ method: "POST" })
       };
     }
 
+    const { claimPayment } = await import("@/lib/payments/verify.server");
+    const claimed: boolean[] = [];
+    for (const [index, c] of created.entries()) {
+      claimed.push(await claimPayment(c.orderNo, index === 0 ? verified.txId : `${verified.txId}-${index + 1}`));
+    }
+    if (!claimed[0]) {
+      return {
+        ok: false as const,
+        error: "This payment was already used for another order.",
+        order_nos: created.map((c) => c.orderNo),
+      };
+    }
+
     const { fulfilPaidOrder } = await import("@/lib/payments/fulfil.server");
     const failed: string[] = [];
     for (const [index, c] of created.entries()) {
+      if (!claimed[index]) {
+        failed.push(c.orderNo);
+        continue;
+      }
       const done = await fulfilPaidOrder({
         order_no: c.orderNo,
         product_id: c.productId,
@@ -627,7 +644,7 @@ export const placeCartOrder = createServerFn({ method: "POST" })
         customer_name: data.customer_name,
         customer_email: data.customer_email,
         payment_method: data.payment_method,
-        txid: index === 0 ? data.txid : `${data.txid}-${index + 1}`,
+        txid: index === 0 ? verified.txId : `${verified.txId}-${index + 1}`,
       });
       if (!done.ok) failed.push(c.orderNo);
     }
@@ -673,6 +690,11 @@ export const placeWebsiteOrder = createServerFn({ method: "POST" })
       return { ok: false as const, error: verified.error ?? "Payment verification pending. Track your order to see updates.", order_no: orderNo };
     }
 
+    const { claimPayment } = await import("@/lib/payments/verify.server");
+    if (!(await claimPayment(orderNo, verified.txId))) {
+      return { ok: false as const, error: "This payment was already used for another order.", order_no: orderNo };
+    }
+
     const { fulfilPaidOrder } = await import("@/lib/payments/fulfil.server");
     const done = await fulfilPaidOrder({
       order_no: orderNo,
@@ -684,7 +706,7 @@ export const placeWebsiteOrder = createServerFn({ method: "POST" })
       customer_name: data.customer_name,
       customer_email: data.customer_email,
       payment_method: data.payment_method,
-      txid: data.txid,
+      txid: verified.txId,
     });
 
     if (!done.ok) {
@@ -744,7 +766,9 @@ export const getOrderConfirmation = createServerFn({ method: "GET" })
         },
       });
 
-      if (verified.ok) {
+      const { claimPayment } = await import("@/lib/payments/verify.server");
+      if (verified.ok && (await claimPayment(String(order.order_no), verified.txId))) {
+        order.txid = verified.txId;
         const { fulfilPaidOrder } = await import("@/lib/payments/fulfil.server");
         const done = await fulfilPaidOrder({
           order_no: String(order.order_no),
