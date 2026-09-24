@@ -104,10 +104,13 @@ export async function settleEpsTransaction(
     }
   }
 
+  // Never downgrade an order another caller (IPN / return page) already completed.
   const { error: claimErr } = await supabaseAdmin
     .from("orders")
     .update({ txid: tx || order.txid, status: "paid", paid_at: new Date().toISOString() })
-    .eq("order_no", orderNo);
+    .eq("order_no", orderNo)
+    .neq("status", "completed")
+    .neq("fulfil_status", "completed");
   if (claimErr) {
     return { ok: false, status: "error", orderNo, error: "This transaction was already used." };
   }
@@ -125,7 +128,9 @@ export async function settleEpsTransaction(
     await supabaseAdmin
       .from("orders")
       .update({ txid: sib.txid || sibTx, status: "paid", paid_at: new Date().toISOString() })
-      .eq("order_no", sib.order_no);
+      .eq("order_no", sib.order_no)
+      .neq("status", "completed")
+      .neq("fulfil_status", "completed");
     await fulfilPaidOrder({ ...sib, txid: sib.txid || sibTx, status: "paid" });
   }
 
