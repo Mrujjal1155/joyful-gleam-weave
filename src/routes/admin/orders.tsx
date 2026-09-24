@@ -65,6 +65,13 @@ const s = (row: OrderRow, key: keyof AdminOrder) => {
   return v == null ? "" : String(v);
 };
 
+function fmtTime(d: string) {
+  const t = new Date(d);
+  return Number.isNaN(t.getTime())
+    ? "—"
+    : t.toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true });
+}
+
 /** Orders stuck in "pending" for over 30 minutes are shown as failed. */
 const PENDING_TIMEOUT_MS = 30 * 60 * 1000;
 function displayStatus(row: OrderRow): string {
@@ -135,6 +142,7 @@ function OrdersPage() {
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                   <div className="min-w-0">
                     <p className="truncate font-mono text-xs font-semibold">{s(r, "order_no")}</p>
+                    <p className="text-[11px] text-muted-foreground">{fmtTime(s(r, "created_at"))}</p>
                     <p className="mt-1 break-words text-sm font-medium">{s(r, "product_name")} ×{s(r, "quantity") || 1}</p>
                     <p className="mt-1 break-all text-xs text-muted-foreground">{s(r, "customer_email") || "—"}</p>
                   </div>
@@ -171,7 +179,10 @@ function OrdersPage() {
               <tbody>
                 {filtered.map((r) => (
                   <tr key={s(r, "id")} className="border-b border-border/40">
-                    <td className="py-2.5 pr-3 font-mono text-xs">{s(r, "order_no")}</td>
+                    <td className="py-2.5 pr-3">
+                      <span className="block font-mono text-xs">{s(r, "order_no")}</span>
+                      <span className="block whitespace-nowrap text-[11px] text-muted-foreground">{fmtTime(s(r, "created_at"))}</span>
+                    </td>
                     <td className="py-2.5 pr-3">
                       <span className="block max-w-[220px] truncate">{s(r, "product_name")}</span>
                       <span className="text-xs text-muted-foreground">×{s(r, "quantity") || 1}</span>
