@@ -114,7 +114,8 @@ export async function findCryptoDeposit(expected: number, network: string | null
   if (!r.ok || !Array.isArray(r.data)) return { ok: false, pending: true, error: r.ok ? undefined : String(r.error) };
   for (const d of r.data) {
     const netMatch = !network || d.network === network;
-    if (netMatch && Math.abs(Number(d.amount) - expected) < 0.01 && [0, 1, 6].includes(Number(d.status))) {
+    // Only credited deposits (1 = success, 6 = credited) — never a pending one that could still fail.
+    if (netMatch && Math.abs(Number(d.amount) - expected) < 0.01 && [1, 6].includes(Number(d.status))) {
       const txId = String(d.txId ?? d.id);
       if (!(await isUsed(txId))) return { ok: true, txId, amount: Number(d.amount) };
     }
@@ -162,7 +163,7 @@ export async function findByTxId(txId: string): Promise<{ ok: true; amount: numb
   const dep = await signedGet("/sapi/v1/capital/deposit/hisrec", { coin: "USDT", limit: 100, startTime: start }, creds);
   if (dep.ok && Array.isArray(dep.data)) {
     for (const d of dep.data) {
-      if (String(d.txId ?? d.id ?? "").toLowerCase() === needle && [0, 1, 6].includes(Number(d.status))) {
+      if (String(d.txId ?? d.id ?? "").toLowerCase() === needle && [1, 6].includes(Number(d.status))) {
         return { ok: true, amount: Number(d.amount) };
       }
     }

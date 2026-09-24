@@ -10,7 +10,10 @@ export type VerifyInput = {
   isTxUsed: (tx: string) => Promise<boolean>;
 };
 
-export type VerifyResult = { ok: true; amount: number } | { ok: false; pending: boolean; error?: string };
+/** `txId` is the real provider transaction that paid — store it on the order. */
+export type VerifyResult =
+  | { ok: true; amount: number; txId: string }
+  | { ok: false; pending: boolean; error?: string };
 
 export async function verifyPayment(input: VerifyInput): Promise<VerifyResult> {
   const method = input.method.toLowerCase().trim();
@@ -24,15 +27,38 @@ export async function verifyPayment(input: VerifyInput): Promise<VerifyResult> {
   return verifyCryptoPayment(input);
 }
 
+/**
+ * Atomically marks a pending order paid with the transaction that paid it.
+ * The unique index on paid txids makes a second order with the same payment
+ * fail here — before the supplier is ever called.
+ */
+export async function claimPayment(orderNo: string, txId: string): Promise<boolean> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin
+    .from("orders")
+    .update({ txid: txId, status: "paid", paid_at: new Date().toISOString() })
+    .eq("order_no", orderNo)
+    .in("status", ["pending", "failed"])
+    .select("id");
+  if (error) {
+    console.error("claimPayment rejected", orderNo, error.message);
+    return false;
+  }
+  return !!data && data.length > 0;
+}
+
 async function verifyCryptoPayment(input: VerifyInput): Promise<VerifyResult> {
   const expected = input.expectedUsd;
-  const txid = input.txid;
+  const txid = input.txid.trim();
 
-  // Exact TXID / order id match first.
+  // Exact TXID / order id match first — but a transaction can pay only one order.
   const exact = await findByTxId(txid);
   if (exact.ok) {
+    if (await input.isTxUsed(txid)) {
+      return { ok: false, pending: false, error: "This transaction was already used for another order." };
+    }
     if (Math.abs(exact.amount - expected) < 0.01) {
-      return { ok: true, amount: exact.amount };
+      return { ok: true, amount: exact.amount, txId: txid };
     }
     return { ok: false, pending: false, error: `Transaction amount ${exact.amount} does not match expected ${expected}.` };
   }
@@ -40,13 +66,13 @@ async function verifyCryptoPayment(input: VerifyInput): Promise<VerifyResult> {
   const method = input.method.toLowerCase();
   if (method === "binance") {
     const match = await findPayTransaction(expected, input.isTxUsed);
-    if (match.ok) return { ok: true, amount: match.amount };
+    if (match.ok) return { ok: true, amount: match.amount, txId: match.txId };
     return { ok: false, pending: true, error: match.error ?? "Binance Pay transfer not found yet." };
   }
 
   const network = method === "usdt_bep20" ? "BSC" : method === "usdt_trc20" ? "TRX" : null;
   const match = await findCryptoDeposit(expected, network, input.isTxUsed);
-  if (match.ok) return { ok: true, amount: match.amount };
+  if (match.ok) return { ok: true, amount: match.amount, txId: match.txId };
   return { ok: false, pending: true, error: match.error ?? "On-chain deposit not found yet." };
 }
 
@@ -69,5 +95,5 @@ async function verifyEpsPayment(input: VerifyInput): Promise<VerifyResult> {
   if (await input.isTxUsed(input.txid)) {
     return { ok: false, pending: false, error: "This transaction was already used for another order." };
   }
-  return { ok: true, amount: usd };
+  return { ok: true, amount: usd, txId: input.txid };
 }

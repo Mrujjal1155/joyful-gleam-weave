@@ -104,10 +104,13 @@ export async function settleEpsTransaction(
     }
   }
 
-  await supabaseAdmin
+  const { error: claimErr } = await supabaseAdmin
     .from("orders")
     .update({ txid: tx || order.txid, status: "paid", paid_at: new Date().toISOString() })
     .eq("order_no", orderNo);
+  if (claimErr) {
+    return { ok: false, status: "error", orderNo, error: "This transaction was already used." };
+  }
 
   const done = await fulfilPaidOrder({ ...order, txid: tx || order.txid, status: "paid" });
 

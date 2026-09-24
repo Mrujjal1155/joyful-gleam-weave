@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX IF NOT EXISTS orders_paid_txid_unique ON public.orders (txid) WHERE txid IS NOT NULL AND txid <> '' AND status IN ('paid','completed');
