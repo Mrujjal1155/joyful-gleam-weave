@@ -214,6 +214,8 @@ export async function placeQorixOrder(input: {
   quantity: number;
   customer_name?: string | null;
   customer_email?: string | null;
+  /** Stable per-order reference stored on the order row — never regenerated. */
+  external_ref: string;
 }) {
   const out = await qorixFetch("/orders", {
     method: "POST",
@@ -221,7 +223,7 @@ export async function placeQorixOrder(input: {
       product_id: input.product_id,
       quantity: input.quantity,
       channel: "website",
-      external_ref: `shop-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      external_ref: input.external_ref,
       customer_name: input.customer_name ?? null,
       customer_email: input.customer_email ?? null,
     }),

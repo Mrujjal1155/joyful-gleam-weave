@@ -452,6 +452,9 @@ export type Database = {
           customer_name: string | null
           delivered_content: Json | null
           discount: number
+          external_ref: string | null
+          fulfil_started_at: string | null
+          fulfil_status: string
           id: string
           notes: string | null
           order_no: string
@@ -474,6 +477,9 @@ export type Database = {
           customer_name?: string | null
           delivered_content?: Json | null
           discount?: number
+          external_ref?: string | null
+          fulfil_started_at?: string | null
+          fulfil_status?: string
           id?: string
           notes?: string | null
           order_no: string
@@ -496,6 +502,9 @@ export type Database = {
           customer_name?: string | null
           delivered_content?: Json | null
           discount?: number
+          external_ref?: string | null
+          fulfil_started_at?: string | null
+          fulfil_status?: string
           id?: string
           notes?: string | null
           order_no?: string

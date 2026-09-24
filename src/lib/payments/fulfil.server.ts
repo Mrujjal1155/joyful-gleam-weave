@@ -1,7 +1,13 @@
 /**
  * Single place where a verified payment turns into a delivered order:
  * mark paid → order from the supplier → store the delivery → email the customer.
- * Safe to call twice: an already completed order is never re-fulfilled.
+ *
+ * Idempotency guarantees:
+ *  - The supplier call always uses the order's stored `external_ref` (created
+ *    once when the order row is inserted), so the supplier deduplicates.
+ *  - An atomic DB lock (fulfil_status pending|failed → processing) ensures only
+ *    one caller (IPN, return page, admin) ever calls the supplier at a time.
+ *  - Completed orders return the saved delivery and never call the API again.
  */
 import { placeQorixOrder } from "@/lib/qorix.server";
 import { sendDeliveredEmail } from "@/lib/email/notify.server";
@@ -23,24 +29,108 @@ export type OrderRow = {
   created_at?: string | null;
 };
 
+/** A lock older than this is considered abandoned (worker crashed) and may be taken over. */
+const STALE_LOCK_MS = 3 * 60 * 1000;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function readState(orderNo: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data } = await supabaseAdmin
+    .from("orders")
+    .select("status, fulfil_status, fulfil_started_at, delivered_content, external_ref, notes")
+    .eq("order_no", orderNo)
+    .maybeSingle();
+  return data as {
+    status: string;
+    fulfil_status: string;
+    fulfil_started_at: string | null;
+    delivered_content: unknown;
+    external_ref: string | null;
+    notes: string | null;
+  } | null;
+}
+
+async function acquireLock(orderNo: string): Promise<boolean> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const now = new Date().toISOString();
+  const { data } = await supabaseAdmin
+    .from("orders")
+    .update({ fulfil_status: "processing", fulfil_started_at: now })
+    .eq("order_no", orderNo)
+    .in("fulfil_status", ["pending", "failed"])
+    .select("id");
+  if (data && data.length > 0) return true;
+
+  // Take over an abandoned lock (safe: same external_ref, supplier deduplicates).
+  const staleBefore = new Date(Date.now() - STALE_LOCK_MS).toISOString();
+  const { data: stale } = await supabaseAdmin
+    .from("orders")
+    .update({ fulfil_status: "processing", fulfil_started_at: now })
+    .eq("order_no", orderNo)
+    .eq("fulfil_status", "processing")
+    .lt("fulfil_started_at", staleBefore)
+    .select("id");
+  return !!stale && stale.length > 0;
+}
+
+function isTransient(error: string | null | undefined) {
+  return /timeout|timed out|network|fetch failed|\(5\d\d\)|\b50[0234]\b|ECONN|aborted/i.test(error ?? "");
+}
+
 export async function fulfilPaidOrder(order: OrderRow) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  if (order.status === "completed") {
-    return { ok: true as const, status: "completed" as const, items: null };
+
+  const state = await readState(order.order_no);
+  if (!state) return { ok: false as const, status: "paid" as const, error: "Order not found", items: null };
+  if (state.status === "completed" || state.fulfil_status === "completed") {
+    return { ok: true as const, status: "completed" as const, items: state.delivered_content ?? null };
   }
 
-  const out = await placeQorixOrder({
+  if (!(await acquireLock(order.order_no))) {
+    // Another caller is fulfilling right now — wait for its saved result.
+    for (let i = 0; i < 12; i++) {
+      await sleep(1000);
+      const s = await readState(order.order_no);
+      if (s?.fulfil_status === "completed") {
+        return { ok: true as const, status: "completed" as const, items: s.delivered_content ?? null };
+      }
+      if (s?.fulfil_status === "failed") {
+        return { ok: false as const, status: "paid" as const, error: s.notes ?? "Fulfillment failed", items: null };
+      }
+    }
+    return { ok: false as const, status: "paid" as const, error: "Delivery is being processed", items: null };
+  }
+
+  const externalRef = state.external_ref || `shop-${order.order_no}`;
+  if (!state.external_ref) {
+    await supabaseAdmin.from("orders").update({ external_ref: externalRef }).eq("order_no", order.order_no);
+  }
+
+  // Retry only transient failures, always with the SAME external_ref.
+  let out = await placeQorixOrder({
     product_id: order.product_id,
     quantity: order.quantity,
     customer_name: order.customer_name,
     customer_email: order.customer_email,
+    external_ref: externalRef,
   });
+  for (let attempt = 1; attempt < 3 && !out.ok && isTransient(out.error); attempt++) {
+    await sleep(1500 * attempt);
+    out = await placeQorixOrder({
+      product_id: order.product_id,
+      quantity: order.quantity,
+      customer_name: order.customer_name,
+      customer_email: order.customer_email,
+      external_ref: externalRef,
+    });
+  }
 
   if (!out.ok || !out.order) {
     await supabaseAdmin
       .from("orders")
       .update({
         status: "paid",
+        fulfil_status: "failed",
         paid_at: new Date().toISOString(),
         notes: `Payment verified but lovableCredit.com fulfillment failed: ${out.error ?? ""}`,
       })
@@ -53,6 +143,7 @@ export async function fulfilPaidOrder(order: OrderRow) {
     .from("orders")
     .update({
       status: "completed",
+      fulfil_status: "completed",
       paid_at: new Date().toISOString(),
       qorix_order_id: String(out.order.id ?? out.order.order_no ?? ""),
       delivered_content: items,
