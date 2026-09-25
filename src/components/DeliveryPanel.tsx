@@ -48,7 +48,7 @@ function docLinkOf(item: string): string | null {
   // A "docs:" style label followed by a link, e.g. "Docs: https://..." on one line.
   const labeled = trimmed.match(/^docs?\s*[:\-]\s*(\S+)\s*$/i);
   if (labeled) {
-    const link = labeled[1];
+    const link = labeled[1] ?? "";
     if (/^https?:\/\//i.test(link)) return link;
   }
   return null;
