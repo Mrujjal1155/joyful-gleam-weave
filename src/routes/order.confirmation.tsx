@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef } from "react";
-import { CheckCircle2, Copy } from "lucide-react";
+import { CheckCircle2, Copy, LifeBuoy } from "lucide-react";
 import { getOrderConfirmation } from "@/lib/store.functions";
 import { StoreShell } from "@/components/StoreShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -181,8 +181,25 @@ function ConfirmationPage() {
               </CardContent>
             </Card>
 
+            <Card className="border-primary/30 bg-primary/5">
+              <CardContent className="flex flex-col items-center gap-3 py-5 text-center sm:flex-row sm:justify-between sm:text-left">
+                <div className="flex items-center gap-3">
+                  <LifeBuoy className="h-8 w-8 shrink-0 text-primary" />
+                  <div>
+                    <p className="font-semibold">Having a problem with this order?</p>
+                    <p className="text-sm text-muted-foreground">Open a support ticket and our team will help you quickly.</p>
+                  </div>
+                </div>
+                <Button asChild className="w-full sm:w-auto">
+                  <Link to="/account" search={{ tab: "support", order: o.order_no }}>
+                    <LifeBuoy className="mr-2 h-4 w-4" /> Open support ticket
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+
             <div className="flex justify-center gap-3">
-              <Button asChild>
+              <Button asChild variant="outline">
                 <Link to="/store">Keep shopping</Link>
               </Button>
             </div>

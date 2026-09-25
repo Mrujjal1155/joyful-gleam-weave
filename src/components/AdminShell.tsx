@@ -1,5 +1,8 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { getAdminAlerts } from "@/lib/admin.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme";
@@ -81,6 +84,7 @@ export function AdminShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [orderAlerts, setOrderAlerts] = useState(0);
   const [supportAlerts, setSupportAlerts] = useState(0);
+  const fetchAlerts = useServerFn(getAdminAlerts);
   const { v } = useSiteContent();
   const brandLogo = v("site_brand_logo");
   const brandName = v("site_brand_name") || "lovableCredit.com";
@@ -92,23 +96,21 @@ export function AdminShell({
   useEffect(() => {
     let active = true;
 
+    let lastOrders = -1;
+    let lastTickets = -1;
     async function loadAlerts() {
-      const freshOrderCutoff = new Date(Date.now() - 30 * 60 * 1000).toISOString();
-      const [ordersResult, ticketsResult] = await Promise.all([
-        supabase
-          .from("orders")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "pending")
-          .gte("created_at", freshOrderCutoff),
-        supabase
-          .from("support_tickets")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "open"),
-      ]);
-
-      if (!active) return;
-      if (!ordersResult.error) setOrderAlerts(ordersResult.count ?? 0);
-      if (!ticketsResult.error) setSupportAlerts(ticketsResult.count ?? 0);
+      try {
+        const r = await fetchAlerts();
+        if (!active) return;
+        if (lastOrders >= 0 && r.orders > lastOrders) toast.info("New order received", { description: `${r.orders} order(s) need attention` });
+        if (lastTickets >= 0 && r.tickets > lastTickets) toast.info("New support ticket", { description: `${r.tickets} open ticket(s)` });
+        lastOrders = r.orders;
+        lastTickets = r.tickets;
+        setOrderAlerts(r.orders);
+        setSupportAlerts(r.tickets);
+      } catch {
+        /* ignore */
+      }
     }
 
     void loadAlerts();
@@ -118,7 +120,7 @@ export function AdminShell({
       .on("postgres_changes", { event: "*", schema: "public", table: "support_tickets" }, () => void loadAlerts())
       .subscribe();
 
-    const timer = window.setInterval(() => void loadAlerts(), 60_000);
+    const timer = window.setInterval(() => void loadAlerts(), 15_000);
     return () => {
       active = false;
       window.clearInterval(timer);
@@ -209,7 +211,12 @@ export function AdminShell({
                     )}
                     activeProps={{ className: "admin-rail-active text-foreground hover:text-foreground" }}
                   >
-                    <item.icon className="size-[1.15rem] shrink-0" />
+                    <span className="relative shrink-0">
+                      <item.icon className="size-[1.15rem]" />
+                      {alertCount > 0 && (
+                        <span className="absolute -right-1 -top-1 size-2 animate-pulse rounded-full bg-destructive ring-2 ring-sidebar" />
+                      )}
+                    </span>
                     <span className={labelCls}>{item.label}</span>
                     {alertCount > 0 && (
                       <span

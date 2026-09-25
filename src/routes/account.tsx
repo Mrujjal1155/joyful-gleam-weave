@@ -19,6 +19,10 @@ import { countdown, isAwaitingPayment, needsAttention } from "@/lib/order-window
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/account")({
+  validateSearch: (search: Record<string, unknown>): { tab?: "support"; order?: string } => ({
+    ...(search["tab"] === "support" ? { tab: "support" as const } : {}),
+    ...(search["order"] ? { order: String(search["order"]) } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "My account — Lovable Credit" },
@@ -47,7 +51,8 @@ function AccountPage() {
   const [userId, setUserId] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [ready, setReady] = useState(false);
-  const [tab, setTab] = useState<"orders" | "support">("orders");
+  const search = Route.useSearch();
+  const [tab, setTab] = useState<"orders" | "support">(search.tab === "support" ? "support" : "orders");
 
   useEffect(() => {
     let alive = true;
@@ -90,7 +95,7 @@ function AccountPage() {
       onTab={setTab}
       userEmail={email}
     >
-      {tab === "orders" ? <MyOrders /> : <SupportPanel userId={userId} email={email} />}
+      {tab === "orders" ? <MyOrders /> : <SupportPanel userId={userId} email={email} initialOrder={search.order} />}
     </AccountShell>
   );
 }
@@ -295,12 +300,12 @@ function MyOrders() {
   );
 }
 
-function SupportPanel({ userId, email }: { userId: string; email: string }) {
+function SupportPanel({ userId, email, initialOrder }: { userId: string; email: string; initialOrder?: string | undefined }) {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [creating, setCreating] = useState(false);
-  const [subject, setSubject] = useState("");
-  const [orderNo, setOrderNo] = useState("");
+  const [creating, setCreating] = useState(Boolean(initialOrder));
+  const [subject, setSubject] = useState(initialOrder ? `Problem with order #${initialOrder}` : "");
+  const [orderNo, setOrderNo] = useState(initialOrder ?? "");
   const [body, setBody] = useState("");
   const fetchOrders = useServerFn(listMyOrders);
   const { data: ordersData } = useQuery({

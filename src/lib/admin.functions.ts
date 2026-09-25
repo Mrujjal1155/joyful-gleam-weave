@@ -1189,3 +1189,23 @@ export const deleteCoupon = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true as const };
   });
+
+/* ─── sidebar alerts ──────────────────────────────────────── */
+
+export const getAdminAlerts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = await assertAdmin(context.userId);
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const [fresh, needAction, tickets] = await Promise.all([
+      db.from("orders").select("id", { count: "exact", head: true })
+        .eq("status", "pending").gte("created_at", new Date(Date.now() - 30 * 60 * 1000).toISOString()),
+      db.from("orders").select("id", { count: "exact", head: true })
+        .in("status", ["paid", "processing"]).gte("created_at", since),
+      db.from("support_tickets").select("id", { count: "exact", head: true }).eq("status", "open"),
+    ]);
+    return {
+      orders: (fresh.count ?? 0) + (needAction.count ?? 0),
+      tickets: tickets.count ?? 0,
+    };
+  });
