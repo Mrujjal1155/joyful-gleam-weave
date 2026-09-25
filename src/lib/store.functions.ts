@@ -160,8 +160,10 @@ export const listStorefront = createServerFn({ method: "GET" }).handler(async ()
     return { ok: false as const, error: out.error ?? "Could not load catalogue.", categories: [] as StoreCategory[], products: [] as StoreProduct[], heroItems: [] as { id: string; name: string; image_url: string | null }[] };
   }
   const categories = (out.categories ?? []).map((c) => ({ ...mapCategory(c), icon_url: icons.get(c.id) ?? null }));
+  const { registerNewProducts } = await import("@/lib/new-products.server");
+  const fresh = await registerNewProducts((out.products ?? []).map((p) => p.id), new Set(layer.overrides.keys()));
   const products = (out.products ?? [])
-    .filter((p) => !layer.overrides.get(p.id)?.hidden)
+    .filter((p) => !fresh.has(p.id) && !layer.overrides.get(p.id)?.hidden)
     .map((p) => applyOverride(mapProduct(p, layer.margin), layer, layer.overrides.get(p.id)))
     .sort(byAdminOrder);
   const heroItems = products.slice(0, 6).map((p) => ({ id: p.id, name: p.name, image_url: p.image_url ?? null }));
