@@ -124,7 +124,16 @@ function ConfirmationPage() {
                 <Row label="Quantity" value={o.quantity} />
                 <Row label="Unit price" value={`${money(o.unit_price)} · ${usd(o.unit_price)}`} />
                 {Number(o.discount) > 0 && <Row label="Discount" value={`− ${money(o.discount)}`} />}
-                <Row label="Delivery" value={o.delivery_type === "auto" ? "Instant delivery" : "Manual delivery"} />
+                <Row
+                  label="Delivery"
+                  value={
+                    o.qorix_order_id
+                      ? "Instant delivery"
+                      : o.fulfil_status === "failed" || (o.status === "completed" && o.delivered_content != null)
+                        ? "Manual delivery"
+                        : "Instant delivery"
+                  }
+                />
                 <Row label="Payment method" value={o.payment_method ?? "—"} />
                 <Row
                   label="Transaction ID"
