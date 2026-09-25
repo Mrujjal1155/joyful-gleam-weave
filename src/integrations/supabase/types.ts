@@ -533,6 +533,7 @@ export type Database = {
           image_url: string | null
           name: string | null
           order_theme: string
+          pending_review: boolean
           price_usd: number | null
           product_id: string
           sort_order: number | null
@@ -548,6 +549,7 @@ export type Database = {
           image_url?: string | null
           name?: string | null
           order_theme?: string
+          pending_review?: boolean
           price_usd?: number | null
           product_id: string
           sort_order?: number | null
@@ -563,6 +565,7 @@ export type Database = {
           image_url?: string | null
           name?: string | null
           order_theme?: string
+          pending_review?: boolean
           price_usd?: number | null
           product_id?: string
           sort_order?: number | null
