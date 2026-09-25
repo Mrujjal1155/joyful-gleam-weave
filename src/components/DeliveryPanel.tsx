@@ -57,7 +57,7 @@ function docLinkOf(item: string): string | null {
 function DocCard({ link, index }: { link: string; index?: number | undefined }) {
   return (
     <div className="rounded-xl border border-border bg-secondary/40 p-4">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
           <FileText className="h-5 w-5" />
         </div>
