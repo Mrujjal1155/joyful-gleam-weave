@@ -230,6 +230,16 @@ function ProductsPage() {
         </div>
       }
     >
+      {(data?.products ?? []).some((p) => p.pending_review) ? (
+        <div role="alert" className="mb-4 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+          <p className="font-semibold">
+            নতুন product supplier add করছে ({(data?.products ?? []).filter((p) => p.pending_review).length}টি)
+          </p>
+          <p className="mt-1">
+            এগুলো এখন বন্ধ আছে: {(data?.products ?? []).filter((p) => p.pending_review).map((p) => p.api_name).join(", ")}। চেক করে চোখ (Show) আইকনে চাপ দিলে সাইটে live হবে।
+          </p>
+        </div>
+      ) : null}
       <AdminPanel
         title={`${filtered.length} products`}
         action={
@@ -266,7 +276,7 @@ function ProductsPage() {
                       <span className="text-muted-foreground">{bdt(p.selling_price)}</span>
                       <span className="text-muted-foreground">Stock {p.stock}</span>
                       <span className={p.hidden ? "rounded-full bg-destructive/15 px-2 py-0.5 text-destructive" : "rounded-full bg-success/15 px-2 py-0.5 text-success"}>
-                        {p.hidden ? "Hidden" : "Live"}
+                        {p.pending_review ? "New · Pending" : p.hidden ? "Hidden" : "Live"}
                       </span>
                     </div>
                   </div>

@@ -166,6 +166,7 @@ export type AdminProduct = {
   order_theme: string;
   /** Optional YouTube setup-guide link shown after delivery. Empty = hidden. */
   guide_video_url: string | null;
+  pending_review: boolean;
 };
 
 /** Builds the admin catalogue view; `fresh` bypasses any upstream/edge caching. */
@@ -180,6 +181,8 @@ async function buildAdminCatalogue(userId: string, fresh: boolean) {
 
   const margin = Number(settings?.value ?? 50);
   const byId = new Map((overrides ?? []).map((o) => [o.product_id, o]));
+  const { registerNewProducts } = await import("@/lib/new-products.server");
+  const newIds = await registerNewProducts(((out.products ?? []) as QorixProduct[]).map((p) => p.id), new Set(byId.keys()));
 
   const products: AdminProduct[] = ((out.products ?? []) as QorixProduct[]).map((p) => {
     const o = byId.get(p.id);
@@ -203,12 +206,13 @@ async function buildAdminCatalogue(userId: string, fresh: boolean) {
       image_url: o?.image_url ?? null,
       price_usd: o?.price_usd != null ? Number(o.price_usd) : null,
       badge: o?.badge ?? null,
-      hidden: o?.hidden ?? false,
+      hidden: newIds.has(p.id) ? true : (o?.hidden ?? false),
       featured: o?.featured ?? false,
       sort_order: o?.sort_order ?? null,
       selling_price: selling,
       order_theme: (o as { order_theme?: string } | undefined)?.order_theme ?? "default",
       guide_video_url: (o as { guide_video_url?: string | null } | undefined)?.guide_video_url ?? null,
+      pending_review: newIds.has(p.id) || ((o as { pending_review?: boolean } | undefined)?.pending_review ?? false),
     };
   });
 
@@ -291,6 +295,8 @@ export const saveProductOverride = createServerFn({ method: "POST" })
         price_usd: data.price_usd ?? null,
         badge: clean(data.badge),
         hidden: data.hidden ?? false,
+        // Turning a product on is the admin's approval of a new supplier product.
+        ...(data.hidden === false ? { pending_review: false } : {}),
         featured: data.featured ?? false,
         sort_order: data.sort_order ?? null,
         order_theme: data.order_theme ?? "default",
