@@ -36,8 +36,8 @@ export const Route = createFileRoute("/order/confirmation")({
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-border/60 py-2 last:border-0">
-      <span className="text-sm text-muted-foreground">{label}</span>
-      <span className="text-right text-sm font-medium">{value}</span>
+      <span className="shrink-0 text-sm text-muted-foreground">{label}</span>
+      <span className="min-w-0 break-words text-right text-sm font-medium">{value}</span>
     </div>
   );
 }
@@ -78,7 +78,7 @@ function ConfirmationPage() {
 
   return (
     <StoreShell>
-      <section className="mx-auto max-w-2xl px-4 py-12">
+      <section className="mx-auto max-w-2xl px-4 py-8 sm:py-12">
         {!orderNo || !email ? (
           <Card>
             <CardContent className="py-10 text-center text-sm text-muted-foreground">
@@ -100,7 +100,7 @@ function ConfirmationPage() {
           <div className="space-y-6">
             <div className="text-center">
               <CheckCircle2 className="mx-auto h-12 w-12 text-primary" />
-              <h1 className="mt-4 text-3xl font-semibold">Order #{o.order_no} confirmed</h1>
+              <h1 className="mt-4 break-words text-2xl font-semibold sm:text-3xl">Order #{o.order_no} confirmed</h1>
               <p className="mt-2 text-sm text-muted-foreground">
                 A receipt was emailed to <strong>{email}</strong>. Delivery appears here and on the tracking page once the
                 payment is verified.

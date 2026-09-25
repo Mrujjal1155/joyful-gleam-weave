@@ -157,7 +157,7 @@ function ProductPage() {
 
   return (
     <StoreShell>
-      <section className="mx-auto max-w-6xl px-4 py-8">
+      <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         <Link
           to="/store"
           className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -222,7 +222,7 @@ function ProductPage() {
 
           {/* Info */}
           <div>
-            <h1 className="text-3xl font-extrabold leading-tight tracking-tight">{product?.name ? t(product.name) : t("Loading…")}</h1>
+            <h1 className="break-words text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">{product?.name ? t(product.name) : t("Loading…")}</h1>
 
             <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1">
@@ -249,7 +249,7 @@ function ProductPage() {
 
             {plainRich(product?.description) && (
               <div className="mt-4 rounded-2xl border border-primary/30 bg-primary/5 p-4 text-sm leading-relaxed text-muted-foreground">
-                <p className="whitespace-pre-wrap">{t(plainRich(product?.description) ?? "")}</p>
+                <p className="whitespace-pre-wrap break-words">{t(plainRich(product?.description) ?? "")}</p>
               </div>
             )}
 
@@ -326,7 +326,7 @@ function ProductPage() {
             </div>
 
             <p className="mt-4 text-xs text-muted-foreground">{t("Total Price")}</p>
-            <p className="text-3xl font-extrabold text-primary">{money(total)}</p>
+            <p className="text-2xl font-extrabold text-primary sm:text-3xl">{money(total)}</p>
             {currency !== "USD" ? (
               <p className="text-xs text-muted-foreground">≈ {usd(total)} USD</p>
             ) : null}
@@ -405,13 +405,13 @@ function ProductPage() {
         </div>
 
         {Array.isArray((product as any)?.details) && ((product as any).details as any[]).length > 0 && (
-          <div className="mt-8 rounded-2xl border border-border bg-card p-6">
+          <div className="mt-8 rounded-2xl border border-border bg-card p-4 sm:p-6">
             <h2 className="text-lg font-bold">{t("Product details")}</h2>
-            <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+            <dl className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
               {((product as any).details as { label: string; value: string }[]).map((d, i) => (
-                <div key={`${d.label}-${i}`}>
+                <div key={`${d.label}-${i}`} className="min-w-0">
                   <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(d.label)}</dt>
-                  <dd className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                  <dd className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
                     {t(plainRich(d.value) ?? "")}
                   </dd>
                 </div>
@@ -423,17 +423,17 @@ function ProductPage() {
         {(product?.important_note || product?.quick_guide) && (
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             {product?.important_note && (
-              <div className="rounded-2xl border border-border bg-card p-6">
+              <div className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-6">
                 <h2 className="text-lg font-bold">{t("Important")}</h2>
-                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
                   {t(plainRich(product.important_note) ?? "")}
                 </p>
               </div>
             )}
             {product?.quick_guide && (
-              <div className="rounded-2xl border border-border bg-card p-6">
+              <div className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-6">
                 <h2 className="text-lg font-bold">{t("Quick Guide")}</h2>
-                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
                   {t(plainRich(product.quick_guide) ?? "")}
                 </p>
               </div>
