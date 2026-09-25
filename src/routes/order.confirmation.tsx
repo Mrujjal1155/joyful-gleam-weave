@@ -107,6 +107,17 @@ function ConfirmationPage() {
               </p>
             </div>
 
+            {o.delivered_content || o.guide_video_url ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Delivery</CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <DeliveryPanel content={o.delivered_content} guideVideoUrl={o.guide_video_url} />
+                </CardContent>
+              </Card>
+            ) : null}
+
             <Card>
               <CardHeader className="flex-row items-center justify-between space-y-0">
                 <CardTitle className="text-base">Order details</CardTitle>
@@ -169,17 +180,6 @@ function ConfirmationPage() {
                 <Row label="Total in USD" value={usd(o.total)} />
               </CardContent>
             </Card>
-
-            {o.delivered_content || o.guide_video_url ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Delivery</CardTitle>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <DeliveryPanel content={o.delivered_content} guideVideoUrl={o.guide_video_url} />
-                </CardContent>
-              </Card>
-            ) : null}
 
             <div className="flex justify-center gap-3">
               <Button asChild>
