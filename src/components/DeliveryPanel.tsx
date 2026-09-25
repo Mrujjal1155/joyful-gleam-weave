@@ -54,7 +54,7 @@ function docLinkOf(item: string): string | null {
   return null;
 }
 
-function DocCard({ link, index }: { link: string; index?: number }) {
+function DocCard({ link, index }: { link: string; index?: number | undefined }) {
   return (
     <div className="rounded-xl border border-border bg-secondary/40 p-4">
       <div className="flex items-center gap-3">
@@ -77,7 +77,7 @@ function DocCard({ link, index }: { link: string; index?: number }) {
 }
 
 /** One delivered account/credential, shown exactly as the supplier wrote it. */
-function CredentialBlock({ text, index }: { text: string; index?: number }) {
+function CredentialBlock({ text, index }: { text: string; index?: number | undefined }) {
   const label = index ? `Account ${index}` : "Your delivery";
   return (
     <div className="rounded-xl border border-border bg-secondary/40 p-4">
