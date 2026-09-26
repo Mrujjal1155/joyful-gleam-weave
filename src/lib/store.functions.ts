@@ -670,13 +670,20 @@ export const placeWebsiteOrder = createServerFn({ method: "POST" })
       expectedUsd: total,
       orderNo,
       isTxUsed: async (tx) => {
-        const { data: rows } = await supabaseAdmin
+        const { data: txRows } = await supabaseAdmin
           .from("orders")
           .select("id")
           .neq("order_no", orderNo)
-          .or(`txid.eq.${tx},qorix_order_id.eq.${tx}`)
+          .eq("txid", tx)
           .limit(1);
-        return Array.isArray(rows) && rows.length > 0;
+        if (Array.isArray(txRows) && txRows.length > 0) return true;
+        const { data: supplierRows } = await supabaseAdmin
+          .from("orders")
+          .select("id")
+          .neq("order_no", orderNo)
+          .eq("qorix_order_id", tx)
+          .limit(1);
+        return Array.isArray(supplierRows) && supplierRows.length > 0;
       },
     });
 
