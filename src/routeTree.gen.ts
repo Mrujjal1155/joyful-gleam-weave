@@ -35,6 +35,7 @@ import { Route as AdminProductsRouteImport } from './routes/admin/products'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as AdminSiteRouteImport } from './routes/admin/site'
 import { Route as AdminSupportRouteImport } from './routes/admin/support'
+import { Route as AdminUnlockRouteImport } from './routes/admin/unlock'
 import { Route as ApiIPNReceiveRouteImport } from './routes/api/IPNReceive'
 import { Route as OrderConfirmationRouteImport } from './routes/order.confirmation'
 import { Route as StoreIndexRouteImport } from './routes/store.index'
@@ -185,6 +186,11 @@ const AdminSupportRoute = AdminSupportRouteImport.update({
   path: '/support',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminUnlockRoute = AdminUnlockRouteImport.update({
+  id: '/unlock',
+  path: '/unlock',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const ApiIPNReceiveRoute = ApiIPNReceiveRouteImport.update({
   id: '/api/IPNReceive',
   path: '/api/IPNReceive',
@@ -311,6 +317,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/site': typeof AdminSiteRoute
   '/admin/support': typeof AdminSupportRoute
+  '/admin/unlock': typeof AdminUnlockRoute
   '/api/IPNReceive': typeof ApiIPNReceiveRoute
   '/order/confirmation': typeof OrderConfirmationRoute
   '/store/$id': typeof StoreIdRoute
@@ -357,6 +364,7 @@ export interface FileRoutesByTo {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/site': typeof AdminSiteRoute
   '/admin/support': typeof AdminSupportRoute
+  '/admin/unlock': typeof AdminUnlockRoute
   '/api/IPNReceive': typeof ApiIPNReceiveRoute
   '/order/confirmation': typeof OrderConfirmationRoute
   '/store/$id': typeof StoreIdRoute
@@ -405,6 +413,7 @@ export interface FileRoutesById {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/site': typeof AdminSiteRoute
   '/admin/support': typeof AdminSupportRoute
+  '/admin/unlock': typeof AdminUnlockRoute
   '/api/IPNReceive': typeof ApiIPNReceiveRoute
   '/order/confirmation': typeof OrderConfirmationRoute
   '/store/$id': typeof StoreIdRoute
@@ -454,6 +463,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/site'
     | '/admin/support'
+    | '/admin/unlock'
     | '/api/IPNReceive'
     | '/order/confirmation'
     | '/store/$id'
@@ -500,6 +510,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/site'
     | '/admin/support'
+    | '/admin/unlock'
     | '/api/IPNReceive'
     | '/order/confirmation'
     | '/store/$id'
@@ -547,6 +558,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/site'
     | '/admin/support'
+    | '/admin/unlock'
     | '/api/IPNReceive'
     | '/order/confirmation'
     | '/store/$id'
@@ -784,6 +796,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSupportRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/unlock': {
+      id: '/admin/unlock'
+      path: '/unlock'
+      fullPath: '/admin/unlock'
+      preLoaderRoute: typeof AdminUnlockRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/api/IPNReceive': {
       id: '/api/IPNReceive'
       path: '/api/IPNReceive'
@@ -931,6 +950,7 @@ interface AdminRouteRouteChildren {
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSiteRoute: typeof AdminSiteRoute
   AdminSupportRoute: typeof AdminSupportRoute
+  AdminUnlockRoute: typeof AdminUnlockRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminForwardingIpnLogsRoute: typeof AdminForwardingIpnLogsRoute
   AdminForwardingSettingsRoute: typeof AdminForwardingSettingsRoute
@@ -951,6 +971,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminSettingsRoute: AdminSettingsRoute,
   AdminSiteRoute: AdminSiteRoute,
   AdminSupportRoute: AdminSupportRoute,
+  AdminUnlockRoute: AdminUnlockRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminForwardingIpnLogsRoute: AdminForwardingIpnLogsRoute,
   AdminForwardingSettingsRoute: AdminForwardingSettingsRoute,
