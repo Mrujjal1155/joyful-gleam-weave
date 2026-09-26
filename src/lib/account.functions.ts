@@ -37,7 +37,8 @@ export const listMyOrders = createServerFn({ method: "GET" })
       .select(
         "id, order_no, product_id, product_name, quantity, unit_price, total, discount, coupon_code, status, payment_method, txid, customer_name, customer_email, notes, delivered_content, paid_at, created_at",
       )
-      .ilike("customer_email", email)
+      // Escape LIKE wildcards: an account like "j_hn@x.com" must not match "john@x.com".
+      .ilike("customer_email", email.replace(/[\\%_]/g, (c) => `\\${c}`))
       .order("created_at", { ascending: false })
       .limit(100);
 
