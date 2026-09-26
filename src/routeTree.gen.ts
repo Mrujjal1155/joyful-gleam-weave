@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
+import { Route as AdminUnlockRouteImport } from './routes/admin-unlock'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as CartRouteImport } from './routes/cart'
@@ -35,7 +36,6 @@ import { Route as AdminProductsRouteImport } from './routes/admin/products'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as AdminSiteRouteImport } from './routes/admin/site'
 import { Route as AdminSupportRouteImport } from './routes/admin/support'
-import { Route as AdminUnlockRouteImport } from './routes/admin/unlock'
 import { Route as ApiIPNReceiveRouteImport } from './routes/api/IPNReceive'
 import { Route as OrderConfirmationRouteImport } from './routes/order.confirmation'
 import { Route as StoreIndexRouteImport } from './routes/store.index'
@@ -74,6 +74,11 @@ const AccountRoute = AccountRouteImport.update({
 const AdminRouteRoute = AdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminUnlockRoute = AdminUnlockRouteImport.update({
+  id: '/admin-unlock',
+  path: '/admin-unlock',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -186,11 +191,6 @@ const AdminSupportRoute = AdminSupportRouteImport.update({
   path: '/support',
   getParentRoute: () => AdminRouteRoute,
 } as any)
-const AdminUnlockRoute = AdminUnlockRouteImport.update({
-  id: '/unlock',
-  path: '/unlock',
-  getParentRoute: () => AdminRouteRoute,
-} as any)
 const ApiIPNReceiveRoute = ApiIPNReceiveRouteImport.update({
   id: '/api/IPNReceive',
   path: '/api/IPNReceive',
@@ -296,6 +296,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/admin-unlock': typeof AdminUnlockRoute
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/cart': typeof CartRoute
@@ -317,7 +318,6 @@ export interface FileRoutesByFullPath {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/site': typeof AdminSiteRoute
   '/admin/support': typeof AdminSupportRoute
-  '/admin/unlock': typeof AdminUnlockRoute
   '/api/IPNReceive': typeof ApiIPNReceiveRoute
   '/order/confirmation': typeof OrderConfirmationRoute
   '/store/$id': typeof StoreIdRoute
@@ -343,6 +343,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/admin-unlock': typeof AdminUnlockRoute
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/cart': typeof CartRoute
@@ -364,7 +365,6 @@ export interface FileRoutesByTo {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/site': typeof AdminSiteRoute
   '/admin/support': typeof AdminSupportRoute
-  '/admin/unlock': typeof AdminUnlockRoute
   '/api/IPNReceive': typeof ApiIPNReceiveRoute
   '/order/confirmation': typeof OrderConfirmationRoute
   '/store/$id': typeof StoreIdRoute
@@ -392,6 +392,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/admin-unlock': typeof AdminUnlockRoute
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/cart': typeof CartRoute
@@ -413,7 +414,6 @@ export interface FileRoutesById {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/site': typeof AdminSiteRoute
   '/admin/support': typeof AdminSupportRoute
-  '/admin/unlock': typeof AdminUnlockRoute
   '/api/IPNReceive': typeof ApiIPNReceiveRoute
   '/order/confirmation': typeof OrderConfirmationRoute
   '/store/$id': typeof StoreIdRoute
@@ -442,6 +442,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/about'
     | '/account'
+    | '/admin-unlock'
     | '/auth'
     | '/blog'
     | '/cart'
@@ -463,7 +464,6 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/site'
     | '/admin/support'
-    | '/admin/unlock'
     | '/api/IPNReceive'
     | '/order/confirmation'
     | '/store/$id'
@@ -489,6 +489,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
+    | '/admin-unlock'
     | '/auth'
     | '/blog'
     | '/cart'
@@ -510,7 +511,6 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/site'
     | '/admin/support'
-    | '/admin/unlock'
     | '/api/IPNReceive'
     | '/order/confirmation'
     | '/store/$id'
@@ -537,6 +537,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/about'
     | '/account'
+    | '/admin-unlock'
     | '/auth'
     | '/blog'
     | '/cart'
@@ -558,7 +559,6 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/site'
     | '/admin/support'
-    | '/admin/unlock'
     | '/api/IPNReceive'
     | '/order/confirmation'
     | '/store/$id'
@@ -586,6 +586,7 @@ export interface RootRouteChildren {
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
+  AdminUnlockRoute: typeof AdminUnlockRoute
   AuthRoute: typeof AuthRoute
   BlogRoute: typeof BlogRoute
   CartRoute: typeof CartRoute
@@ -640,6 +641,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-unlock': {
+      id: '/admin-unlock'
+      path: '/admin-unlock'
+      fullPath: '/admin-unlock'
+      preLoaderRoute: typeof AdminUnlockRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -796,13 +804,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSupportRouteImport
       parentRoute: typeof AdminRouteRoute
     }
-    '/admin/unlock': {
-      id: '/admin/unlock'
-      path: '/unlock'
-      fullPath: '/admin/unlock'
-      preLoaderRoute: typeof AdminUnlockRouteImport
-      parentRoute: typeof AdminRouteRoute
-    }
     '/api/IPNReceive': {
       id: '/api/IPNReceive'
       path: '/api/IPNReceive'
@@ -950,7 +951,6 @@ interface AdminRouteRouteChildren {
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSiteRoute: typeof AdminSiteRoute
   AdminSupportRoute: typeof AdminSupportRoute
-  AdminUnlockRoute: typeof AdminUnlockRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminForwardingIpnLogsRoute: typeof AdminForwardingIpnLogsRoute
   AdminForwardingSettingsRoute: typeof AdminForwardingSettingsRoute
@@ -971,7 +971,6 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminSettingsRoute: AdminSettingsRoute,
   AdminSiteRoute: AdminSiteRoute,
   AdminSupportRoute: AdminSupportRoute,
-  AdminUnlockRoute: AdminUnlockRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminForwardingIpnLogsRoute: AdminForwardingIpnLogsRoute,
   AdminForwardingSettingsRoute: AdminForwardingSettingsRoute,
@@ -990,6 +989,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRouteRoute: AdminRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
+  AdminUnlockRoute: AdminUnlockRoute,
   AuthRoute: AuthRoute,
   BlogRoute: BlogRoute,
   CartRoute: CartRoute,
