@@ -628,7 +628,9 @@ export const manualDeliverOrder = createServerFn({ method: "POST" })
         paymentMethod: String(row.payment_method ?? ""),
         txid: String(row.txid ?? ""),
         placedAt: String(row.created_at ?? ""),
-        delivery: lines.join("\n"),
+        // Manual credentials stay behind the authenticated order page. The
+        // email only notifies the buyer and links them back to that page.
+        delivery: "",
       });
       emailed = true;
     }
