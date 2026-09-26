@@ -928,7 +928,6 @@ export const previewEmailTemplate = createServerFn({ method: "POST" })
           productName: "Netflix Premium — 1 Month (Private)",
           quantity: 2,
           total: 9.98,
-          reason: "Payment was not received in time.",
           supportUrl: `${origin}/track?order=QX-8H2K4P`,
         });
         break;
