@@ -39,7 +39,7 @@ export const requestAdminIpUnlock = createServerFn({ method: "POST" })
           "@/lib/email/resend.server"
         );
         const brand = await getEmailBrand();
-        const link = `${siteBaseUrl()}/admin/unlock?token=${encodeURIComponent(token)}`;
+        const link = `${siteBaseUrl()}/admin-unlock?token=${encodeURIComponent(token)}`;
         await sendResendEmail({
           to: recovery,
           subject: `${brand.siteName} — admin IP unlock link`,

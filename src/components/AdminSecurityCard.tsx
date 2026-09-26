@@ -53,7 +53,7 @@ export function AdminSecurityCard({ values, set }: { values: Record<string, stri
           <p className="text-xs text-muted-foreground">
             The IP list only takes effect once it has at least one entry. Add your own IP first —
             otherwise you will lock yourself out. If you ever get locked out (e.g. your IP changes),
-            use the recovery link page at <span className="font-mono">/admin/unlock</span> — a
+            use the recovery link page at <span className="font-mono">/admin-unlock</span> — a
             one-time link is emailed to the recovery address below.
           </p>
         </div>

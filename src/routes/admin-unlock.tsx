@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ShieldCheck } from "lucide-react";
 import { z } from "zod";
 
-export const Route = createFileRoute("/admin/unlock")({
+export const Route = createFileRoute("/admin-unlock")({
   validateSearch: z.object({ token: z.string().optional() }).parse,
   head: () => ({
     meta: [
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/admin/unlock")({
 });
 
 function UnlockPage() {
-  const { token } = useSearch({ from: "/admin/unlock" });
+  const { token } = useSearch({ from: "/admin-unlock" });
   const request = useServerFn(requestAdminIpUnlock);
   const unlock = useServerFn(unlockAdminIp);
 

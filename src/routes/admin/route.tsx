@@ -370,7 +370,7 @@ function AdminLogin({ denied }: { denied: boolean }) {
           </Button>
           <p className="text-center text-xs text-muted-foreground">
             Locked out because your IP changed?{" "}
-            <Link to="/admin/unlock" className="underline underline-offset-2">
+            <Link to="/admin-unlock" className="underline underline-offset-2">
               Recover access
             </Link>
           </p>
