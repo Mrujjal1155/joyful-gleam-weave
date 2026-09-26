@@ -12,3 +12,4 @@
 - Administrative roles are provisioned out-of-band; the public app never offers a first-user admin claim because that enables privilege takeover.
 - Admin 2FA is enrolled voluntarily from Admin Settings; only accounts with an already verified factor are challenged during sign-in.
 - New metered AI translations require a verified signed-in user; anonymous visitors may only read cached translations to prevent cost abuse.
+- The browser Supabase client always reads the active VITE_SUPABASE_* environment binding; never hardcode a project URL or key, because reconnecting projects would send login requests to the wrong backend.
