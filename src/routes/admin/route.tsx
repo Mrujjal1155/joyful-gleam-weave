@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { getAdminAccess } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/admin")({
   component: AdminGate,
 });
 
-type State = "loading" | "login" | "denied" | "mfa-enroll" | "mfa-challenge" | "ok";
+type State = "loading" | "login" | "denied" | "mfa-challenge" | "ok";
 
 function AdminGate() {
   const [state, setState] = useState<State>("loading");
@@ -66,11 +66,11 @@ function AdminGate() {
           return;
         }
         if (access.isAdmin) {
-          // Two-factor gate: admins must hold a verified authenticator factor
-          // and an aal2 session before the console renders.
+          // 2FA is opt-in from Admin Settings. Once an authenticator has been
+          // verified, future sessions must complete its challenge.
           const { data: factors } = await supabase.auth.mfa.listFactors();
           const totp = (factors?.totp ?? []).find((f) => f.status === "verified");
-          if (!totp) return setState("mfa-enroll");
+          if (!totp) return setState("ok");
           const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
           if (aal?.currentLevel !== "aal2") {
             setFactorId(totp.id);
@@ -96,7 +96,6 @@ function AdminGate() {
 
 
   if (state === "ok") return <Outlet />;
-  if (state === "mfa-enroll") return <MfaEnroll onDone={() => setNonce((n) => n + 1)} />;
   if (state === "mfa-challenge" && factorId)
     return <MfaChallenge factorId={factorId} onDone={() => setNonce((n) => n + 1)} />;
   if (state === "loading")
@@ -106,138 +105,6 @@ function AdminGate() {
       </div>
     );
   return <AdminLogin denied={state === "denied"} />;
-}
-
-/** First-time 2FA setup: enroll a TOTP factor, show the QR, verify one code. */
-function MfaEnroll({ onDone }: { onDone: () => void }) {
-  const [factorId, setFactorId] = useState<string | null>(null);
-  const [qr, setQr] = useState<string>("");
-  const [secret, setSecret] = useState<string>("");
-  const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [setupError, setSetupError] = useState<string | null>(null);
-  const [setupNonce, setSetupNonce] = useState(0);
-  const lastSetupNonce = useRef<number | null>(null);
-
-  useEffect(() => {
-    // React development mode replays effects once. Enrolling twice creates a
-    // conflicting unverified factor and leaves the screen waiting forever.
-    if (lastSetupNonce.current === setupNonce) return;
-    lastSetupNonce.current = setupNonce;
-    (async () => {
-      setFactorId(null);
-      setQr("");
-      setSecret("");
-      setSetupError(null);
-
-      // An interrupted first setup leaves an unverified factor behind. It has
-      // no recoverable QR secret and also blocks a fresh enrollment, so remove
-      // only stale, unverified TOTP factors before creating a new one.
-      const { data: existing, error: listError } = await supabase.auth.mfa.listFactors();
-      if (listError) {
-        setSetupError(listError.message);
-        return;
-      }
-      const staleFactors = (existing?.all ?? []).filter(
-        (factor) => factor.factor_type === "totp" && factor.status === "unverified",
-      );
-      for (const factor of staleFactors) {
-        const { error: removeError } = await supabase.auth.mfa.unenroll({ factorId: factor.id });
-        if (removeError) {
-          setSetupError(removeError.message);
-          return;
-        }
-      }
-
-      const { data, error } = await supabase.auth.mfa.enroll({
-        factorType: "totp",
-        friendlyName: "Admin authenticator",
-      });
-      if (error) {
-        toast.error(error.message);
-        setSetupError(error.message);
-        return;
-      }
-      setFactorId(data.id);
-      setQr(data.totp.qr_code);
-      setSecret(data.totp.secret);
-    })();
-  }, [setupNonce]);
-
-  async function verify(e: React.FormEvent) {
-    e.preventDefault();
-    if (!factorId) return;
-    setBusy(true);
-    try {
-      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: code.trim() });
-      if (error) throw error;
-      toast.success("Two-factor authentication is now on");
-      onDone();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Wrong code, try again");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="admin-theme admin-grid-bg flex min-h-dvh items-center justify-center px-4">
-      <Card className="admin-panel w-full max-w-sm border-0">
-        <CardHeader>
-          <CardTitle>Set up two-factor sign-in</CardTitle>
-          <CardDescription>
-            Admin accounts require an authenticator app. Scan this code with Google Authenticator,
-            Authy or 1Password, then enter the 6-digit code it shows.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {qr ? (
-            <div className="flex justify-center rounded-lg bg-white p-3">
-              <img
-                src={`data:image/svg+xml;utf8,${encodeURIComponent(qr)}`}
-                alt="Authenticator QR code"
-                className="h-44 w-44"
-              />
-            </div>
-          ) : setupError ? (
-            <div className="space-y-3">
-              <p className="text-sm text-destructive">Could not prepare the authenticator code: {setupError}</p>
-              <Button type="button" variant="outline" className="w-full" onClick={() => setSetupNonce((n) => n + 1)}>
-                Try again
-              </Button>
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">Preparing your code…</p>
-          )}
-          {secret && (
-            <p className="break-all text-center font-mono text-xs text-muted-foreground">
-              Can't scan? Enter this key manually: {secret}
-            </p>
-          )}
-          <form onSubmit={verify} className="space-y-3">
-            <div className="space-y-2">
-              <Label htmlFor="mfa-enroll-code">6-digit code</Label>
-              <Input
-                id="mfa-enroll-code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                required
-              />
-            </div>
-            <Button type="submit" className="w-full" disabled={busy || !factorId}>
-              {busy ? "Verifying…" : "Turn on two-factor"}
-            </Button>
-          </form>
-          <Button variant="outline" className="w-full" onClick={() => supabase.auth.signOut()}>
-            Sign out
-          </Button>
-        </CardContent>
-      </Card>
-    </div>
-  );
 }
 
 /** Returning admin with 2FA on: ask for the current authenticator code. */
@@ -298,28 +165,37 @@ function AdminLogin({ denied }: { denied: boolean }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [mode, setMode] = useState<"in" | "up">("in");
+  const [recovering, setRecovering] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     try {
-      if (mode === "up") {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: siteUrlFor("/admin") },
-        });
-        if (error) throw error;
-        toast.success("Account created. If email confirmation is on, confirm it first.");
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-      }
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) throw error;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Sign in failed");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function recoverPassword() {
+    if (!email.trim()) {
+      toast.error("Enter your admin email first");
+      return;
+    }
+    setRecovering(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: siteUrlFor("/reset-password"),
+      });
+      if (error) throw error;
+      toast.success("Password reset email requested. Check Inbox and Spam.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not request a reset email");
+    } finally {
+      setRecovering(false);
     }
   }
 
@@ -352,7 +228,7 @@ function AdminLogin({ denied }: { denied: boolean }) {
               <Input
                 id="admin-password"
                 type="password"
-                autoComplete={mode === "up" ? "new-password" : "current-password"}
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 minLength={6}
@@ -360,15 +236,16 @@ function AdminLogin({ denied }: { denied: boolean }) {
               />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Please wait…" : mode === "up" ? "Create account" : "Sign in"}
+              {loading ? "Please wait…" : "Sign in"}
             </Button>
           </form>
           <Button
             variant="ghost"
             className="w-full text-xs"
-            onClick={() => setMode((m) => (m === "in" ? "up" : "in"))}
+            onClick={recoverPassword}
+            disabled={recovering}
           >
-            {mode === "in" ? "First time? Create the owner account" : "Already have an account? Sign in"}
+            {recovering ? "Requesting reset…" : "Forgot password?"}
           </Button>
           <p className="text-center text-xs text-muted-foreground">
             Locked out because your IP changed?{" "}
