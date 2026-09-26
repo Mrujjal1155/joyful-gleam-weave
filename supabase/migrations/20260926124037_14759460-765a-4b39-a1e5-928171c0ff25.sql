@@ -1,0 +1,1 @@
+UPDATE public.bot_settings SET value = '103.135.254.195, 103.31.152.228' WHERE key = 'admin_allowed_ips';
