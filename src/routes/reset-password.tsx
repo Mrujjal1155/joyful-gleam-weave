@@ -34,7 +34,9 @@ function ResetPasswordPage() {
     if (hash.get("type") === "recovery") setReady(true);
     void supabase.auth.getSession().then(({ data }) => setReady(Boolean(data.session)));
     const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") setReady(true);
+      if (event === "PASSWORD_RECOVERY") {
+        setReady(true);
+      }
     });
     return () => data.subscription.unsubscribe();
   }, []);

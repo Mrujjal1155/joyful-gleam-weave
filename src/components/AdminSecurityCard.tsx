@@ -30,7 +30,10 @@ export function AdminSecurityCard({ values, set }: { values: Record<string, stri
     if (loadedMfa.current) return;
     loadedMfa.current = true;
     void supabase.auth.mfa.listFactors().then(({ data: factors, error }) => {
-      if (error) return toast.error(error.message);
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
       const verified = (factors?.totp ?? []).find((factor) => factor.status === "verified");
       setVerifiedFactorId(verified?.id ?? null);
     });
