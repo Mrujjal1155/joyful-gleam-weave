@@ -25,11 +25,12 @@ export const Route = createFileRoute("/admin")({
   component: AdminGate,
 });
 
-type State = "loading" | "login" | "denied" | "claim" | "ok";
+type State = "loading" | "login" | "denied" | "claim" | "mfa-enroll" | "mfa-challenge" | "ok";
 
 function AdminGate() {
   const [state, setState] = useState<State>("loading");
   const [nonce, setNonce] = useState(0);
+  const [factorId, setFactorId] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -64,7 +65,19 @@ function AdminGate() {
           if (alive) setState("login");
           return;
         }
-        if (access.isAdmin) return setState("ok");
+        if (access.isAdmin) {
+          // Two-factor gate: admins must hold a verified authenticator factor
+          // and an aal2 session before the console renders.
+          const { data: factors } = await supabase.auth.mfa.listFactors();
+          const totp = (factors?.totp ?? []).find((f) => f.status === "verified");
+          if (!totp) return setState("mfa-enroll");
+          const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+          if (aal?.currentLevel !== "aal2") {
+            setFactorId(totp.id);
+            return setState("mfa-challenge");
+          }
+          return setState("ok");
+        }
         setState(access.adminsExist ? "denied" : "claim");
       } catch {
         if (alive) setState("denied");
@@ -83,6 +96,9 @@ function AdminGate() {
 
 
   if (state === "ok") return <Outlet />;
+  if (state === "mfa-enroll") return <MfaEnroll onDone={() => setNonce((n) => n + 1)} />;
+  if (state === "mfa-challenge" && factorId)
+    return <MfaChallenge factorId={factorId} onDone={() => setNonce((n) => n + 1)} />;
   if (state === "loading")
     return (
       <div className="admin-theme flex min-h-dvh items-center justify-center text-sm text-muted-foreground">
