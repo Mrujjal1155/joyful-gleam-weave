@@ -144,7 +144,9 @@ export const saveBotSettings = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const db = await assertAdmin(context.userId, context.claims);
     const entries = Object.entries(data.values);
-    const rejected = entries.find(([key]) => !ADMIN_EDITABLE_SETTING_KEYS.has(key));
+    const rejected = entries.find(
+      ([key]) => !ADMIN_EDITABLE_SETTING_KEYS.has(key) && !/^category_icon:[A-Za-z0-9_-]{1,200}$/.test(key),
+    );
     if (rejected) throw new Error("This setting cannot be changed from the admin panel.");
     const rows = entries.map(([key, value]) => ({ key, value }));
     if (!rows.length) return { ok: true as const };
@@ -525,10 +527,7 @@ export const updateOrder = createServerFn({ method: "POST" })
       };
       const notify = await import("@/lib/email/notify.server");
       if (data.status === "cancelled") {
-        await notify.sendCancelledEmail({
-          ...base,
-          reason: (data.notes ?? String(row["notes"] ?? "")) || "",
-        });
+        await notify.sendCancelledEmail(base);
       } else if (data.status === "completed") {
         await notify.sendDeliveredEmail({ ...base, delivery: row["delivered_content"] ?? "" });
       }
@@ -629,7 +628,7 @@ export const manualDeliverOrder = createServerFn({ method: "POST" })
         paymentMethod: String(row.payment_method ?? ""),
         txid: String(row.txid ?? ""),
         placedAt: String(row.created_at ?? ""),
-        delivery: data.content,
+        delivery: lines.join("\n"),
       });
       emailed = true;
     }

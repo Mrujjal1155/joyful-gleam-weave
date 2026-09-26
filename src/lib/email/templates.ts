@@ -195,7 +195,6 @@ export interface OrderCancelledData {
   productName: string;
   quantity: number;
   total: number;
-  reason?: string;
   supportUrl: string;
 }
 
@@ -210,13 +209,12 @@ export function orderCancelledEmail(d: OrderCancelledData) {
       ${row("Quantity", String(d.quantity))}
       ${row("Order total", money(d.total))}
       ${row("Status", "Cancelled")}
-      ${d.reason ? row("Reason", d.reason) : ""}
     </table>
     ${btn(d.supportUrl, "Contact support")}`;
   return {
     subject,
     html: shell(inner, d.siteName, d.logoUrl),
-    text: `Order ${d.orderNo} was cancelled. ${d.reason ?? ""} Support: ${d.supportUrl}`,
+    text: `Order ${d.orderNo} was cancelled. Support: ${d.supportUrl}`,
   };
 }
 

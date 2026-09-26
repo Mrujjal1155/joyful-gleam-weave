@@ -183,7 +183,7 @@ export async function sendDeliveredEmail(
 }
 
 /** Cancellation notice to the customer. */
-export async function sendCancelledEmail(o: OrderEmailInput & { reason?: string }): Promise<void> {
+export async function sendCancelledEmail(o: OrderEmailInput): Promise<void> {
   try {
     if (!o.customerEmail) return;
     const cfg = await getEmailConfig();
@@ -195,7 +195,6 @@ export async function sendCancelledEmail(o: OrderEmailInput & { reason?: string 
       productName: o.productName,
       quantity: o.quantity,
       total: o.total,
-      reason: o.reason ?? "",
       supportUrl: `${siteBaseUrl()}/track?order=${encodeURIComponent(o.orderNo)}`,
     });
     await sendResendEmail({
