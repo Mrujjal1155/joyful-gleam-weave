@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { getAdminAccess, claimFirstAdmin } from "@/lib/admin.functions";
@@ -25,11 +25,12 @@ export const Route = createFileRoute("/admin")({
   component: AdminGate,
 });
 
-type State = "loading" | "login" | "denied" | "claim" | "ok";
+type State = "loading" | "login" | "denied" | "claim" | "mfa-enroll" | "mfa-challenge" | "ok";
 
 function AdminGate() {
   const [state, setState] = useState<State>("loading");
   const [nonce, setNonce] = useState(0);
+  const [factorId, setFactorId] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -64,7 +65,19 @@ function AdminGate() {
           if (alive) setState("login");
           return;
         }
-        if (access.isAdmin) return setState("ok");
+        if (access.isAdmin) {
+          // Two-factor gate: admins must hold a verified authenticator factor
+          // and an aal2 session before the console renders.
+          const { data: factors } = await supabase.auth.mfa.listFactors();
+          const totp = (factors?.totp ?? []).find((f) => f.status === "verified");
+          if (!totp) return setState("mfa-enroll");
+          const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+          if (aal?.currentLevel !== "aal2") {
+            setFactorId(totp.id);
+            return setState("mfa-challenge");
+          }
+          return setState("ok");
+        }
         setState(access.adminsExist ? "denied" : "claim");
       } catch {
         if (alive) setState("denied");
@@ -83,6 +96,9 @@ function AdminGate() {
 
 
   if (state === "ok") return <Outlet />;
+  if (state === "mfa-enroll") return <MfaEnroll onDone={() => setNonce((n) => n + 1)} />;
+  if (state === "mfa-challenge" && factorId)
+    return <MfaChallenge factorId={factorId} onDone={() => setNonce((n) => n + 1)} />;
   if (state === "loading")
     return (
       <div className="admin-theme flex min-h-dvh items-center justify-center text-sm text-muted-foreground">
@@ -122,6 +138,158 @@ function AdminGate() {
       </div>
     );
   return <AdminLogin denied={state === "denied"} />;
+}
+
+/** First-time 2FA setup: enroll a TOTP factor, show the QR, verify one code. */
+function MfaEnroll({ onDone }: { onDone: () => void }) {
+  const [factorId, setFactorId] = useState<string | null>(null);
+  const [qr, setQr] = useState<string>("");
+  const [secret, setSecret] = useState<string>("");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const { data, error } = await supabase.auth.mfa.enroll({
+        factorType: "totp",
+        friendlyName: "Admin authenticator",
+      });
+      if (!alive) return;
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      setFactorId(data.id);
+      setQr(data.totp.qr_code);
+      setSecret(data.totp.secret);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  async function verify(e: React.FormEvent) {
+    e.preventDefault();
+    if (!factorId) return;
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: code.trim() });
+      if (error) throw error;
+      toast.success("Two-factor authentication is now on");
+      onDone();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Wrong code, try again");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="admin-theme admin-grid-bg flex min-h-dvh items-center justify-center px-4">
+      <Card className="admin-panel w-full max-w-sm border-0">
+        <CardHeader>
+          <CardTitle>Set up two-factor sign-in</CardTitle>
+          <CardDescription>
+            Admin accounts require an authenticator app. Scan this code with Google Authenticator,
+            Authy or 1Password, then enter the 6-digit code it shows.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {qr ? (
+            <div className="flex justify-center rounded-lg bg-white p-3">
+              <img
+                src={`data:image/svg+xml;utf8,${encodeURIComponent(qr)}`}
+                alt="Authenticator QR code"
+                className="h-44 w-44"
+              />
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">Preparing your code…</p>
+          )}
+          {secret && (
+            <p className="break-all text-center font-mono text-xs text-muted-foreground">
+              Can't scan? Enter this key manually: {secret}
+            </p>
+          )}
+          <form onSubmit={verify} className="space-y-3">
+            <div className="space-y-2">
+              <Label htmlFor="mfa-enroll-code">6-digit code</Label>
+              <Input
+                id="mfa-enroll-code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                required
+              />
+            </div>
+            <Button type="submit" className="w-full" disabled={busy || !factorId}>
+              {busy ? "Verifying…" : "Turn on two-factor"}
+            </Button>
+          </form>
+          <Button variant="outline" className="w-full" onClick={() => supabase.auth.signOut()}>
+            Sign out
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+/** Returning admin with 2FA on: ask for the current authenticator code. */
+function MfaChallenge({ factorId, onDone }: { factorId: string; onDone: () => void }) {
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function verify(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: code.trim() });
+      if (error) throw error;
+      onDone();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Wrong code, try again");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="admin-theme admin-grid-bg flex min-h-dvh items-center justify-center px-4">
+      <Card className="admin-panel w-full max-w-sm border-0">
+        <CardHeader>
+          <CardTitle>Two-factor check</CardTitle>
+          <CardDescription>Enter the 6-digit code from your authenticator app.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <form onSubmit={verify} className="space-y-3">
+            <div className="space-y-2">
+              <Label htmlFor="mfa-code">6-digit code</Label>
+              <Input
+                id="mfa-code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                autoFocus
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                required
+              />
+            </div>
+            <Button type="submit" className="w-full" disabled={busy}>
+              {busy ? "Verifying…" : "Verify"}
+            </Button>
+          </form>
+          <Button variant="outline" className="w-full" onClick={() => supabase.auth.signOut()}>
+            Sign out
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
 }
 
 function AdminLogin({ denied }: { denied: boolean }) {
@@ -200,6 +368,12 @@ function AdminLogin({ denied }: { denied: boolean }) {
           >
             {mode === "in" ? "First time? Create the owner account" : "Already have an account? Sign in"}
           </Button>
+          <p className="text-center text-xs text-muted-foreground">
+            Locked out because your IP changed?{" "}
+            <Link to="/admin-unlock" className="underline underline-offset-2">
+              Recover access
+            </Link>
+          </p>
           {denied && (
             <Button variant="outline" className="w-full" onClick={() => supabase.auth.signOut()}>
               Sign out

@@ -10,7 +10,7 @@ async function admin() {
   return supabaseAdmin;
 }
 
-async function assertAdmin(userId: string) {
+async function assertAdmin(userId: string, claims?: Record<string, unknown>) {
   const db = await admin();
   const { data } = await db
     .from("user_roles")
@@ -19,10 +19,50 @@ async function assertAdmin(userId: string) {
     .eq("role", "admin")
     .maybeSingle();
   if (!data) throw new Error("Forbidden: admin access required.");
+
+  // IP allowlist: once at least one IP is configured, every admin call must
+  // come from a listed address. Locked-out admins recover via /admin/unlock.
+  const { ALLOWED_IPS_KEY, clientIp, parseIpList } = await import("./admin-security.server");
+  const { data: ipRow } = await db
+    .from("bot_settings")
+    .select("value")
+    .eq("key", ALLOWED_IPS_KEY)
+    .maybeSingle();
+  const allowedIps = parseIpList(ipRow?.value);
+  if (allowedIps.length > 0) {
+    const ip = clientIp();
+    if (!ip || !allowedIps.includes(ip)) {
+      throw new Error(
+        `Access blocked: this IP address is not on the admin allowlist. Use the emailed unlock link to add it.`,
+      );
+    }
+  }
+
+  // 2FA: an admin with a verified authenticator factor must present an aal2
+  // session; a plain password session (aal1) is rejected.
+  const aal = (claims as { aal?: string } | undefined)?.aal;
+  if (aal !== "aal2") {
+    const { data: factors } = await db.auth.admin.mfa.listFactors({ userId });
+    const hasVerifiedTotp = (factors?.factors ?? []).some(
+      (f) => f.factor_type === "totp" && f.status === "verified",
+    );
+    if (hasVerifiedTotp) {
+      throw new Error("Two-factor verification required. Sign in again with your authenticator code.");
+    }
+  }
   return db;
 }
 
 /* ─── access ──────────────────────────────────────────────── */
+
+/** Current caller's IP as seen by the server — used by the admin security settings card. */
+export const getAdminSecurityInfo = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.userId, context.claims);
+    const { clientIp } = await import("./admin-security.server");
+    return { ip: clientIp() };
+  });
 
 /**
  * True when the signed-in user is an admin; also reports whether any admin
@@ -68,7 +108,7 @@ export const claimFirstAdmin = createServerFn({ method: "POST" })
 export const getBotSettings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { data } = await db.from("bot_settings").select("key, value");
     const out: Record<string, string> = {};
     for (const row of data ?? []) out[row.key] = row.value ?? "";
@@ -81,7 +121,7 @@ export const saveBotSettings = createServerFn({ method: "POST" })
     z.object({ values: z.record(z.string(), z.string()) }).parse(input),
   )
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const rows = Object.entries(data.values).map(([key, value]) => ({ key, value }));
     if (!rows.length) return { ok: true as const };
     const { error } = await db.from("bot_settings").upsert(rows, { onConflict: "key" });
@@ -94,7 +134,7 @@ export const saveBotSettings = createServerFn({ method: "POST" })
 export const getAdminRates = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { data } = await db.from("currency_rates").select("*").order("code");
     return (data ?? []) as Array<{
       code: string;
@@ -117,7 +157,7 @@ export const saveRate = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { error } = await db
       .from("currency_rates")
       .upsert(
@@ -137,7 +177,7 @@ export const deleteRate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ code: z.string().min(3) }).parse(input))
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     await db.from("currency_rates").delete().eq("code", data.code.toUpperCase());
     return { ok: true as const };
   });
@@ -284,7 +324,7 @@ export const saveProductOverride = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const clean = (v: string | null | undefined) => (v == null || v === "" ? null : v);
     const { error } = await db.from("product_overrides").upsert(
       {
@@ -321,7 +361,7 @@ export const saveProductOrder = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     if (!data.items.length) return { ok: true as const };
 
     const ids = data.items.map((i) => i.product_id);
@@ -354,7 +394,7 @@ export const resetProductOverride = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ product_id: z.string().min(1) }).parse(input))
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     await db.from("product_overrides").delete().eq("product_id", data.product_id);
     return { ok: true as const };
   });
@@ -384,7 +424,7 @@ export type AdminOrder = {
 export const listAdminOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<AdminOrder[]> => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { expireStaleOrders } = await import("@/lib/orders-expiry.server");
     await expireStaleOrders();
     const { data } = await db
@@ -425,7 +465,7 @@ export const updateOrder = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { data: existing } = await db
       .from("orders")
       .select("*")
@@ -481,7 +521,7 @@ export const retryOrderFulfillment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ order_no: z.string().min(1) }).parse(input))
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { data: row } = await db
       .from("orders")
       .select("*")
@@ -529,7 +569,7 @@ export const manualDeliverOrder = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { data: row } = await db
       .from("orders")
       .select("*")
@@ -577,7 +617,7 @@ export const manualDeliverOrder = createServerFn({ method: "POST" })
 export const getAdminOverview = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const since = new Date();
     since.setHours(0, 0, 0, 0);
 
@@ -653,7 +693,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
 export const checkQorixApiKey = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context.userId);
+    await assertAdmin(context.userId, context.claims);
     const { qorixKey, verifyQorixKey, clearQorixKeyCache } = await import("@/lib/qorix.server");
     clearQorixKeyCache();
     const key = await qorixKey();
@@ -676,7 +716,7 @@ export const saveQorixApiKey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ apiKey: z.string().min(8) }).parse(input))
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const apiKey = data.apiKey.trim();
     const { verifyQorixKey, clearQorixKeyCache, QORIX_KEY_SETTING } = await import("@/lib/qorix.server");
     const check = await verifyQorixKey(apiKey);
@@ -695,7 +735,7 @@ export const saveQorixApiKey = createServerFn({ method: "POST" })
 export const checkBinanceStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context.userId);
+    await assertAdmin(context.userId, context.claims);
     try {
       const { checkBinanceKeys } = await import("@/lib/binance.server");
       return await checkBinanceKeys();
@@ -714,7 +754,7 @@ export const saveBinanceKeys = createServerFn({ method: "POST" })
     z.object({ apiKey: z.string().min(1), secretKey: z.string().min(1) }).parse(input),
   )
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const apiKey = data.apiKey.trim();
     const secretKey = data.secretKey.trim();
     if (apiKey.length < 10 || secretKey.length < 10) {
@@ -736,7 +776,7 @@ export const saveBinanceKeys = createServerFn({ method: "POST" })
 export const getEmailStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context.userId);
+    await assertAdmin(context.userId, context.claims);
     const { getEmailConfig } = await import("@/lib/email/resend.server");
     const cfg = await getEmailConfig();
     return {
@@ -756,7 +796,7 @@ export const sendTestEmail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ to: z.string().email() }).parse(input))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context.userId);
+    await assertAdmin(context.userId, context.claims);
     const { sendResendEmail, getEmailBrand } = await import("@/lib/email/resend.server");
     const { testEmail } = await import("@/lib/email/templates");
     const { siteName, logoUrl } = await getEmailBrand();
@@ -778,7 +818,7 @@ export const previewEmailTemplate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ id: z.string().min(1) }).parse(input))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context.userId);
+    await assertAdmin(context.userId, context.claims);
     const { getEmailBrand, siteBaseUrl, EMAIL_LOGO_SRC } = await import("@/lib/email/resend.server");
     const { EMAIL_LOGO_BASE64 } = await import("@/lib/email/logo-data");
     const tpls = await import("@/lib/email/templates");
@@ -901,7 +941,7 @@ export const getAnalytics = createServerFn({ method: "GET" })
     z.object({ from: z.string(), to: z.string() }).parse(input),
   )
   .handler(async ({ data, context }): Promise<AnalyticsResult> => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const from = new Date(data.from);
     const to = new Date(data.to);
     const span = Math.max(1, to.getTime() - from.getTime());
@@ -1051,7 +1091,7 @@ export type AdminCategory = {
 export const listAdminCategories = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
 
     const [{ data: settings }, out] = await Promise.all([
       db.from("bot_settings").select("key, value").like("key", "category_icon:%"),
@@ -1089,7 +1129,7 @@ export const saveCategoryIcon = createServerFn({ method: "POST" })
     z.object({ category_id: z.string().min(1), icon_url: z.string().max(2000) }).parse(input),
   )
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { error } = await db
       .from("bot_settings")
       .upsert({ key: `category_icon:${data.category_id}`, value: data.icon_url.trim() }, { onConflict: "key" });
@@ -1131,7 +1171,7 @@ const couponInput = z.object({
 export const listCoupons = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { data, error } = await db
       .from("coupons")
       .select("*")
@@ -1145,7 +1185,7 @@ export const saveCoupon = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => couponInput.parse(input))
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const row = {
       code: data.code.trim().toUpperCase(),
       discount_type: data.discount_type,
@@ -1174,7 +1214,7 @@ export const toggleCoupon = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ id: z.string().uuid(), active: z.boolean() }).parse(input))
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { error } = await db.from("coupons").update({ active: data.active }).eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true as const };
@@ -1184,7 +1224,7 @@ export const deleteCoupon = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { error } = await db.from("coupons").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true as const };
@@ -1195,7 +1235,7 @@ export const deleteCoupon = createServerFn({ method: "POST" })
 export const getAdminAlerts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const [fresh, needAction, tickets] = await Promise.all([
       db.from("orders").select("id", { count: "exact", head: true })

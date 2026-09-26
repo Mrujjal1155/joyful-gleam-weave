@@ -6,7 +6,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-async function assertAdmin(userId: string) {
+async function assertAdmin(userId: string, claims?: Record<string, unknown>) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data } = await supabaseAdmin
     .from("user_roles")
@@ -15,6 +15,31 @@ async function assertAdmin(userId: string) {
     .eq("role", "admin")
     .maybeSingle();
   if (!data) throw new Error("Forbidden: admin access required.");
+
+  // Same IP allowlist + 2FA enforcement as the main admin functions.
+  const { ALLOWED_IPS_KEY, clientIp, parseIpList } = await import("@/lib/admin-security.server");
+  const { data: ipRow } = await supabaseAdmin
+    .from("bot_settings")
+    .select("value")
+    .eq("key", ALLOWED_IPS_KEY)
+    .maybeSingle();
+  const allowedIps = parseIpList(ipRow?.value);
+  if (allowedIps.length > 0) {
+    const ip = clientIp();
+    if (!ip || !allowedIps.includes(ip)) {
+      throw new Error("Access blocked: this IP address is not on the admin allowlist.");
+    }
+  }
+  const aal = (claims as { aal?: string } | undefined)?.aal;
+  if (aal !== "aal2") {
+    const { data: factors } = await supabaseAdmin.auth.admin.mfa.listFactors({ userId });
+    const hasVerifiedTotp = (factors?.factors ?? []).some(
+      (f) => f.factor_type === "totp" && f.status === "verified",
+    );
+    if (hasVerifiedTotp) {
+      throw new Error("Two-factor verification required. Sign in again with your authenticator code.");
+    }
+  }
   return supabaseAdmin;
 }
 
@@ -61,7 +86,7 @@ const CODE_RE = /^[A-Z0-9_]{3,32}$/;
 export const fwdOverview = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { data: sites } = await db.from("eps_forwarding_websites").select("id,status");
     const { data: txs } = await db
       .from("eps_forwarding_transactions")
@@ -103,7 +128,7 @@ export const fwdOverview = createServerFn({ method: "GET" })
 export const fwdListWebsites = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { maskSecret } = await import("@/lib/forwarding/core.server");
     const { data } = await db
       .from("eps_forwarding_websites")
@@ -151,7 +176,7 @@ export const fwdSaveWebsite = createServerFn({ method: "POST" })
     }) => input,
   )
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { newToken } = await import("@/lib/forwarding/core.server");
 
     const name = data.name.trim();
@@ -206,7 +231,7 @@ export const fwdToggleWebsite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string; active: boolean }) => input)
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { error } = await db
       .from("eps_forwarding_websites")
       .update({ status: data.active ? "active" : "disabled" })
@@ -219,7 +244,7 @@ export const fwdRegenerateSecret = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string; kind: "api" | "webhook" }) => input)
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { newToken } = await import("@/lib/forwarding/core.server");
     const secret = newToken(data.kind === "api" ? "sec" : "whsec", 32);
     const patch = data.kind === "api" ? { api_secret: secret } : { webhook_secret: secret };
@@ -234,7 +259,7 @@ export const fwdListTransactions = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { websiteId?: string; status?: string; search?: string; limit?: number }) => input ?? {})
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     let q = db
       .from("eps_forwarding_transactions")
       .select("*")
@@ -287,7 +312,7 @@ export const fwdListTransactions = createServerFn({ method: "POST" })
 export const fwdListIpnLogs = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { data } = await db
       .from("eps_ipn_logs")
       .select("*")
@@ -315,7 +340,7 @@ export const fwdListIpnLogs = createServerFn({ method: "GET" })
 export const fwdListWebhookLogs = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { data } = await db
       .from("eps_webhook_logs")
       .select("*")
@@ -345,7 +370,7 @@ export const fwdRetryWebhook = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
-    await assertAdmin(context.userId);
+    await assertAdmin(context.userId, context.claims);
     const { deliverWebhook } = await import("@/lib/forwarding/core.server");
     const result = await deliverWebhook(data.id);
     return { ok: result.ok, httpStatus: result.httpStatus ?? null };
@@ -365,7 +390,7 @@ const SETTING_KEYS = [
 export const fwdGetSettings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const { data } = await db.from("bot_settings").select("key,value").in("key", SETTING_KEYS);
     const out: Record<string, string> = {};
     for (const r of data ?? []) out[r.key] = r.value ?? "";
@@ -376,7 +401,7 @@ export const fwdSaveSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: Record<string, string>) => input)
   .handler(async ({ data, context }) => {
-    const db = await assertAdmin(context.userId);
+    const db = await assertAdmin(context.userId, context.claims);
     const rows = Object.entries(data)
       .filter(([k]) => SETTING_KEYS.includes(k))
       .map(([key, value]) => ({ key, value: String(value ?? "") }));
