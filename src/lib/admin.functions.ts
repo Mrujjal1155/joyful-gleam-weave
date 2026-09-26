@@ -55,6 +55,15 @@ async function assertAdmin(userId: string, claims?: Record<string, unknown>) {
 
 /* ─── access ──────────────────────────────────────────────── */
 
+/** Current caller's IP as seen by the server — used by the admin security settings card. */
+export const getAdminSecurityInfo = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.userId, context.claims);
+    const { clientIp } = await import("./admin-security.server");
+    return { ip: clientIp() };
+  });
+
 /**
  * True when the signed-in user is an admin; also reports whether any admin
  * exists yet. Safe to call without a session — returns isAdmin: false instead

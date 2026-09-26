@@ -6,7 +6,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-async function assertAdmin(userId: string) {
+async function assertAdmin(userId: string, claims?: Record<string, unknown>) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data } = await supabaseAdmin
     .from("user_roles")
@@ -15,6 +15,31 @@ async function assertAdmin(userId: string) {
     .eq("role", "admin")
     .maybeSingle();
   if (!data) throw new Error("Forbidden: admin access required.");
+
+  // Same IP allowlist + 2FA enforcement as the main admin functions.
+  const { ALLOWED_IPS_KEY, clientIp, parseIpList } = await import("@/lib/admin-security.server");
+  const { data: ipRow } = await supabaseAdmin
+    .from("bot_settings")
+    .select("value")
+    .eq("key", ALLOWED_IPS_KEY)
+    .maybeSingle();
+  const allowedIps = parseIpList(ipRow?.value);
+  if (allowedIps.length > 0) {
+    const ip = clientIp();
+    if (!ip || !allowedIps.includes(ip)) {
+      throw new Error("Access blocked: this IP address is not on the admin allowlist.");
+    }
+  }
+  const aal = (claims as { aal?: string } | undefined)?.aal;
+  if (aal !== "aal2") {
+    const { data: factors } = await supabaseAdmin.auth.admin.mfa.listFactors({ userId });
+    const hasVerifiedTotp = (factors?.factors ?? []).some(
+      (f) => f.factor_type === "totp" && f.status === "verified",
+    );
+    if (hasVerifiedTotp) {
+      throw new Error("Two-factor verification required. Sign in again with your authenticator code.");
+    }
+  }
   return supabaseAdmin;
 }
 
