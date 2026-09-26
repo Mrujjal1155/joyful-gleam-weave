@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { getAdminAccess } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
@@ -115,27 +115,54 @@ function MfaEnroll({ onDone }: { onDone: () => void }) {
   const [secret, setSecret] = useState<string>("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  const [setupError, setSetupError] = useState<string | null>(null);
+  const [setupNonce, setSetupNonce] = useState(0);
+  const lastSetupNonce = useRef<number | null>(null);
 
   useEffect(() => {
-    let alive = true;
+    // React development mode replays effects once. Enrolling twice creates a
+    // conflicting unverified factor and leaves the screen waiting forever.
+    if (lastSetupNonce.current === setupNonce) return;
+    lastSetupNonce.current = setupNonce;
     (async () => {
+      setFactorId(null);
+      setQr("");
+      setSecret("");
+      setSetupError(null);
+
+      // An interrupted first setup leaves an unverified factor behind. It has
+      // no recoverable QR secret and also blocks a fresh enrollment, so remove
+      // only stale, unverified TOTP factors before creating a new one.
+      const { data: existing, error: listError } = await supabase.auth.mfa.listFactors();
+      if (listError) {
+        setSetupError(listError.message);
+        return;
+      }
+      const staleFactors = (existing?.all ?? []).filter(
+        (factor) => factor.factor_type === "totp" && factor.status === "unverified",
+      );
+      for (const factor of staleFactors) {
+        const { error: removeError } = await supabase.auth.mfa.unenroll({ factorId: factor.id });
+        if (removeError) {
+          setSetupError(removeError.message);
+          return;
+        }
+      }
+
       const { data, error } = await supabase.auth.mfa.enroll({
         factorType: "totp",
         friendlyName: "Admin authenticator",
       });
-      if (!alive) return;
       if (error) {
         toast.error(error.message);
+        setSetupError(error.message);
         return;
       }
       setFactorId(data.id);
       setQr(data.totp.qr_code);
       setSecret(data.totp.secret);
     })();
-    return () => {
-      alive = false;
-    };
-  }, []);
+  }, [setupNonce]);
 
   async function verify(e: React.FormEvent) {
     e.preventDefault();
@@ -171,6 +198,13 @@ function MfaEnroll({ onDone }: { onDone: () => void }) {
                 alt="Authenticator QR code"
                 className="h-44 w-44"
               />
+            </div>
+          ) : setupError ? (
+            <div className="space-y-3">
+              <p className="text-sm text-destructive">Could not prepare the authenticator code: {setupError}</p>
+              <Button type="button" variant="outline" className="w-full" onClick={() => setSetupNonce((n) => n + 1)}>
+                Try again
+              </Button>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">Preparing your code…</p>
