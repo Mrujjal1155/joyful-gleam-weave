@@ -3,8 +3,12 @@ import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 import { brokeredPreviewStorage } from './previewAuthStorage';
 
-const SUPABASE_URL = "https://nbhunlefjdasjnroawkh.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5iaHVubGVmamRhc2pucm9hd2toIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYwNjI2MzMsImV4cCI6MjA5MTYzODYzM30.fCDEvUKOlZoawQoBkRD_KBAT5NwuNwjdZqUzAKUfynE";
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+
+if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+  throw new Error("Missing Supabase browser configuration");
+}
 
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
