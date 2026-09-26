@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { getAdminAccess } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
@@ -117,9 +117,13 @@ function MfaEnroll({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [setupError, setSetupError] = useState<string | null>(null);
   const [setupNonce, setSetupNonce] = useState(0);
+  const lastSetupNonce = useRef<number | null>(null);
 
   useEffect(() => {
-    let alive = true;
+    // React development mode replays effects once. Enrolling twice creates a
+    // conflicting unverified factor and leaves the screen waiting forever.
+    if (lastSetupNonce.current === setupNonce) return;
+    lastSetupNonce.current = setupNonce;
     (async () => {
       setFactorId(null);
       setQr("");
@@ -131,7 +135,7 @@ function MfaEnroll({ onDone }: { onDone: () => void }) {
       // only stale, unverified TOTP factors before creating a new one.
       const { data: existing, error: listError } = await supabase.auth.mfa.listFactors();
       if (listError) {
-        if (alive) setSetupError(listError.message);
+        setSetupError(listError.message);
         return;
       }
       const staleFactors = (existing?.all ?? []).filter(
@@ -140,7 +144,7 @@ function MfaEnroll({ onDone }: { onDone: () => void }) {
       for (const factor of staleFactors) {
         const { error: removeError } = await supabase.auth.mfa.unenroll({ factorId: factor.id });
         if (removeError) {
-          if (alive) setSetupError(removeError.message);
+          setSetupError(removeError.message);
           return;
         }
       }
@@ -149,7 +153,6 @@ function MfaEnroll({ onDone }: { onDone: () => void }) {
         factorType: "totp",
         friendlyName: "Admin authenticator",
       });
-      if (!alive) return;
       if (error) {
         toast.error(error.message);
         setSetupError(error.message);
@@ -159,9 +162,6 @@ function MfaEnroll({ onDone }: { onDone: () => void }) {
       setQr(data.totp.qr_code);
       setSecret(data.totp.secret);
     })();
-    return () => {
-      alive = false;
-    };
   }, [setupNonce]);
 
   async function verify(e: React.FormEvent) {
