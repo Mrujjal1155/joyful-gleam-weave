@@ -36,15 +36,18 @@ function UnlockPage() {
     let alive = true;
     unlock({ data: { token } })
       .then((r) => {
-        if (alive)
-          setResult({
-            ok: true,
-            message: `Your current IP (${r.ip}) is now allowed. You can sign in to the admin console again.`,
-          });
+        if (!alive) return;
+        setResult(
+          r.ok
+            ? {
+                ok: true,
+                message: `Your current IP (${r.ip}) is now allowed. You can sign in to the admin console again.`,
+              }
+            : { ok: false, message: r.message },
+        );
       })
-      .catch((e) => {
-        if (alive)
-          setResult({ ok: false, message: e instanceof Error ? e.message : "Unlock failed" });
+      .catch(() => {
+        if (alive) setResult({ ok: false, message: "Unlock failed. Please request a new link." });
       });
     return () => {
       alive = false;

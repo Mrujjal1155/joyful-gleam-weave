@@ -73,6 +73,9 @@ export const requestAdminIpUnlock = createServerFn({ method: "POST" })
 export const unlockAdminIp = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ token: z.string().min(10) }).parse(input))
   .handler(async ({ data }) => {
+    // Invalid/expired links are a normal outcome, not a crash — return a
+    // result object so the page can show the message without an error overlay.
+    const fail = (message: string) => ({ ok: false as const, ip: "", message });
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row } = await supabaseAdmin
       .from("bot_settings")
@@ -81,15 +84,15 @@ export const unlockAdminIp = createServerFn({ method: "POST" })
       .maybeSingle();
     const stored = (row?.value ?? "").trim();
     if (!stored || stored !== data.token.trim()) {
-      throw new Error("This link is invalid or has already been used.");
+      return fail("This link is invalid or has already been used.");
     }
     const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"]!;
     const res = verifyUnlockToken(secret, data.token.trim());
     if (!res.valid) {
-      throw new Error(res.expired ? "This link has expired. Please request a new one." : "Invalid link.");
+      return fail(res.expired ? "This link has expired. Please request a new one." : "Invalid link.");
     }
     const ip = clientIp();
-    if (!ip) throw new Error("Could not detect your IP address. Try again from a normal connection.");
+    if (!ip) return fail("Could not detect your IP address. Try again from a normal connection.");
 
     const { data: listRow } = await supabaseAdmin
       .from("bot_settings")
@@ -103,5 +106,5 @@ export const unlockAdminIp = createServerFn({ method: "POST" })
       .upsert({ key: ALLOWED_IPS_KEY, value: list.join(",") });
     // Single-use: burn the token.
     await supabaseAdmin.from("bot_settings").upsert({ key: UNLOCK_TOKEN_KEY, value: "" });
-    return { ok: true as const, ip };
+    return { ok: true as const, ip, message: "" };
   });
