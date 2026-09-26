@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import QRCode from "qrcode";
+import { Copy } from "lucide-react";
 
 /**
  * Shows the admin's current IP and lets them add it to the allowlist with one
@@ -56,7 +58,9 @@ export function AdminSecurityCard({ values, set }: { values: Record<string, stri
       });
       if (error) throw error;
       setSetupFactorId(enrolled.id);
-      setQr(enrolled.totp.qr_code);
+      // Supabase's SVG QR gets blocked by the site's CSP, so render it locally.
+      const dataUrl = await QRCode.toDataURL(enrolled.totp.uri, { margin: 1, width: 256 });
+      setQr(dataUrl);
       setSecret(enrolled.totp.secret);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not start two-factor setup");
@@ -145,9 +149,31 @@ export function AdminSecurityCard({ values, set }: { values: Record<string, stri
         {setupFactorId && (
           <div className="space-y-3">
             <div className="flex justify-center rounded-lg bg-background p-3">
-              <img src={`data:image/svg+xml;utf8,${encodeURIComponent(qr)}`} alt="Authenticator QR code" className="h-44 w-44" />
+              {qr ? (
+                <img src={qr} alt="Authenticator QR code" className="h-44 w-44" />
+              ) : (
+                <p className="text-xs text-muted-foreground">Preparing QR…</p>
+              )}
             </div>
-            {secret && <p className="break-all text-center font-mono text-xs text-muted-foreground">Manual key: {secret}</p>}
+            {secret && (
+              <div className="flex items-center justify-center gap-2">
+                <p className="break-all text-center font-mono text-xs text-muted-foreground">Manual key: {secret}</p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(secret);
+                      toast.success("Manual key copied");
+                    } catch {
+                      toast.error("Could not copy — long-press or select the key to copy it");
+                    }
+                  }}
+                >
+                  <Copy className="mr-1 h-3.5 w-3.5" /> Copy
+                </Button>
+              </div>
+            )}
             <input
               aria-label="6-digit authenticator code"
               className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
