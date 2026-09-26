@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { listQorixProducts, getQorixBalance, type QorixProduct } from "@/lib/qorix.server";
+import { SITE_DEFAULTS } from "@/lib/site-content";
 
 /* ─── helpers ─────────────────────────────────────────────── */
 
@@ -88,22 +89,42 @@ export const getAdminAccess = createServerFn({ method: "GET" }).handler(async ()
   return { isAdmin: !!mine, adminsExist, signedIn: true };
 });
 
-/** First signed-in user can claim admin while no admin exists. */
-export const claimFirstAdmin = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const db = await admin();
-    const { count } = await db
-      .from("user_roles")
-      .select("id", { count: "exact", head: true })
-      .eq("role", "admin");
-    if ((count ?? 0) > 0) throw new Error("An admin already exists.");
-    const { error } = await db.from("user_roles").insert({ user_id: context.userId, role: "admin" });
-    if (error) throw new Error(error.message);
-    return { ok: true as const };
-  });
-
 /* ─── settings (site / email / payment) ───────────────────── */
+
+const ADMIN_EDITABLE_SETTING_KEYS = new Set([
+  ...Object.keys(SITE_DEFAULTS),
+  "pricing_margin_percent",
+  "pricing_round_to",
+  "site_default_currency",
+  "binance_enable_payid",
+  "binance_enable_crypto",
+  "binance_pay",
+  "usdt_bep20",
+  "usdt_trc20",
+  "pay_instructions",
+  "eps_enabled",
+  "eps_username",
+  "eps_password",
+  "eps_hash_key",
+  "eps_merchant_id",
+  "eps_store_id",
+  "eps_secret_key",
+  "eps_base",
+  "eps_transaction_type_id",
+  "bdt_rate",
+  "admin_allowed_ips",
+  "admin_ip_recovery_email",
+  "resend_api_key",
+  "email_enabled",
+  "email_receipt_enabled",
+  "email_delivered_enabled",
+  "email_admin_notify_enabled",
+  "email_cancelled_enabled",
+  "email_from_name",
+  "email_from_address",
+  "email_reply_to",
+  "email_admin_notify",
+]);
 
 export const getBotSettings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -122,7 +143,10 @@ export const saveBotSettings = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const db = await assertAdmin(context.userId, context.claims);
-    const rows = Object.entries(data.values).map(([key, value]) => ({ key, value }));
+    const entries = Object.entries(data.values);
+    const rejected = entries.find(([key]) => !ADMIN_EDITABLE_SETTING_KEYS.has(key));
+    if (rejected) throw new Error("This setting cannot be changed from the admin panel.");
+    const rows = entries.map(([key, value]) => ({ key, value }));
     if (!rows.length) return { ok: true as const };
     const { error } = await db.from("bot_settings").upsert(rows, { onConflict: "key" });
     if (error) throw new Error(error.message);
@@ -796,13 +820,28 @@ export const sendTestEmail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ to: z.string().email() }).parse(input))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context.userId, context.claims);
-    const { sendResendEmail, getEmailBrand } = await import("@/lib/email/resend.server");
+    const db = await assertAdmin(context.userId, context.claims);
+    const { sendResendEmail, getEmailBrand, getEmailConfig } = await import("@/lib/email/resend.server");
+    const cfg = await getEmailConfig();
+    const { data: recovery } = await db
+      .from("bot_settings")
+      .select("value")
+      .eq("key", "admin_ip_recovery_email")
+      .maybeSingle();
+    const requested = data.to.trim().toLowerCase();
+    const allowed = new Set(
+      [cfg.notifyEmail, recovery?.value, (context.claims as { email?: unknown } | undefined)?.email]
+        .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
+        .map((value) => value.trim().toLowerCase()),
+    );
+    if (!allowed.has(requested)) {
+      throw new Error("Test emails can only be sent to a configured administrator address.");
+    }
     const { testEmail } = await import("@/lib/email/templates");
     const { siteName, logoUrl } = await getEmailBrand();
     const tpl = testEmail({ siteName, logoUrl });
     const res = await sendResendEmail({
-      to: data.to,
+      to: requested,
       subject: tpl.subject,
       html: tpl.html,
       text: tpl.text,
@@ -810,7 +849,7 @@ export const sendTestEmail = createServerFn({ method: "POST" })
       tags: [{ name: "type", value: "test" }],
     });
     if (!res.ok) return { ok: false as const, message: res.error ?? "Send failed" };
-    return { ok: true as const, message: `Test email sent to ${data.to}` };
+    return { ok: true as const, message: `Test email sent to ${requested}` };
   });
 
 /** Render one email template with sample data so the admin can preview it. */

@@ -463,12 +463,20 @@ export async function settleForwardTransaction(
   const supabase = await db();
   let row: unknown = null;
   if (mtx) {
-    const { data } = await supabase
+    const { data: merchantMatch } = await supabase
       .from("eps_forwarding_transactions")
       .select("*")
-      .or(`merchant_transaction_id.eq.${mtx},central_payment_id.eq.${mtx}`)
+      .eq("merchant_transaction_id", mtx)
       .maybeSingle();
-    row = data;
+    row = merchantMatch;
+    if (!row) {
+      const { data: centralMatch } = await supabase
+        .from("eps_forwarding_transactions")
+        .select("*")
+        .eq("central_payment_id", mtx)
+        .maybeSingle();
+      row = centralMatch;
+    }
   }
   if (!row && etx) {
     const { data } = await supabase

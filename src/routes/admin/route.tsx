@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { getAdminAccess, claimFirstAdmin } from "@/lib/admin.functions";
+import { getAdminAccess } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/admin")({
   component: AdminGate,
 });
 
-type State = "loading" | "login" | "denied" | "claim" | "mfa-enroll" | "mfa-challenge" | "ok";
+type State = "loading" | "login" | "denied" | "mfa-enroll" | "mfa-challenge" | "ok";
 
 function AdminGate() {
   const [state, setState] = useState<State>("loading");
@@ -78,7 +78,7 @@ function AdminGate() {
           }
           return setState("ok");
         }
-        setState(access.adminsExist ? "denied" : "claim");
+        setState("denied");
       } catch {
         if (alive) setState("denied");
       }
@@ -103,38 +103,6 @@ function AdminGate() {
     return (
       <div className="admin-theme flex min-h-dvh items-center justify-center text-sm text-muted-foreground">
         Checking access…
-      </div>
-    );
-  if (state === "claim")
-    return (
-      <div className="admin-theme admin-grid-bg flex min-h-dvh items-center justify-center px-4">
-        <Card className="admin-panel w-full max-w-sm border-0">
-          <CardHeader>
-            <CardTitle>Become the owner</CardTitle>
-            <CardDescription>
-              No admin exists yet. Claim this account as the store owner.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <Button
-              className="w-full"
-              onClick={async () => {
-                try {
-                  await claimFirstAdmin();
-                  toast.success("You are now the admin");
-                  setNonce((n) => n + 1);
-                } catch (e) {
-                  toast.error(e instanceof Error ? e.message : "Could not claim admin");
-                }
-              }}
-            >
-              Claim admin access
-            </Button>
-            <Button variant="outline" className="w-full" onClick={() => supabase.auth.signOut()}>
-              Sign out
-            </Button>
-          </CardContent>
-        </Card>
       </div>
     );
   return <AdminLogin denied={state === "denied"} />;

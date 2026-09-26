@@ -158,6 +158,11 @@ export const translateTexts = createServerFn({ method: "POST" })
     // Over the limit: cached translations are still served, only new AI calls stop.
     if (missing.length === 0 || !withinLimit) return { map };
 
+    // Public visitors may only consume existing cache entries. Requiring a
+    // verified account for new metered AI work prevents anonymous cost abuse.
+    const { optionalUserId } = await import("@/lib/optional-auth.server");
+    if (!(await optionalUserId())) return { map };
+
     /* Small parallel chunks keep the first visible translation fast. */
     const CHUNK = 10;
     const chunks: string[][] = [];
