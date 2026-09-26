@@ -37,6 +37,7 @@ function ResetPasswordPage() {
       if (event === "PASSWORD_RECOVERY") {
         setReady(true);
       }
+      return;
     });
     return () => data.subscription.unsubscribe();
   }, []);
