@@ -15,8 +15,9 @@ import { BinanceSetupCard } from "@/components/BinanceSetupCard";
 import { QorixApiKeyCard } from "@/components/QorixApiKeyCard";
 import { EmailTemplatesCard } from "@/components/EmailTemplatesCard";
 import { toast } from "sonner";
-import { Coins, Mail, Percent, Wallet, Smartphone, KeyRound } from "lucide-react";
+import { Coins, Mail, Percent, Wallet, Smartphone, KeyRound, ShieldCheck } from "lucide-react";
 import { broadcastSiteUpdate } from "@/lib/site-refresh";
+import { AdminSecurityCard } from "@/components/AdminSecurityCard";
 
 export const Route = createFileRoute("/admin/settings")({
   head: () => ({
@@ -47,7 +48,7 @@ type SectionDef = {
   description: string;
   icon: typeof Mail;
   fields: FieldDef[];
-  extra?: "currency" | "binance" | "email-templates" | "qorix";
+  extra?: "currency" | "binance" | "email-templates" | "qorix" | "admin-security";
   extraPosition?: "before" | "after";
 };
 
@@ -128,6 +129,27 @@ const SECTIONS: SectionDef[] = [
     ],
   },
   {
+    id: "admin-security",
+    title: "Admin security",
+    description: "Two-factor sign-in and IP restrictions for the admin console.",
+    icon: ShieldCheck,
+    fields: [
+      {
+        key: "admin_allowed_ips",
+        label: "Allowed admin IPs",
+        type: "textarea",
+        hint: "Comma or space separated. Empty = any IP can use the admin console. Add your current IP (shown below) before saving.",
+      },
+      {
+        key: "admin_ip_recovery_email",
+        label: "IP recovery email",
+        hint: "Locked out by a changed IP? A one-time unlock link goes to this address (requested from /admin/unlock).",
+        placeholder: "you@yourdomain.com",
+      },
+    ],
+    extra: "admin-security",
+  },
+  {
     id: "email",
     title: "Email",
     description: "Sender identity, notifications and the messages customers receive.",
@@ -190,6 +212,7 @@ function SettingsPage() {
     if (kind === "qorix") return <QorixApiKeyCard />;
     if (kind === "binance") return <BinanceSetupCard />;
     if (kind === "email-templates") return <EmailTemplatesCard />;
+    if (kind === "admin-security") return <AdminSecurityCard values={values} set={set} />;
     return null;
   }
 
