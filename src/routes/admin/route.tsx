@@ -115,10 +115,34 @@ function MfaEnroll({ onDone }: { onDone: () => void }) {
   const [secret, setSecret] = useState<string>("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  const [setupError, setSetupError] = useState<string | null>(null);
+  const [setupNonce, setSetupNonce] = useState(0);
 
   useEffect(() => {
     let alive = true;
     (async () => {
+      setFactorId(null);
+      setQr("");
+      setSecret("");
+      setSetupError(null);
+
+      // An interrupted first setup leaves an unverified factor behind. It has
+      // no recoverable QR secret and also blocks a fresh enrollment, so remove
+      // only stale, unverified TOTP factors before creating a new one.
+      const { data: existing, error: listError } = await supabase.auth.mfa.listFactors();
+      if (listError) {
+        if (alive) setSetupError(listError.message);
+        return;
+      }
+      const staleFactors = (existing?.totp ?? []).filter((factor) => factor.status === "unverified");
+      for (const factor of staleFactors) {
+        const { error: removeError } = await supabase.auth.mfa.unenroll({ factorId: factor.id });
+        if (removeError) {
+          if (alive) setSetupError(removeError.message);
+          return;
+        }
+      }
+
       const { data, error } = await supabase.auth.mfa.enroll({
         factorType: "totp",
         friendlyName: "Admin authenticator",
@@ -126,6 +150,7 @@ function MfaEnroll({ onDone }: { onDone: () => void }) {
       if (!alive) return;
       if (error) {
         toast.error(error.message);
+        setSetupError(error.message);
         return;
       }
       setFactorId(data.id);
@@ -135,7 +160,7 @@ function MfaEnroll({ onDone }: { onDone: () => void }) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [setupNonce]);
 
   async function verify(e: React.FormEvent) {
     e.preventDefault();
@@ -171,6 +196,13 @@ function MfaEnroll({ onDone }: { onDone: () => void }) {
                 alt="Authenticator QR code"
                 className="h-44 w-44"
               />
+            </div>
+          ) : setupError ? (
+            <div className="space-y-3">
+              <p className="text-sm text-destructive">Could not prepare the authenticator code: {setupError}</p>
+              <Button type="button" variant="outline" className="w-full" onClick={() => setSetupNonce((n) => n + 1)}>
+                Try again
+              </Button>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">Preparing your code…</p>
