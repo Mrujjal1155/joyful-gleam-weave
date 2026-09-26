@@ -134,7 +134,9 @@ function MfaEnroll({ onDone }: { onDone: () => void }) {
         if (alive) setSetupError(listError.message);
         return;
       }
-      const staleFactors = (existing?.totp ?? []).filter((factor) => factor.status === "unverified");
+      const staleFactors = (existing?.all ?? []).filter(
+        (factor) => factor.factor_type === "totp" && factor.status === "unverified",
+      );
       for (const factor of staleFactors) {
         const { error: removeError } = await supabase.auth.mfa.unenroll({ factorId: factor.id });
         if (removeError) {
