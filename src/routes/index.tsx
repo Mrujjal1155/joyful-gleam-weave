@@ -40,7 +40,8 @@ function Landing() {
 
   const categories = data?.categories ?? [];
   const products = (data?.products ?? []) as StoreProduct[];
-  const countFor = (id: string) => products.filter((p: any) => p.category_id === id).length;
+  const countFor = (id: string) =>
+    products.filter((p: any) => (p.category_ids ?? (p.category_id ? [p.category_id] : [])).includes(id)).length;
 
   return (
     <StoreShell>

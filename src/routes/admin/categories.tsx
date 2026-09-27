@@ -5,10 +5,11 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Search } from "lucide-react";
 
-import { listAdminCategories, saveCategoryIcon, type AdminCategory } from "@/lib/admin.functions";
+import { listAdminCategories, saveCategoryIcon, saveCategoryProducts, type AdminCategory } from "@/lib/admin.functions";
 import { AdminShell, AdminPanel } from "@/components/AdminShell";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { ImageUploadField } from "@/components/ImageUploadField";
+import { CategoryProductsDialog } from "@/components/CategoryProductsDialog";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/admin/categories")({
@@ -42,8 +43,28 @@ function CategoriesPage() {
   const [q, setQ] = useState("");
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<string | null>(null);
+  const [managing, setManaging] = useState<AdminCategory | null>(null);
+  const [savingMembers, setSavingMembers] = useState(false);
+  const saveMembers = useServerFn(saveCategoryProducts);
 
   const categories = data?.categories ?? [];
+  const categoryNames = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
+
+  async function persistMembers(ids: string[], reset = false) {
+    if (!managing) return;
+    setSavingMembers(true);
+    try {
+      await saveMembers({ data: { category_id: managing.id, product_ids: ids, reset } });
+      toast.success(reset ? `${managing.name} reset to supplier default` : `${ids.length} products saved in ${managing.name}`);
+      setManaging(null);
+      void qc.invalidateQueries({ queryKey: ["admin-categories"] });
+      void qc.invalidateQueries({ queryKey: ["storefront"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not save");
+    } finally {
+      setSavingMembers(false);
+    }
+  }
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -123,10 +144,15 @@ function CategoriesPage() {
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
                     <CategoryIcon name={c.name} iconUrl={valueOf(c)} />
                   </span>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{c.name}</p>
-                    <p className="text-xs text-muted-foreground">{c.product_count} products</p>
+                    <p className="text-xs text-muted-foreground">
+                      {c.product_count} products{c.custom ? " · custom" : " · supplier default"}
+                    </p>
                   </div>
+                  <Button size="sm" variant="outline" onClick={() => setManaging(c)}>
+                    Manage
+                  </Button>
                 </div>
 
                 <div className="mt-3 space-y-2">
@@ -144,6 +170,17 @@ function CategoriesPage() {
           </div>
         )}
       </AdminPanel>
+
+      <CategoryProductsDialog
+        category={managing}
+        products={data?.products ?? []}
+        initial={managing ? data?.members?.[managing.id] ?? [] : []}
+        categoryNames={categoryNames}
+        saving={savingMembers}
+        onClose={() => setManaging(null)}
+        onSave={(ids) => void persistMembers(ids)}
+        onReset={() => void persistMembers([], true)}
+      />
     </AdminShell>
   );
 }
