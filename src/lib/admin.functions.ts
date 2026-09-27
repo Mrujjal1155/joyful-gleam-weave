@@ -1117,48 +1117,80 @@ export const getAnalytics = createServerFn({ method: "GET" })
     };
   });
 
-/* ─── category logos ──────────────────────────────────────── */
+/* ─── category logos + product assignment ─────────────────── */
 
 export type AdminCategory = {
   id: string;
   name: string;
   product_count: number;
   icon_url: string | null;
+  custom: boolean;
 };
 
-/** Supplier categories with the admin-uploaded logo for each one. */
+export type AdminCategoryProduct = {
+  id: string;
+  name: string;
+  image_url: string | null;
+  supplier_category_id: string | null;
+};
+
+function parseIdList(v: string | null | undefined): string[] | null {
+  if (!v) return null;
+  try {
+    const arr = JSON.parse(v);
+    return Array.isArray(arr) ? arr.filter((x) => typeof x === "string") : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Supplier categories with the admin-uploaded logo and admin product assignment. */
 export const listAdminCategories = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const db = await assertAdmin(context.userId, context.claims);
 
     const [{ data: settings }, out] = await Promise.all([
-      db.from("bot_settings").select("key, value").like("key", "category_icon:%"),
+      db.from("bot_settings").select("key, value").or("key.like.category_icon:%,key.like.category_products:%"),
       listQorixProducts(),
     ]);
 
     const icons = new Map<string, string>();
+    const assigned: Record<string, string[]> = {};
     for (const row of settings ?? []) {
-      const url = (row.value ?? "").toString().trim();
-      if (url) icons.set(row.key.slice("category_icon:".length), url);
+      if (row.key.startsWith("category_icon:")) {
+        const url = (row.value ?? "").toString().trim();
+        if (url) icons.set(row.key.slice("category_icon:".length), url);
+      } else if (row.key.startsWith("category_products:")) {
+        const ids = parseIdList(row.value);
+        if (ids) assigned[row.key.slice("category_products:".length)] = ids;
+      }
     }
 
-    const counts = new Map<string, number>();
-    for (const p of (out.products ?? []) as QorixProduct[]) {
-      const cid = p.category_id ?? null;
-      if (cid) counts.set(cid, (counts.get(cid) ?? 0) + 1);
-    }
+    const products: AdminCategoryProduct[] = ((out.products ?? []) as QorixProduct[]).map((p) => ({
+      id: p.id,
+      name: p.name,
+      image_url: p.image_url ?? null,
+      supplier_category_id: p.category_id ?? null,
+    }));
+
+    const membersOf = (cid: string) =>
+      assigned[cid] ?? products.filter((p) => p.supplier_category_id === cid).map((p) => p.id);
 
     const categories: AdminCategory[] = (
       (out.categories ?? []) as Array<{ id: string; name: string }>
     ).map((c) => ({
       id: c.id,
       name: c.name,
-      product_count: counts.get(c.id) ?? 0,
+      product_count: membersOf(c.id).length,
       icon_url: icons.get(c.id) ?? null,
+      custom: !!assigned[c.id],
     }));
 
-    return { ok: out.ok, error: out.error, categories };
+    const members: Record<string, string[]> = {};
+    for (const c of categories) members[c.id] = membersOf(c.id);
+
+    return { ok: out.ok, error: out.error, categories, products, members };
   });
 
 /** Save (or clear) the logo for one category. */
@@ -1172,6 +1204,34 @@ export const saveCategoryIcon = createServerFn({ method: "POST" })
     const { error } = await db
       .from("bot_settings")
       .upsert({ key: `category_icon:${data.category_id}`, value: data.icon_url.trim() }, { onConflict: "key" });
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
+  });
+
+/** Save which products belong to a category (reset = go back to supplier default). */
+export const saveCategoryProducts = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        category_id: z.string().regex(/^[A-Za-z0-9_-]{1,200}$/),
+        product_ids: z.array(z.string().min(1).max(200)).max(5000),
+        reset: z.boolean().optional(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const db = await assertAdmin(context.userId, context.claims);
+    const key = `category_products:${data.category_id}`;
+    if (data.reset) {
+      const { error } = await db.from("bot_settings").delete().eq("key", key);
+      if (error) throw new Error(error.message);
+      return { ok: true as const };
+    }
+    const ids = [...new Set(data.product_ids)];
+    const { error } = await db
+      .from("bot_settings")
+      .upsert({ key, value: JSON.stringify(ids) }, { onConflict: "key" });
     if (error) throw new Error(error.message);
     return { ok: true as const };
   });

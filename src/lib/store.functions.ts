@@ -152,20 +152,57 @@ function generateOrderNo() {
   return out;
 }
 
+/** Admin product→category assignment, stored as bot_settings rows `category_products:<id>` (JSON id list). */
+export async function loadCategoryAssignments(): Promise<Map<string, string[]>> {
+  try {
+    const { data } = await publicDb().from("bot_settings").select("key, value").like("key", "category_products:%");
+    const map = new Map<string, string[]>();
+    for (const row of data ?? []) {
+      try {
+        const arr = JSON.parse(row.value ?? "");
+        if (Array.isArray(arr)) map.set(row.key.slice("category_products:".length), arr.filter((x) => typeof x === "string"));
+      } catch {
+        /* ignore */
+      }
+    }
+    return map;
+  } catch {
+    return new Map();
+  }
+}
+
+/** Categories with an admin assignment use it; others keep the supplier default. */
+function applyAssignments(products: StoreProduct[], categoryIds: string[], assigned: Map<string, string[]>) {
+  const membersByProduct = new Map<string, Set<string>>();
+  for (const [cid, ids] of assigned) for (const pid of ids) {
+    if (!membersByProduct.has(pid)) membersByProduct.set(pid, new Set());
+    membersByProduct.get(pid)!.add(cid);
+  }
+  const known = new Set(categoryIds);
+  return products.map((p) => {
+    const set = new Set<string>();
+    if (p.category_id && !assigned.has(p.category_id)) set.add(p.category_id);
+    for (const cid of membersByProduct.get(p.id) ?? []) if (known.has(cid)) set.add(cid);
+    const ids = [...set];
+    return { ...p, category_ids: ids, category_id: ids[0] ?? null };
+  });
+}
+
 export const listStorefront = createServerFn({ method: "GET" }).handler(async () => {
   // Live stock must never be served from a shared/edge cache.
   setResponseHeader("Cache-Control", "no-store");
-  const [out, layer, icons] = await Promise.all([listQorixProducts(), loadLayer(), loadCategoryIcons()]);
+  const [out, layer, icons, assigned] = await Promise.all([listQorixProducts(), loadLayer(), loadCategoryIcons(), loadCategoryAssignments()]);
   if (!out.ok) {
     return { ok: false as const, error: out.error ?? "Could not load catalogue.", categories: [] as StoreCategory[], products: [] as StoreProduct[], heroItems: [] as { id: string; name: string; image_url: string | null }[] };
   }
   const categories = (out.categories ?? []).map((c) => ({ ...mapCategory(c), icon_url: icons.get(c.id) ?? null }));
   const { registerNewProducts } = await import("@/lib/new-products.server");
   const fresh = await registerNewProducts((out.products ?? []).map((p) => p.id), new Set(layer.overrides.keys()));
-  const products = (out.products ?? [])
+  const mapped = (out.products ?? [])
     .filter((p) => !fresh.has(p.id) && !layer.overrides.get(p.id)?.hidden)
     .map((p) => applyOverride(mapProduct(p, layer.margin), layer, layer.overrides.get(p.id)))
     .sort(byAdminOrder);
+  const products = applyAssignments(mapped, categories.map((c) => c.id), assigned);
   const heroItems = products.slice(0, 6).map((p) => ({ id: p.id, name: p.name, image_url: p.image_url ?? null }));
   return { ok: true as const, error: null, categories, products, heroItems };
 });
