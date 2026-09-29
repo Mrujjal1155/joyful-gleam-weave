@@ -37,6 +37,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
   const auto = product.delivery_type === "auto";
   const sold = Number(product.sold ?? 0);
   const stock = Number(product.stock ?? 0);
+  const outOfStock = auto && stock <= 0;
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:card-glow">
@@ -50,7 +51,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
           src={product.image_url}
           alt={product.name}
           className="h-full w-full"
-          imgClassName="transition-transform duration-500 group-hover:scale-105"
+          imgClassName={`transition-transform duration-500 group-hover:scale-105${outOfStock ? " grayscale" : ""}`}
         />
 
         {/* top badge row */}
