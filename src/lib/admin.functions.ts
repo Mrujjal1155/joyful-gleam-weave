@@ -130,6 +130,7 @@ const ADMIN_EDITABLE_SETTING_KEYS = new Set([
   "popup_coupon",
   "popup_coupon_note",
   "popup_image",
+  "site_popup_icon_upload",
   "popup_groups",
   "popup_groups_title",
   "popup_frequency",
@@ -158,7 +159,7 @@ export const saveBotSettings = createServerFn({ method: "POST" })
         !ADMIN_EDITABLE_SETTING_KEYS.has(key) &&
         !/^(category_icon|category_products):[A-Za-z0-9_-]{1,200}$/.test(key),
     );
-    if (rejected) throw new Error("This setting cannot be changed from the admin panel.");
+    if (rejected) throw new Error(`This setting cannot be changed from the admin panel: ${rejected[0]}`);
     const rows = entries.map(([key, value]) => ({ key, value }));
     if (!rows.length) return { ok: true as const };
     const { error } = await db.from("bot_settings").upsert(rows, { onConflict: "key" });
