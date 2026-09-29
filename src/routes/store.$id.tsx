@@ -318,7 +318,7 @@ function ProductPage() {
                   type="button"
                   aria-label="Increase quantity"
                   className="h-10 w-10 flex items-center justify-center text-muted-foreground hover:text-foreground"
-                  onClick={() => setQty((q) => Math.min(20, q + 1))}
+                  onClick={() => setQty((q) => Math.min(100, q + 1))}
                 >
                   <Plus className="h-4 w-4" />
                 </button>

@@ -337,7 +337,7 @@ export const checkCoupon = createServerFn({ method: "POST" })
       .object({
         code: z.string().min(1).max(40),
         product_id: z.string().min(1),
-        quantity: z.number().int().min(1).max(20).default(1),
+        quantity: z.number().int().min(1).max(100).default(1),
       })
       .parse(input),
   )
@@ -370,7 +370,7 @@ export const checkCoupon = createServerFn({ method: "POST" })
 
 const orderInput = z.object({
   product_id: z.string().min(1),
-  quantity: z.number().int().min(1).max(20).default(1),
+  quantity: z.number().int().min(1).max(100).default(1),
   customer_name: z.string().min(1).max(120),
   customer_email: z.string().email(),
   /** Optional WhatsApp number collected by the step-by-step checkout. */
@@ -509,7 +509,7 @@ export const startEpsCheckout = createServerFn({ method: "POST" })
 
 const cartInput = z.object({
   items: z
-    .array(z.object({ product_id: z.string().min(1), quantity: z.number().int().min(1).max(20) }))
+    .array(z.object({ product_id: z.string().min(1), quantity: z.number().int().min(1).max(100) }))
     .min(1)
     .max(10),
   customer_name: z.string().min(1).max(120),
