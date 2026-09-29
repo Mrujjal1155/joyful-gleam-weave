@@ -70,6 +70,8 @@ function ProductsPage() {
   const bdt = (usd: number) => `৳${Math.round(usd * bdtRate).toLocaleString("en-US")}`;
 
   const [q, setQ] = useState("");
+  /** Status filter: all, live (active) or hidden (inactive). */
+  const [status, setStatus] = useState<"all" | "live" | "hidden">("all");
   const [margin, setMargin] = useState<string>("");
   const [editing, setEditing] = useState<AdminProduct | null>(null);
   /** Serial numbers being edited before they are saved. */
@@ -94,13 +96,20 @@ function ProductsPage() {
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
-    if (!term) return sorted;
-    return sorted.filter(
-      (p) =>
-        (p.name ?? p.api_name).toLowerCase().includes(term) ||
-        (p.category_name ?? "").toLowerCase().includes(term),
-    );
-  }, [q, sorted]);
+    let list = sorted;
+    if (status === "live") list = list.filter((p) => !p.hidden);
+    else if (status === "hidden") list = list.filter((p) => p.hidden);
+    if (term)
+      list = list.filter(
+        (p) =>
+          (p.name ?? p.api_name).toLowerCase().includes(term) ||
+          (p.category_name ?? "").toLowerCase().includes(term),
+      );
+    return list;
+  }, [q, status, sorted]);
+
+  const liveCount = useMemo(() => products.filter((p) => !p.hidden).length, [products]);
+  const hiddenCount = products.length - liveCount;
 
   /** Move a product one place up or down and renumber the visible list. */
   function move(productId: string, delta: number) {
