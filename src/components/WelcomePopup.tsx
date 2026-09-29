@@ -48,12 +48,15 @@ export function WelcomePopup() {
     const stamp = `${coupon}|${frequency}`;
     const key = "lc_popup_seen";
     if (frequency !== "always") {
-      const store = frequency === "daily" ? window.localStorage : window.sessionStorage;
-      const seen = store.getItem(key);
-      const today = new Date().toISOString().slice(0, 10);
-      const token = frequency === "daily" ? `${stamp}|${today}` : stamp;
-      if (seen === token) return;
-      store.setItem(key, token);
+      try {
+        const seen = window.localStorage.getItem(key);
+        const today = new Date().toISOString().slice(0, 10);
+        const token = frequency === "daily" ? `${stamp}|${today}` : stamp;
+        if (seen === token) return;
+        window.localStorage.setItem(key, token);
+      } catch {
+        // Storage unavailable (private mode etc.) — show once per page load only.
+      }
     }
     const t = window.setTimeout(() => setOpen(true), 900);
     return () => window.clearTimeout(t);
