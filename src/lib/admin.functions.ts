@@ -130,6 +130,7 @@ const ADMIN_EDITABLE_SETTING_KEYS = new Set([
   "popup_coupon",
   "popup_coupon_note",
   "popup_image",
+  "site_popup_icon_upload",
   "popup_groups",
   "popup_groups_title",
   "popup_frequency",
