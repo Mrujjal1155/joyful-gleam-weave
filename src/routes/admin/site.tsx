@@ -93,7 +93,7 @@ const GROUPS: { title: string; desc: string; icon: LucideIcon; fields: Field[] }
       {
         key: "site_popup_frequency",
         label: "How often to show it",
-        hint: "session = once per visit, daily = once a day, always = every page load.",
+        hint: "session = once until the coupon/content changes, daily = once a day, always = every page load.",
       },
     ],
   },
