@@ -252,15 +252,36 @@ function ProductsPage() {
       <AdminPanel
         title={`${filtered.length} products`}
         action={
-          <label className="flex w-full items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5 sm:w-auto">
-            <Search className="size-4 shrink-0 text-muted-foreground" />
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search products…"
-              className="w-full min-w-0 bg-transparent text-sm outline-none sm:w-56"
-            />
-          </label>
+          <div className="flex w-full flex-wrap items-center gap-2">
+            <div className="flex flex-wrap gap-1.5">
+              <StatusPill
+                active={status === "all"}
+                onClick={() => setStatus("all")}
+                label={`All · ${products.length}`}
+              />
+              <StatusPill
+                active={status === "live"}
+                onClick={() => setStatus("live")}
+                label={`Live · ${liveCount}`}
+                tone="success"
+              />
+              <StatusPill
+                active={status === "hidden"}
+                onClick={() => setStatus("hidden")}
+                label={`Hidden · ${hiddenCount}`}
+                tone="destructive"
+              />
+            </div>
+            <label className="flex w-full items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5 sm:w-64">
+              <Search className="size-4 shrink-0 text-muted-foreground" />
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search products…"
+                className="w-full min-w-0 bg-transparent text-sm outline-none"
+              />
+            </label>
+          </div>
         }
       >
         {isLoading ? (
