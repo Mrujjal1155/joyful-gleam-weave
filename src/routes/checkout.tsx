@@ -60,7 +60,7 @@ export const Route = createFileRoute("/checkout")({
     search: Record<string, unknown>,
   ): { id: string; qty: number; step: Step; theme?: "wizard" | "default" } => ({
     id: String(search["id"] ?? ""),
-    qty: Math.max(1, Math.min(100, Math.floor(Number(search["qty"] ?? 1) || 1))),
+    qty: Math.max(1, Math.min(10000, Math.floor(Number(search["qty"] ?? 1) || 1))),
     step: (STEPS.includes(search["step"] as Step) ? (search["step"] as Step) : "details") as Step,
     // Admin-only preview override for the order theme; does not change stored data.
     ...(search["theme"] === "wizard" || search["theme"] === "default"

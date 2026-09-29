@@ -31,7 +31,7 @@ function read(): CartItem[] {
       name: String(i.name ?? ""),
       price: Number(i.price ?? 0),
       image_url: i.image_url ?? null,
-      qty: Math.max(1, Math.min(100, Number(i.qty ?? 1) || 1)),
+      qty: Math.max(1, Math.min(10000, Number(i.qty ?? 1) || 1)),
     }));
   } catch {
     return [];
@@ -67,12 +67,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       add: (item, qty = 1) => {
         const existing = items.find((i) => i.id === item.id);
         const next = existing
-          ? items.map((i) => (i.id === item.id ? { ...i, qty: Math.min(100, i.qty + qty) } : i))
-          : [...items, { ...item, qty: Math.max(1, Math.min(100, qty)) }];
+          ? items.map((i) => (i.id === item.id ? { ...i, qty: Math.min(10000, i.qty + qty) } : i))
+          : [...items, { ...item, qty: Math.max(1, Math.min(10000, qty)) }];
         persist(next);
       },
       setQty: (id, qty) =>
-        persist(items.map((i) => (i.id === id ? { ...i, qty: Math.max(1, Math.min(100, qty)) } : i))),
+        persist(items.map((i) => (i.id === id ? { ...i, qty: Math.max(1, Math.min(10000, qty)) } : i))),
       remove: (id) => persist(items.filter((i) => i.id !== id)),
       clear: () => persist([]),
     };
