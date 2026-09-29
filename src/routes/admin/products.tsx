@@ -70,6 +70,8 @@ function ProductsPage() {
   const bdt = (usd: number) => `৳${Math.round(usd * bdtRate).toLocaleString("en-US")}`;
 
   const [q, setQ] = useState("");
+  /** Status filter: all, live (active) or hidden (inactive). */
+  const [status, setStatus] = useState<"all" | "live" | "hidden">("all");
   const [margin, setMargin] = useState<string>("");
   const [editing, setEditing] = useState<AdminProduct | null>(null);
   /** Serial numbers being edited before they are saved. */
@@ -94,13 +96,20 @@ function ProductsPage() {
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
-    if (!term) return sorted;
-    return sorted.filter(
-      (p) =>
-        (p.name ?? p.api_name).toLowerCase().includes(term) ||
-        (p.category_name ?? "").toLowerCase().includes(term),
-    );
-  }, [q, sorted]);
+    let list = sorted;
+    if (status === "live") list = list.filter((p) => !p.hidden);
+    else if (status === "hidden") list = list.filter((p) => p.hidden);
+    if (term)
+      list = list.filter(
+        (p) =>
+          (p.name ?? p.api_name).toLowerCase().includes(term) ||
+          (p.category_name ?? "").toLowerCase().includes(term),
+      );
+    return list;
+  }, [q, status, sorted]);
+
+  const liveCount = useMemo(() => products.filter((p) => !p.hidden).length, [products]);
+  const hiddenCount = products.length - liveCount;
 
   /** Move a product one place up or down and renumber the visible list. */
   function move(productId: string, delta: number) {
@@ -243,15 +252,36 @@ function ProductsPage() {
       <AdminPanel
         title={`${filtered.length} products`}
         action={
-          <label className="flex w-full items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5 sm:w-auto">
-            <Search className="size-4 shrink-0 text-muted-foreground" />
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search products…"
-              className="w-full min-w-0 bg-transparent text-sm outline-none sm:w-56"
-            />
-          </label>
+          <div className="flex w-full flex-wrap items-center gap-2">
+            <div className="flex flex-wrap gap-1.5">
+              <StatusPill
+                active={status === "all"}
+                onClick={() => setStatus("all")}
+                label={`All · ${products.length}`}
+              />
+              <StatusPill
+                active={status === "live"}
+                onClick={() => setStatus("live")}
+                label={`Live · ${liveCount}`}
+                tone="success"
+              />
+              <StatusPill
+                active={status === "hidden"}
+                onClick={() => setStatus("hidden")}
+                label={`Hidden · ${hiddenCount}`}
+                tone="destructive"
+              />
+            </div>
+            <label className="flex w-full items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5 sm:w-64">
+              <Search className="size-4 shrink-0 text-muted-foreground" />
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search products…"
+                className="w-full min-w-0 bg-transparent text-sm outline-none"
+              />
+            </label>
+          </div>
         }
       >
         {isLoading ? (
@@ -623,5 +653,35 @@ function EditDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function StatusPill({
+  active,
+  onClick,
+  label,
+  tone,
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+  tone?: "success" | "destructive";
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex items-center rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
+        active
+          ? tone === "success"
+            ? "border-success bg-success text-success-foreground"
+            : tone === "destructive"
+              ? "border-destructive bg-destructive text-destructive-foreground"
+              : "border-primary bg-primary text-primary-foreground"
+          : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"
+      }`}
+    >
+      {label}
+    </button>
   );
 }
