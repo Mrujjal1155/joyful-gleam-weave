@@ -124,6 +124,15 @@ const ADMIN_EDITABLE_SETTING_KEYS = new Set([
   "email_from_address",
   "email_reply_to",
   "email_admin_notify",
+  "popup_enabled",
+  "popup_title",
+  "popup_message",
+  "popup_coupon",
+  "popup_coupon_note",
+  "popup_image",
+  "popup_groups",
+  "popup_groups_title",
+  "popup_frequency",
 ]);
 
 export const getBotSettings = createServerFn({ method: "GET" })
@@ -145,7 +154,9 @@ export const saveBotSettings = createServerFn({ method: "POST" })
     const db = await assertAdmin(context.userId, context.claims);
     const entries = Object.entries(data.values);
     const rejected = entries.find(
-      ([key]) => !ADMIN_EDITABLE_SETTING_KEYS.has(key) && !/^category_icon:[A-Za-z0-9_-]{1,200}$/.test(key),
+      ([key]) =>
+        !ADMIN_EDITABLE_SETTING_KEYS.has(key) &&
+        !/^(category_icon|category_products):[A-Za-z0-9_-]{1,200}$/.test(key),
     );
     if (rejected) throw new Error("This setting cannot be changed from the admin panel.");
     const rows = entries.map(([key, value]) => ({ key, value }));
