@@ -655,3 +655,33 @@ function EditDialog({
     </Dialog>
   );
 }
+
+function StatusPill({
+  active,
+  onClick,
+  label,
+  tone,
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+  tone?: "success" | "destructive";
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex items-center rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
+        active
+          ? tone === "success"
+            ? "border-success bg-success text-success-foreground"
+            : tone === "destructive"
+              ? "border-destructive bg-destructive text-destructive-foreground"
+              : "border-primary bg-primary text-primary-foreground"
+          : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"
+      }`}
+    >
+      {label}
+    </button>
+  );
+}
