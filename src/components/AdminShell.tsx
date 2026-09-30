@@ -120,7 +120,7 @@ export function AdminShell({
       .on("postgres_changes", { event: "*", schema: "public", table: "support_tickets" }, () => void loadAlerts())
       .subscribe();
 
-    const timer = window.setInterval(() => void loadAlerts(), 15_000);
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void loadAlerts(); }, 30_000);
     return () => {
       active = false;
       window.clearInterval(timer);

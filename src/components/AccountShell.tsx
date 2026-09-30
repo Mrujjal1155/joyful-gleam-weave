@@ -51,7 +51,7 @@ function SidebarContent({
   const { data: ordersData } = useQuery({
     queryKey: ["my-orders"],
     queryFn: () => fetchOrders(),
-    refetchInterval: 15_000,
+    refetchInterval: 30_000,
   });
   // Red mark while an order is still unpaid or has failed.
   const alertOrders = (ordersData?.orders ?? []).some((o) => needsAttention(o.status));

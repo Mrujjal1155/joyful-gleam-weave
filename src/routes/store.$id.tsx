@@ -126,8 +126,8 @@ function ProductPage() {
   const { data: product } = useQuery({
     queryKey: ["store-product", id],
     queryFn: () => fetchProduct({ data: { id } }),
-    refetchInterval: 5_000,
-    refetchIntervalInBackground: true,
+    refetchInterval: 15_000,
+    refetchIntervalInBackground: false,
   });
 
   const [qty, setQty] = useState(1);

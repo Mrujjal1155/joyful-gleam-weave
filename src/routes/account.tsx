@@ -157,8 +157,8 @@ function MyOrders() {
     queryKey: ["my-orders"],
     queryFn: () => fetchOrders(),
     // Keeps the 30-minute payment countdown and the failed status up to date.
-    refetchInterval: 15_000,
-    refetchIntervalInBackground: true,
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
   });
   const orders = data?.orders ?? [];
   const [openId, setOpenId] = useState<string | null>(null);
@@ -311,7 +311,7 @@ function SupportPanel({ userId, email, initialOrder }: { userId: string; email: 
   const { data: ordersData } = useQuery({
     queryKey: ["my-orders"],
     queryFn: () => fetchOrders(),
-    refetchInterval: 15_000,
+    refetchInterval: 30_000,
   });
   const myOrders = ordersData?.orders ?? [];
 

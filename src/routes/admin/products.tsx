@@ -60,8 +60,8 @@ function ProductsPage() {
     queryKey: ["admin-products"],
     queryFn: () => fetchProducts(),
     // Keeps supplier prices, stock and new products flowing in automatically.
-    refetchInterval: 15_000,
-    refetchIntervalInBackground: true,
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
   });
   const { data: rates } = useQuery({ queryKey: ["currency-rates"], queryFn: () => listCurrencyRates() });
