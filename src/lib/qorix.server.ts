@@ -125,7 +125,7 @@ export async function qorixFetch(
  * The supplier's list endpoint reports a stale/rounded stock figure, so real
  * stock is taken from each product's own detail endpoint and cached briefly.
  */
-const STOCK_TTL_MS = 60_000;
+const STOCK_TTL_MS = 10_000;
 const stockCache = new Map<string, { stock: number; at: number }>();
 
 async function fetchStock(ids: string[]) {
@@ -156,12 +156,10 @@ async function hydrateStock(products: QorixProduct[], force = false): Promise<Qo
     })
     .map((p) => p.id);
 
-  if (missing.length) await fetchStock(missing);
-  if (force) {
-    await fetchStock(stale);
-  } else if (stale.length) {
-    void fetchStock(stale).catch(() => {});
-  }
+  // Stale entries are refreshed before responding so customers always see the
+  // supplier's current stock, never an old cached figure.
+  const toFetch = [...missing, ...stale];
+  if (toFetch.length) await fetchStock(toFetch);
 
   return products.map((p) => {
     const hit = stockCache.get(p.id);

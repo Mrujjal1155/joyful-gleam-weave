@@ -60,7 +60,7 @@ function StorePage() {
   const { data, isLoading } = useQuery({
     queryKey: ["storefront"],
     queryFn: () => fetchStore(),
-    refetchInterval: 30_000,
+    refetchInterval: 15_000,
     refetchIntervalInBackground: false,
   });
   const { c, q: q0 } = Route.useSearch();
