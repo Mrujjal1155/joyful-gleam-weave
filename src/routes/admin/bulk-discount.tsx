@@ -73,10 +73,10 @@ function BulkDiscountPage() {
     for (const r of list) {
       const q = Math.floor(Number(r.min_qty));
       const v = Number(r.value);
-      if (!(q >= 1)) return toast.error("Each slot needs a quantity of 1 or more.");
-      if (!(v > 0)) return toast.error("Each slot needs a value greater than 0.");
-      if (r.type === "percent" && v > 100) return toast.error("Percent cannot be above 100.");
-      if (tiers.some((t) => t.min_qty === q)) return toast.error(`Quantity ${q} is used twice.`);
+      if (!(q >= 1)) { toast.error("Each slot needs a quantity of 1 or more."); return; }
+      if (!(v > 0)) { toast.error("Each slot needs a value greater than 0."); return; }
+      if (r.type === "percent" && v > 100) { toast.error("Percent cannot be above 100."); return; }
+      if (tiers.some((t) => t.min_qty === q)) { toast.error(`Quantity ${q} is used twice.`); return; }
       tiers.push({ min_qty: q, type: r.type, value: v });
     }
     tiers.sort((a, b) => a.min_qty - b.min_qty);
