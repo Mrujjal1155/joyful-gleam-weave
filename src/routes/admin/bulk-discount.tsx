@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 
-import { getBotSettings, listAdminProducts, saveBotSettings } from "@/lib/admin.functions";
+import { getAdminRates, getBotSettings, listAdminProducts, saveBotSettings } from "@/lib/admin.functions";
 import { BULK_KEY_PREFIX, parseBulkTiers, tierUnitPrice, type BulkTier } from "@/lib/bulk-discount";
 import { AdminShell, AdminPanel } from "@/components/AdminShell";
 import { Button } from "@/components/ui/button";
@@ -37,6 +37,8 @@ function BulkDiscountPage() {
 
   const { data: pd } = useQuery({ queryKey: ["admin-products"], queryFn: () => fetchProducts() });
   const { data: settings } = useQuery({ queryKey: ["admin-bot-settings"], queryFn: () => fetchSettings() });
+  const fetchRates = useServerFn(getAdminRates);
+  const { data: rates } = useQuery({ queryKey: ["admin-rates"], queryFn: () => fetchRates() });
 
   const products = useMemo(
     () =>
@@ -52,6 +54,8 @@ function BulkDiscountPage() {
 
   const product = products.find((p) => p.id === selected);
   const base = Number(product?.price ?? 0);
+  const bdtRate = Number(rates?.find((r) => r.code.toUpperCase() === "BDT" && r.is_active)?.rate ?? 0) || 122;
+  const bdt = (usd: number) => `৳${Math.round(usd * bdtRate).toLocaleString("en-US")}`;
 
   function pick(id: string) {
     setSelected(id);
@@ -129,7 +133,7 @@ function BulkDiscountPage() {
           ) : (
             <div className="space-y-3">
               <p className="text-sm text-muted-foreground">
-                Normal price: <b className="text-foreground">${base.toFixed(2)}</b> per account. The biggest slot the
+                Normal price: <b className="text-foreground">${base.toFixed(2)} <span className="text-primary">({bdt(base)})</span></b> per account. The biggest slot the
                 customer reaches is used. Coupons do not work when a bulk discount is active.
               </p>
               {rows.map((r, i) => {
@@ -156,9 +160,12 @@ function BulkDiscountPage() {
                     <label className="space-y-1 text-xs">
                       <span>{r.type === "percent" ? "Percent off" : "Price per account (USD)"}</span>
                       <Input type="number" min="0" step="0.01" value={r.value} onChange={(e) => setRow(i, { value: e.target.value })} />
+                       {r.type === "fixed" && v > 0 ? (
+                         <span className="block text-[11px] text-muted-foreground">Entered price: {bdt(v)} per account</span>
+                       ) : null}
                       {unit != null ? (
-                        <span className="block text-[11px] text-primary">
-                          = ${unit.toFixed(2)} each · {q} accounts = ${(unit * q).toFixed(2)}
+                         <span className="block break-words text-[11px] leading-5 text-primary">
+                           = ${unit.toFixed(2)} ({bdt(unit)}) each · {q} accounts = ${(unit * q).toFixed(2)} ({bdt(unit * q)})
                           {unit >= base ? " (no saving!)" : ""}
                         </span>
                       ) : null}
