@@ -28,6 +28,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin/analytics'
+import { Route as AdminBulkDiscountRouteImport } from './routes/admin/bulk-discount'
 import { Route as AdminCategoriesRouteImport } from './routes/admin/categories'
 import { Route as AdminCouponsRouteImport } from './routes/admin/coupons'
 import { Route as AdminCurrencyRouteImport } from './routes/admin/currency'
@@ -150,6 +151,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
   id: '/analytics',
   path: '/analytics',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminBulkDiscountRoute = AdminBulkDiscountRouteImport.update({
+  id: '/bulk-discount',
+  path: '/bulk-discount',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
@@ -316,6 +322,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/bulk-discount': typeof AdminBulkDiscountRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/currency': typeof AdminCurrencyRoute
@@ -364,6 +371,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/bulk-discount': typeof AdminBulkDiscountRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/currency': typeof AdminCurrencyRoute
@@ -414,6 +422,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/bulk-discount': typeof AdminBulkDiscountRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/currency': typeof AdminCurrencyRoute
@@ -465,6 +474,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/track'
     | '/admin/analytics'
+    | '/admin/bulk-discount'
     | '/admin/categories'
     | '/admin/coupons'
     | '/admin/currency'
@@ -513,6 +523,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/track'
     | '/admin/analytics'
+    | '/admin/bulk-discount'
     | '/admin/categories'
     | '/admin/coupons'
     | '/admin/currency'
@@ -562,6 +573,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/track'
     | '/admin/analytics'
+    | '/admin/bulk-discount'
     | '/admin/categories'
     | '/admin/coupons'
     | '/admin/currency'
@@ -759,6 +771,13 @@ declare module '@tanstack/react-router' {
       path: '/analytics'
       fullPath: '/admin/analytics'
       preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/bulk-discount': {
+      id: '/admin/bulk-discount'
+      path: '/bulk-discount'
+      fullPath: '/admin/bulk-discount'
+      preLoaderRoute: typeof AdminBulkDiscountRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/categories': {
@@ -962,6 +981,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteRouteChildren {
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
+  AdminBulkDiscountRoute: typeof AdminBulkDiscountRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminCouponsRoute: typeof AdminCouponsRoute
   AdminCurrencyRoute: typeof AdminCurrencyRoute
@@ -982,6 +1002,7 @@ interface AdminRouteRouteChildren {
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminAnalyticsRoute: AdminAnalyticsRoute,
+  AdminBulkDiscountRoute: AdminBulkDiscountRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminCouponsRoute: AdminCouponsRoute,
   AdminCurrencyRoute: AdminCurrencyRoute,

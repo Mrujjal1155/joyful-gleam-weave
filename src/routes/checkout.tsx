@@ -1,3 +1,4 @@
+import { activeTier, bulkDiscount, tierUnitPrice, type BulkTier } from "@/lib/bulk-discount";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -106,7 +107,9 @@ function CheckoutPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const subtotal = Math.round(Number(product?.price ?? 0) * qty * 100) / 100;
-  const discount = applied ? Math.min(applied.discount, subtotal) : 0;
+  const bulkTiers = ((product as { bulk_tiers?: BulkTier[] } | undefined)?.bulk_tiers ?? []) as BulkTier[];
+  const bulkOff = bulkDiscount(bulkTiers, qty, Number(product?.price ?? 0));
+  const discount = bulkOff > 0 ? bulkOff : applied ? Math.min(applied.discount, subtotal) : 0;
   const total = Math.round((subtotal - discount) * 100) / 100;
   const methodKey = METHODS.find((m) => m.id === method)!.key;
   const address = method === "eps" ? "" : String(pay?.[methodKey as keyof typeof pay] ?? "");
@@ -337,7 +340,7 @@ function CheckoutPage() {
                     <span>{money(subtotal)}</span>
                   </p>
                   <p className="flex justify-between font-semibold text-success">
-                    <span>Coupon {applied?.code}</span>
+                    <span>{bulkOff > 0 ? "Bulk discount" : `Coupon ${applied?.code ?? ""}`}</span>
                     <span>− {money(discount)}</span>
                   </p>
                 </div>

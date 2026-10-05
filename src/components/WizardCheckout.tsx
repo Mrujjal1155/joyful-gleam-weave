@@ -1,3 +1,4 @@
+import { activeTier, bulkDiscount, tierUnitPrice, type BulkTier } from "@/lib/bulk-discount";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -57,7 +58,9 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
   const [touched, setTouched] = useState(false);
 
   const subtotal = Math.round(Number(product.price) * qty * 100) / 100;
-  const discount = applied ? Math.min(applied.discount, subtotal) : 0;
+  const bulkTiers = ((product as { bulk_tiers?: BulkTier[] }).bulk_tiers ?? []) as BulkTier[];
+  const bulkOff = bulkDiscount(bulkTiers, qty, Number(product.price));
+  const discount = bulkOff > 0 ? bulkOff : applied ? Math.min(applied.discount, subtotal) : 0;
   const total = Math.round((subtotal - discount) * 100) / 100;
 
   const emailError = !email.trim()
@@ -342,7 +345,12 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                     )}
                   </div>
                   {couponError ? <p className="text-xs text-destructive">{couponError}</p> : null}
-                  {applied ? (
+                  {bulkOff > 0 ? (
+                    <p className="flex items-center justify-between text-xs font-semibold text-success">
+                      <span>বাল্ক ডিসকাউন্ট</span>
+                      <span>− {money(bulkOff)}</span>
+                    </p>
+                  ) : applied ? (
                     <p className="flex items-center justify-between text-xs font-semibold text-success">
                       <span>কুপন {applied.code}</span>
                       <span>− {money(discount)}</span>

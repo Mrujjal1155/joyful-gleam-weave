@@ -1,3 +1,4 @@
+import { activeTier, bulkDiscount, tierUnitPrice, type BulkTier } from "@/lib/bulk-discount";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -133,7 +134,10 @@ function ProductPage() {
   const [qty, setQty] = useState(1);
   const { money, usd, currency } = usePrefs();
 
-  const total = Number(product?.price ?? 0) * qty;
+  const bulkTiers = ((product as { bulk_tiers?: BulkTier[] } | undefined)?.bulk_tiers ?? []) as BulkTier[];
+  const basePrice = Number(product?.price ?? 0);
+  const bulkNow = activeTier(bulkTiers, qty, basePrice);
+  const total = Math.round((basePrice * qty - bulkDiscount(bulkTiers, qty, basePrice)) * 100) / 100;
   const stock = Number((product as any)?.stock ?? 0);
   const auto = product?.delivery_type === "auto";
   const oldPrice = Number(product?.old_price ?? 0);
@@ -324,6 +328,30 @@ function ProductPage() {
                 </button>
               </div>
             </div>
+
+            {bulkTiers.length > 0 ? (
+              <div className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t("Bulk discount")}</p>
+                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {bulkTiers.map((tier) => {
+                    const on = bulkNow?.min_qty === tier.min_qty;
+                    return (
+                      <button
+                        key={tier.min_qty}
+                        type="button"
+                        onClick={() => setQty(Math.max(1, auto ? Math.min(tier.min_qty, Math.max(1, stock)) : tier.min_qty))}
+                        className={`rounded-lg border p-2 text-left text-xs transition ${on ? "border-primary bg-primary/15" : "border-border bg-background/60 hover:border-primary/50"}`}
+                      >
+                        <span className="block font-semibold">{tier.min_qty}+ {t("accounts")}</span>
+                        <span className="block text-primary">{money(tierUnitPrice(basePrice, tier))} / {t("each")}</span>
+                        {tier.type === "percent" ? <span className="block text-muted-foreground">{tier.value}% off</span> : null}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-2 text-[11px] text-muted-foreground">{t("Coupons cannot be combined with bulk discount.")}</p>
+              </div>
+            ) : null}
 
             <p className="mt-4 text-xs text-muted-foreground">{t("Total Price")}</p>
             <p className="text-2xl font-extrabold text-primary sm:text-3xl">{money(total)}</p>
