@@ -11,6 +11,7 @@ import {
   toggleCoupon,
   deleteCoupon,
   getAdminRates,
+  listAdminProducts,
   type AdminCoupon,
 } from "@/lib/admin.functions";
 import { AdminShell, AdminPanel } from "@/components/AdminShell";
@@ -76,6 +77,12 @@ function CouponsPage() {
   const coupons = data?.coupons ?? [];
   const fetchRates = useServerFn(getAdminRates);
   const { data: rates } = useQuery({ queryKey: ["admin-rates"], queryFn: () => fetchRates() });
+  const fetchProducts = useServerFn(listAdminProducts);
+  const { data: productData } = useQuery({ queryKey: ["admin-products"], queryFn: () => fetchProducts() });
+  const products = [...((productData?.products ?? []) as Array<{ id: string; name: string }>)].sort((a, b) =>
+    String(a.name).localeCompare(String(b.name)),
+  );
+  const productName = (id: string | null) => products.find((p) => p.id === id)?.name;
   const bdtRate = Number(rates?.find((r) => String(r.code).toUpperCase() === "BDT")?.rate ?? 0);
 
   const [draft, setDraft] = useState<Draft>(EMPTY);
@@ -222,9 +229,26 @@ function CouponsPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="c-product">Only for product ID</Label>
-            <Input id="c-product" value={draft.product_id} onChange={(e) => set("product_id", e.target.value)} placeholder="Any product" />
-            <p className="text-xs text-muted-foreground">Copy a product ID from the Products page to limit the coupon.</p>
+            <Label htmlFor="c-product">Only for product</Label>
+            <select
+              id="c-product"
+              value={draft.product_id}
+              onChange={(e) => set("product_id", e.target.value)}
+              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="">Any product (all products)</option>
+              {draft.product_id && !products.some((p) => p.id === draft.product_id) ? (
+                <option value={draft.product_id}>Unknown product ({draft.product_id})</option>
+              ) : null}
+              {products.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-muted-foreground">
+              Pick one product to make this coupon work only on it. Leave "Any product" for all.
+            </p>
           </div>
 
           <div className="space-y-1.5 sm:col-span-2">
