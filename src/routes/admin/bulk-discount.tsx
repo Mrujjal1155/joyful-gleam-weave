@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 
-import { getAdminRates, getBotSettings, listAdminProducts, saveBotSettings } from "@/lib/admin.functions";
+import { getBotSettings, listAdminProducts, saveBotSettings } from "@/lib/admin.functions";
 import { BULK_KEY_PREFIX, parseBulkTiers, tierUnitPrice, type BulkTier } from "@/lib/bulk-discount";
 import { AdminShell, AdminPanel } from "@/components/AdminShell";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,9 @@ export const Route = createFileRoute("/admin/bulk-discount")({
   component: BulkDiscountPage,
 });
 
+// Fixed BDT conversion rate — no runtime loading; DB currency_rates BDT = 128.
+const BDT_RATE = 128;
+
 type Row = { min_qty: string; type: "percent" | "fixed"; value: string };
 type P = { id: string; name: string; price: number };
 
@@ -37,8 +40,6 @@ function BulkDiscountPage() {
 
   const { data: pd } = useQuery({ queryKey: ["admin-products"], queryFn: () => fetchProducts() });
   const { data: settings } = useQuery({ queryKey: ["admin-bot-settings"], queryFn: () => fetchSettings() });
-  const fetchRates = useServerFn(getAdminRates);
-  const { data: rates } = useQuery({ queryKey: ["admin-rates"], queryFn: () => fetchRates() });
 
   const products = useMemo(
     () =>
@@ -54,7 +55,7 @@ function BulkDiscountPage() {
 
   const product = products.find((p) => p.id === selected);
   const base = Number(product?.price ?? 0);
-  const bdtRate = Number(rates?.find((r) => r.code.toUpperCase() === "BDT" && r.is_active)?.rate ?? 0) || 122;
+  const bdtRate = BDT_RATE;
   const bdt = (usd: number) => `৳${Math.round(usd * bdtRate).toLocaleString("en-US")}`;
 
   function pick(id: string) {
