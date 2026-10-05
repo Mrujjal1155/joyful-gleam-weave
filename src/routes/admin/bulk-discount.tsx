@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 
-import { getAdminRates, getBotSettings, listAdminProducts, saveBotSettings } from "@/lib/admin.functions";
+import { getBotSettings, listAdminProducts, saveBotSettings } from "@/lib/admin.functions";
 import { BULK_KEY_PREFIX, parseBulkTiers, tierUnitPrice, type BulkTier } from "@/lib/bulk-discount";
 import { AdminShell, AdminPanel } from "@/components/AdminShell";
 import { Button } from "@/components/ui/button";
