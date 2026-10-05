@@ -157,7 +157,7 @@ export const saveBotSettings = createServerFn({ method: "POST" })
     const rejected = entries.find(
       ([key]) =>
         !ADMIN_EDITABLE_SETTING_KEYS.has(key) &&
-        !/^(category_icon|category_products):[A-Za-z0-9_-]{1,200}$/.test(key),
+        !/^(category_icon|category_products|bulk_discount):[A-Za-z0-9_-]{1,200}$/.test(key),
     );
     if (rejected) throw new Error(`This setting cannot be changed from the admin panel: ${rejected[0]}`);
     const rows = entries.map(([key, value]) => ({ key, value }));

@@ -4,6 +4,19 @@ import { z } from "zod";
 import { getQorixProduct, listQorixProducts, type QorixProduct, type QorixCategory } from "@/lib/qorix.server";
 import { verifyPayment as verifyAnyPayment } from "@/lib/payments/verify.server";
 import { publicDb } from "@/lib/public-db.server";
+import { BULK_KEY_PREFIX, parseBulkTiers, bulkDiscount, type BulkTier } from "@/lib/bulk-discount";
+
+async function loadBulkTiers(productId: string): Promise<BulkTier[]> {
+  try {
+    const { data } = await publicDb().from("bot_settings").select("value").eq("key", BULK_KEY_PREFIX + productId).maybeSingle();
+    return parseBulkTiers(data?.value ?? null);
+  } catch {
+    return [];
+  }
+}
+
+const BULK_COUPON_ERROR = "Bulk discount already added. No other coupon can be used on this order.";
+
 
 type Override = {
   product_id: string;
@@ -217,7 +230,8 @@ export const getStoreProduct = createServerFn({ method: "GET" })
     }
     const o = layer.overrides.get(data.id);
     if (o?.hidden) throw new Error("Product not found.");
-    return applyOverride(mapProduct(out.product, layer.margin), layer, o);
+    const bulk_tiers = await loadBulkTiers(data.id);
+    return { ...applyOverride(mapProduct(out.product, layer.margin), layer, o), bulk_tiers };
   });
 
 const PAY_KEYS = [
@@ -352,6 +366,10 @@ export const checkCoupon = createServerFn({ method: "POST" })
       layer.overrides.get(data.product_id),
     );
     const subtotal = Math.round(product.price * data.quantity * 100) / 100;
+    const tiers = await loadBulkTiers(data.product_id);
+    if (bulkDiscount(tiers, data.quantity, product.price) > 0) {
+      return { ok: false as const, error: BULK_COUPON_ERROR, discount: 0, total: subtotal, code: null, label: null };
+    }
     const res = await resolveCoupon(data.code, data.product_id, subtotal);
     if ("error" in res) {
       return { ok: false as const, error: res.error, discount: 0, total: subtotal, code: null, label: null };
@@ -402,7 +420,11 @@ async function priceAndCreateOrder(
   // The discount is always recalculated here — never trusted from the browser.
   let discount = 0;
   let couponCode: string | null = null;
-  if (data.coupon_code?.trim()) {
+  // Bulk discount applies to single-product checkout only (cart totals stay as shown).
+  const bulk = data.group_id ? 0 : bulkDiscount(await loadBulkTiers(data.product_id), data.quantity, unitPrice);
+  if (bulk > 0) {
+    discount = bulk;
+  } else if (data.coupon_code?.trim()) {
     const res = await resolveCoupon(data.coupon_code, data.product_id, subtotal);
     if (!("error" in res)) {
       discount = res.discount;
