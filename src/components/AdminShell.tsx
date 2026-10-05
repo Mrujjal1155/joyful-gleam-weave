@@ -26,6 +26,7 @@ import {
   SlidersHorizontal,
   Store,
   TicketPercent,
+  Layers,
   Webhook,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
