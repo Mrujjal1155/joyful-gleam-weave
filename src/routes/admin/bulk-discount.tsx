@@ -37,8 +37,6 @@ function BulkDiscountPage() {
 
   const { data: pd } = useQuery({ queryKey: ["admin-products"], queryFn: () => fetchProducts() });
   const { data: settings } = useQuery({ queryKey: ["admin-bot-settings"], queryFn: () => fetchSettings() });
-  const fetchRates = useServerFn(getAdminRates);
-  const { data: rates } = useQuery({ queryKey: ["admin-rates"], queryFn: () => fetchRates() });
 
   const products = useMemo(
     () =>
@@ -54,7 +52,7 @@ function BulkDiscountPage() {
 
   const product = products.find((p) => p.id === selected);
   const base = Number(product?.price ?? 0);
-  const bdtRate = Number(rates?.find((r) => r.code.toUpperCase() === "BDT" && r.is_active)?.rate ?? 0) || 122;
+  const bdtRate = BDT_RATE;
   const bdt = (usd: number) => `৳${Math.round(usd * bdtRate).toLocaleString("en-US")}`;
 
   function pick(id: string) {
