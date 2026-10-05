@@ -11,6 +11,7 @@ import {
   toggleCoupon,
   deleteCoupon,
   getAdminRates,
+  listAdminProducts,
   type AdminCoupon,
 } from "@/lib/admin.functions";
 import { AdminShell, AdminPanel } from "@/components/AdminShell";
@@ -76,6 +77,12 @@ function CouponsPage() {
   const coupons = data?.coupons ?? [];
   const fetchRates = useServerFn(getAdminRates);
   const { data: rates } = useQuery({ queryKey: ["admin-rates"], queryFn: () => fetchRates() });
+  const fetchProducts = useServerFn(listAdminProducts);
+  const { data: productData } = useQuery({ queryKey: ["admin-products"], queryFn: () => fetchProducts() });
+  const products = [...((productData?.products ?? []) as Array<{ id: string; name: string }>)].sort((a, b) =>
+    String(a.name).localeCompare(String(b.name)),
+  );
+  const productName = (id: string | null) => products.find((p) => p.id === id)?.name;
   const bdtRate = Number(rates?.find((r) => String(r.code).toUpperCase() === "BDT")?.rate ?? 0);
 
   const [draft, setDraft] = useState<Draft>(EMPTY);
@@ -222,9 +229,26 @@ function CouponsPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="c-product">Only for product ID</Label>
-            <Input id="c-product" value={draft.product_id} onChange={(e) => set("product_id", e.target.value)} placeholder="Any product" />
-            <p className="text-xs text-muted-foreground">Copy a product ID from the Products page to limit the coupon.</p>
+            <Label htmlFor="c-product">Only for product</Label>
+            <select
+              id="c-product"
+              value={draft.product_id}
+              onChange={(e) => set("product_id", e.target.value)}
+              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="">Any product (all products)</option>
+              {draft.product_id && !products.some((p) => p.id === draft.product_id) ? (
+                <option value={draft.product_id}>Unknown product ({draft.product_id})</option>
+              ) : null}
+              {products.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-muted-foreground">
+              Pick one product to make this coupon work only on it. Leave "Any product" for all.
+            </p>
           </div>
 
           <div className="space-y-1.5 sm:col-span-2">
@@ -262,7 +286,7 @@ function CouponsPage() {
               <article key={c.id} className="rounded-lg border border-border/70 bg-background/60 p-3">
                 <div className="flex items-start justify-between gap-3"><code className="break-all font-semibold">{c.code}</code><span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold ${c.active ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"}`}>{c.active ? "Active" : "Off"}</span></div>
                 <p className="mt-2 text-lg font-semibold">{c.discount_type === "percent" ? `${c.discount_value}%` : `$${Number(c.discount_value).toFixed(2)}`} off</p>
-                <p className="mt-1 break-words text-xs text-muted-foreground">{Number(c.min_total) > 0 ? `Min $${Number(c.min_total).toFixed(2)}. ` : ""}{c.product_id ? "One product only. " : ""}{c.expires_at ? `Expires ${new Date(c.expires_at).toLocaleDateString()}.` : "No expiry."}{c.note ? ` · ${c.note}` : ""}</p>
+                <p className="mt-1 break-words text-xs text-muted-foreground">{Number(c.min_total) > 0 ? `Min $${Number(c.min_total).toFixed(2)}. ` : ""}{c.product_id ? `Only: ${productName(c.product_id) ?? c.product_id}. ` : ""}{c.expires_at ? `Expires ${new Date(c.expires_at).toLocaleDateString()}.` : "No expiry."}{c.note ? ` · ${c.note}` : ""}</p>
                 <p className="mt-2 text-xs text-muted-foreground">Used {c.used_count}{c.max_uses != null ? ` / ${c.max_uses}` : ""}</p>
                 <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border/60 pt-3"><Button size="sm" variant="outline" onClick={() => edit(c)}>Edit</Button><Button size="sm" variant="outline" onClick={() => void onToggle(c)}>{c.active ? "Turn off" : "Turn on"}</Button><Button size="sm" variant="destructive" onClick={() => void onDelete(c)}><Trash2 className="h-4 w-4" /></Button></div>
               </article>
@@ -289,7 +313,7 @@ function CouponsPage() {
                     </td>
                     <td className="py-3 text-xs text-muted-foreground">
                       {Number(c.min_total) > 0 ? `Min $${Number(c.min_total).toFixed(2)}. ` : ""}
-                      {c.product_id ? "One product only. " : ""}
+                      {c.product_id ? `Only: ${productName(c.product_id) ?? c.product_id}. ` : ""}
                       {c.expires_at ? `Expires ${new Date(c.expires_at).toLocaleDateString()}.` : "No expiry."}
                       {c.note ? ` · ${c.note}` : ""}
                     </td>
