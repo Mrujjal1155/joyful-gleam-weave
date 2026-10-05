@@ -79,13 +79,14 @@ function CouponsPage() {
   const { data: rates } = useQuery({ queryKey: ["admin-rates"], queryFn: () => fetchRates() });
   const fetchProducts = useServerFn(listAdminProducts);
   const { data: productData } = useQuery({ queryKey: ["admin-products"], queryFn: () => fetchProducts() });
-  const products = [...((productData?.products ?? []) as Array<{ id: string; name: string }>)].sort((a, b) =>
+  const products = [...((productData?.products ?? []) as Array<{ id: string; name: string | null; api_name?: string | null; price?: number; selling_price?: number }>).map((p) => ({ ...p, name: String(p.name ?? p.api_name ?? p.id) }))].sort((a, b) =>
     String(a.name).localeCompare(String(b.name)),
   );
   const productName = (id: string | null) => products.find((p) => p.id === id)?.name;
   const bdtRate = Number(rates?.find((r) => String(r.code).toUpperCase() === "BDT")?.rate ?? 0);
 
   const [draft, setDraft] = useState<Draft>(EMPTY);
+  const [productSearch, setProductSearch] = useState("");
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => ({ ...d, [k]: v }));
 
   const invalidate = () => void qc.invalidateQueries({ queryKey: ["admin-coupons"] });
@@ -228,24 +229,38 @@ function CouponsPage() {
             <p className="text-xs text-muted-foreground">Leave empty for no expiry.</p>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5 sm:col-span-2">
             <Label htmlFor="c-product">Only for product</Label>
-            <select
+            <Input
               id="c-product"
-              value={draft.product_id}
-              onChange={(e) => set("product_id", e.target.value)}
-              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-            >
-              <option value="">Any product (all products)</option>
-              {draft.product_id && !products.some((p) => p.id === draft.product_id) ? (
-                <option value={draft.product_id}>Unknown product ({draft.product_id})</option>
-              ) : null}
-              {products.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
+              value={productSearch}
+              onChange={(e) => setProductSearch(e.target.value)}
+              placeholder="Search products…"
+            />
+            <div className="max-h-60 overflow-y-auto rounded-md border border-input">
+              <button
+                type="button"
+                onClick={() => set("product_id", "")}
+                className={`block w-full px-3 py-2 text-left text-sm ${!draft.product_id ? "bg-primary/15 font-semibold text-primary" : "hover:bg-muted"}`}
+              >
+                Any product (all products)
+              </button>
+              {products
+                .filter((p) => p.name.toLowerCase().includes(productSearch.trim().toLowerCase()))
+                .map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => set("product_id", p.id)}
+                    className={`block w-full break-words border-t border-border/50 px-3 py-2 text-left text-sm ${draft.product_id === p.id ? "bg-primary/15 font-semibold text-primary" : "hover:bg-muted"}`}
+                  >
+                    {p.name}
+                  </button>
+                ))}
+            </div>
+            {draft.product_id ? (
+              <p className="break-words text-xs font-semibold text-primary">Selected: {productName(draft.product_id) ?? draft.product_id}</p>
+            ) : null}
             <p className="text-xs text-muted-foreground">
               Pick one product to make this coupon work only on it. Leave "Any product" for all.
             </p>

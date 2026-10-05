@@ -40,7 +40,7 @@ function BulkDiscountPage() {
 
   const products = useMemo(
     () =>
-      [...((pd?.products ?? []) as unknown as P[])].sort((a, b) => String(a.name).localeCompare(String(b.name))),
+      ((pd?.products ?? []) as unknown as Array<{ id: string; name: string | null; api_name?: string | null; selling_price?: number }>).map((p) => ({ id: p.id, name: String(p.name ?? p.api_name ?? p.id), price: Number(p.selling_price ?? 0) })).sort((a, b) => String(a.name).localeCompare(String(b.name))),
     [pd],
   );
   const tiersFor = (id: string) => parseBulkTiers(settings?.[BULK_KEY_PREFIX + id]);
