@@ -43,6 +43,7 @@ const NAV_GROUPS = [
       { to: "/admin/orders", label: "Orders", icon: ReceiptText },
       { to: "/admin/history", label: "Payment history", icon: Coins },
       { to: "/admin/coupons", label: "Coupons", icon: TicketPercent },
+      { to: "/admin/bulk-discount", label: "Bulk discount", icon: Layers },
       { to: "/admin/support", label: "Support", icon: LifeBuoy },
     ],
   },
