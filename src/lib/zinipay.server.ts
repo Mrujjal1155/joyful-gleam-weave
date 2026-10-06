@@ -13,7 +13,7 @@ const invoiceSchema = z.object({
 export function zinipayConfig(settings: Record<string, string>) {
   const apiKey = (process.env['ZINIPAY_API_KEY'] ?? "").trim();
   const rate = Number(settings['bdt_rate'] || settings['dollar_rate'] || 128);
-  return { apiKey, ready: !!apiKey, enabled: !!apiKey && settings['zinipay_enabled'] === '1', rate: Number.isFinite(rate) && rate > 0 ? rate : 128 };
+  return { apiKey, ready: !!apiKey, enabled: !!apiKey && !apiKey.startsWith('sandbox_test_') && settings['zinipay_enabled'] === '1', rate: Number.isFinite(rate) && rate > 0 ? rate : 128 };
 }
 export type ZiniConfig = ReturnType<typeof zinipayConfig>;
 async function call(cfg: ZiniConfig, endpoint: 'create' | 'verify', input: unknown) {

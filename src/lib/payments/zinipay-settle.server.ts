@@ -5,7 +5,7 @@ import { fulfilPaidOrder, type OrderRow } from './fulfil.server';
 
 export async function settleZinipay(invoiceId: string) {
   const cfg = zinipayConfig(await loadPaymentSettings());
-  if (!cfg.ready) return { ok: false };
+  if (!cfg.ready || cfg.apiKey.startsWith('sandbox_test_')) return { ok: false };
   // Bind to an invoice saved BEFORE redirect; never accept a callback order hint.
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const { data: row } = await supabaseAdmin.from('orders').select('*').eq('payment_method', 'zinipay').eq('txid', `ZPI-${invoiceId}`).maybeSingle();
