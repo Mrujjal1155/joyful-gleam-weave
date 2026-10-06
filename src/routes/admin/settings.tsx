@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { Coins, Mail, Percent, Wallet, Smartphone, KeyRound, ShieldCheck } from "lucide-react";
 import { broadcastSiteUpdate } from "@/lib/site-refresh";
 import { AdminSecurityCard } from "@/components/AdminSecurityCard";
+import { PaykoriTestCard } from "@/components/PaykoriTestCard";
 
 export const Route = createFileRoute("/admin/settings")({
   head: () => ({
@@ -48,7 +49,7 @@ type SectionDef = {
   description: string;
   icon: typeof Mail;
   fields: FieldDef[];
-  extra?: "currency" | "binance" | "email-templates" | "qorix" | "admin-security";
+  extra?: "currency" | "binance" | "email-templates" | "qorix" | "admin-security" | "paykori";
   extraPosition?: "before" | "after";
 };
 
@@ -129,6 +130,23 @@ const SECTIONS: SectionDef[] = [
     ],
   },
   {
+    id: "paykori",
+    title: "Pay Kori — bKash / Nagad",
+    description: "Pay Kori hosted checkout with automatic verification and instant delivery.",
+    icon: Smartphone,
+    fields: [
+      { key: "paykori_enabled", label: "Enable Pay Kori checkout", type: "switch" },
+      {
+        key: "paykori_api_key",
+        label: "API key",
+        type: "password",
+        hint: "From the Pay Kori dashboard. Stored server-side. Webhook URL: https://lovablecredit.com/api/public/paykori/webhook",
+      },
+      { key: "paykori_base", label: "API base URL", placeholder: "https://checkout.paykori.online/api" },
+    ],
+    extra: "paykori",
+  },
+  {
     id: "admin-security",
     title: "Admin security",
     description: "Two-factor sign-in and IP restrictions for the admin console.",
@@ -184,6 +202,7 @@ function SettingsPage() {
 
   const [values, setValues] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [testNonce, setTestNonce] = useState(0);
 
   useEffect(() => {
     if (data) setValues(data);
@@ -198,6 +217,7 @@ function SettingsPage() {
       for (const section of SECTIONS) for (const f of section.fields) payload[f.key] = values[f.key] ?? "";
       await save({ data: { values: payload } });
       toast.success("Settings saved");
+      setTestNonce((n) => n + 1);
       broadcastSiteUpdate();
       void qc.invalidateQueries({ queryKey: ["admin-settings"] });
     } catch (e) {
@@ -212,6 +232,7 @@ function SettingsPage() {
     if (kind === "qorix") return <QorixApiKeyCard />;
     if (kind === "binance") return <BinanceSetupCard />;
     if (kind === "email-templates") return <EmailTemplatesCard />;
+    if (kind === "paykori") return <PaykoriTestCard nonce={testNonce} />;
     if (kind === "admin-security") return <AdminSecurityCard values={values} set={set} />;
     return null;
   }
