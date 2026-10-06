@@ -11,7 +11,7 @@ const invoiceSchema = z.object({
   status: z.enum(["PENDING", "COMPLETED", "FAILED"]),
 });
 export function zinipayConfig(settings: Record<string, string>) {
-  const apiKey = (process.env['ZINIPAY_API_KEY'] ?? "").trim();
+  const apiKey = (settings['__zinipay_api_key'] || process.env['ZINIPAY_API_KEY'] || "").trim();
   const rate = Number(settings['bdt_rate'] || settings['dollar_rate'] || 128);
   return { apiKey, ready: !!apiKey, enabled: !!apiKey && !apiKey.startsWith('sandbox_test_') && settings['zinipay_enabled'] === '1', rate: Number.isFinite(rate) && rate > 0 ? rate : 128 };
 }

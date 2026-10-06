@@ -39,6 +39,15 @@ export async function loadPaymentSettings(): Promise<PaymentSettings> {
   }
   // bdt_rate drives EPS BDT conversion; the admin field is called dollar_rate.
   if (!out["bdt_rate"] && out["dollar_rate"]) out["bdt_rate"] = out["dollar_rate"];
+  // Gateway keys saved by admins live in the locked payment_credentials table.
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin.from("payment_credentials" as never).select("name,value").eq("name", "zinipay_api_key").maybeSingle();
+    const row = data as { value?: string } | null;
+    if (row?.value) out["__zinipay_api_key"] = row.value;
+  } catch (e) {
+    console.error("[payments] credential load failed:", e);
+  }
   return out;
 }
 
