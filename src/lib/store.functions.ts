@@ -546,7 +546,7 @@ export const startPaykoriCheckout = createServerFn({ method: "POST" })
     const { usdToBdt } = await import("@/lib/eps.server");
     const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
     const cfg = paykoriConfig(await loadPaymentSettings());
-    if (!cfg.enabled) return { ok: false as const, error: "Pay Kori is not enabled yet.", url: null, order_no: null };
+    if (!cfg.enabled) return { ok: false as const, error: "Online payment is not enabled yet.", url: null, order_no: null };
 
     const ref = `PKO-${Date.now()}${Math.floor(Math.random() * 1000)}`;
     const { orderNo, total, supabaseAdmin } = await priceAndCreateOrder({ ...data, payment_method: "paykori", txid: ref });
