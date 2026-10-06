@@ -1384,5 +1384,17 @@ export const testZinipayConnection = createServerFn({ method: "POST" })
     const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
     const { zinipayConfig, testZinipay } = await import("@/lib/zinipay.server");
     const cfg = zinipayConfig(await loadPaymentSettings());
-    return { ...await testZinipay(cfg), enabled: cfg.enabled, testMode: cfg.apiKey.startsWith('sandbox_test_') };
+    return { ...await testZinipay(cfg), enabled: cfg.enabled, testMode: cfg.apiKey.startsWith('sandbox_test_'), keyHint: cfg.apiKey ? `••••${cfg.apiKey.slice(-4)}` : '' };
+  });
+
+/** Write-only: admins save the ZiniPay key; it is never returned to the browser. */
+export const saveZinipayApiKey = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ apiKey: z.string().trim().min(8).max(200).regex(/^[A-Za-z0-9_\-.]+$/, "Invalid API key format") }).parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.userId, context.claims);
+    const db = await admin();
+    const { error } = await db.from("payment_credentials" as never).upsert({ name: "zinipay_api_key", value: data.apiKey, updated_at: new Date().toISOString() } as never, { onConflict: "name" });
+    if (error) throw new Error("Could not save the API key. Please try again.");
+    return { ok: true };
   });

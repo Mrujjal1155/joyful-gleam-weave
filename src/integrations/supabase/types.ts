@@ -522,6 +522,24 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_credentials: {
+        Row: {
+          name: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          name: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          name?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       product_overrides: {
         Row: {
           badge: string | null

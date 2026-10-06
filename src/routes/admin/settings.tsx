@@ -150,7 +150,7 @@ const SECTIONS: SectionDef[] = [
   {
     id: "zinipay",
     title: "ZiniPay — bKash / Nagad",
-    description: "Hosted checkout with verified payments. API key is kept in secure project secrets, not in store settings.",
+    description: "Hosted checkout with verified payments. Paste your API key below — it is stored in a locked server-only vault.",
     icon: Smartphone,
     fields: [{ key: "zinipay_enabled", label: "Enable ZiniPay checkout", type: "switch" }],
     extra: "zinipay",
