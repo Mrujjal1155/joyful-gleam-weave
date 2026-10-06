@@ -961,13 +961,23 @@ export type LiveOrderItem = {
 };
 
 export const listLiveOrders = createServerFn({ method: "GET" }).handler(async () => {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin
-    .from("orders")
-    .select("id, customer_email, product_id, product_name, quantity, status, created_at")
-    .order("created_at", { ascending: false })
-    .limit(12);
-  if (error || !data) return { items: [] as LiveOrderItem[] };
+  let supabaseAdmin: Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
+  let data: { id: string; customer_email: string | null; product_id: string | null; product_name: string | null; quantity: number | null; status: string | null; created_at: string }[] | null = null;
+  try {
+    ({ supabaseAdmin } = await import("@/integrations/supabase/client.server"));
+    const res = await supabaseAdmin
+      .from("orders")
+      .select("id, customer_email, product_id, product_name, quantity, status, created_at")
+      .order("created_at", { ascending: false })
+      .limit(12);
+    if (res.error) throw res.error;
+    data = res.data as typeof data;
+  } catch (e) {
+    // A brief network/restart hiccup must never blank the home page.
+    console.error("[live-orders] load failed:", e);
+    return { items: [] as LiveOrderItem[] };
+  }
+  if (!data) return { items: [] as LiveOrderItem[] };
 
   /* product logos: admin override image first, else the supplier image */
   const ids = Array.from(new Set(data.map((o) => String(o.product_id ?? "")).filter(Boolean)));
