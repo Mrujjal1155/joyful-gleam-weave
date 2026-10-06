@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const paymentUrl = z.string().url().refine((value) => {
   const url = new URL(value);
-  return url.protocol === "https:" && url.hostname === "secure.zinipay.com" && /^\/payment\/[A-Za-z0-9_-]+$/.test(url.pathname);
+  return url.protocol === "https:" && url.hostname === "secure.zinipay.com" && /^\/(?:[A-Za-z0-9_-]+\/)?payment\/[A-Za-z0-9_-]+$/.test(url.pathname);
 });
 const invoiceSchema = z.object({
   invoice_id: z.string().min(1).max(100),
