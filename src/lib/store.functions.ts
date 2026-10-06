@@ -961,6 +961,16 @@ export type LiveOrderItem = {
 };
 
 export const listLiveOrders = createServerFn({ method: "GET" }).handler(async () => {
+  try {
+    return await loadLiveOrders();
+  } catch (e) {
+    // A brief network or restart hiccup must never blank the home page.
+    console.error("[live-orders] load failed:", e);
+    return { items: [] as LiveOrderItem[] };
+  }
+});
+
+async function loadLiveOrders() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin
     .from("orders")
@@ -1023,7 +1033,7 @@ export const listLiveOrders = createServerFn({ method: "GET" }).handler(async ()
     };
   });
   return { items };
-});
+}
 
 const liveImageCache = new Map<string, string | null>();
 const normName = (s: string) => s.toLowerCase().replace(/\bai\b/g, "").replace(/[^a-z0-9]/g, "");
