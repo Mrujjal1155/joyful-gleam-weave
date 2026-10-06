@@ -8,6 +8,9 @@ const invoiceSchema = z.object({
   invoice_id: z.string().min(1).max(100),
   transaction_id: z.string().min(1).max(100),
   amount: z.coerce.number().positive().finite(),
+  without_fee: z.coerce.number().positive().finite().optional(),
+  withoutFee: z.coerce.number().positive().finite().optional(),
+  metadata: z.object({ order_id: z.string().optional() }).passthrough().optional(),
   status: z.enum(["PENDING", "COMPLETED", "FAILED"]),
 });
 export function zinipayConfig(settings: Record<string, string>) {
