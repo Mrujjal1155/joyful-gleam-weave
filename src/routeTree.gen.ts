@@ -59,6 +59,8 @@ import { Route as ApiPublicForwardingRetryRouteImport } from './routes/api/publi
 import { Route as ApiPublicPaykoriReturnRouteImport } from './routes/api/public/paykori/return'
 import { Route as ApiPublicPaykoriWebhookRouteImport } from './routes/api/public/paykori/webhook'
 import { Route as ApiPublicPaymentForwardRouteImport } from './routes/api/public/payment/forward'
+import { Route as ApiPublicZinipayReturnRouteImport } from './routes/api/public/zinipay/return'
+import { Route as ApiPublicZinipayWebhookRouteImport } from './routes/api/public/zinipay/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -314,6 +316,16 @@ const ApiPublicPaymentForwardRoute = ApiPublicPaymentForwardRouteImport.update({
   path: '/api/public/payment/forward',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicZinipayReturnRoute = ApiPublicZinipayReturnRouteImport.update({
+  id: '/api/public/zinipay/return',
+  path: '/api/public/zinipay/return',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicZinipayWebhookRoute = ApiPublicZinipayWebhookRouteImport.update({
+  id: '/api/public/zinipay/webhook',
+  path: '/api/public/zinipay/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -366,6 +378,8 @@ export interface FileRoutesByFullPath {
   '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
   '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
   '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
+  '/api/public/zinipay/return': typeof ApiPublicZinipayReturnRoute
+  '/api/public/zinipay/webhook': typeof ApiPublicZinipayWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -417,6 +431,8 @@ export interface FileRoutesByTo {
   '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
   '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
   '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
+  '/api/public/zinipay/return': typeof ApiPublicZinipayReturnRoute
+  '/api/public/zinipay/webhook': typeof ApiPublicZinipayWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -470,6 +486,8 @@ export interface FileRoutesById {
   '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
   '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
   '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
+  '/api/public/zinipay/return': typeof ApiPublicZinipayReturnRoute
+  '/api/public/zinipay/webhook': typeof ApiPublicZinipayWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -524,6 +542,8 @@ export interface FileRouteTypes {
     | '/api/public/paykori/return'
     | '/api/public/paykori/webhook'
     | '/api/public/payment/forward'
+    | '/api/public/zinipay/return'
+    | '/api/public/zinipay/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -575,6 +595,8 @@ export interface FileRouteTypes {
     | '/api/public/paykori/return'
     | '/api/public/paykori/webhook'
     | '/api/public/payment/forward'
+    | '/api/public/zinipay/return'
+    | '/api/public/zinipay/webhook'
   id:
     | '__root__'
     | '/'
@@ -627,6 +649,8 @@ export interface FileRouteTypes {
     | '/api/public/paykori/return'
     | '/api/public/paykori/webhook'
     | '/api/public/payment/forward'
+    | '/api/public/zinipay/return'
+    | '/api/public/zinipay/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -662,6 +686,8 @@ export interface RootRouteChildren {
   ApiPublicPaykoriReturnRoute: typeof ApiPublicPaykoriReturnRoute
   ApiPublicPaykoriWebhookRoute: typeof ApiPublicPaykoriWebhookRoute
   ApiPublicPaymentForwardRoute: typeof ApiPublicPaymentForwardRoute
+  ApiPublicZinipayReturnRoute: typeof ApiPublicZinipayReturnRoute
+  ApiPublicZinipayWebhookRoute: typeof ApiPublicZinipayWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1016,6 +1042,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentForwardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/zinipay/return': {
+      id: '/api/public/zinipay/return'
+      path: '/api/public/zinipay/return'
+      fullPath: '/api/public/zinipay/return'
+      preLoaderRoute: typeof ApiPublicZinipayReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/zinipay/webhook': {
+      id: '/api/public/zinipay/webhook'
+      path: '/api/public/zinipay/webhook'
+      fullPath: '/api/public/zinipay/webhook'
+      preLoaderRoute: typeof ApiPublicZinipayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1098,6 +1138,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPaykoriReturnRoute: ApiPublicPaykoriReturnRoute,
   ApiPublicPaykoriWebhookRoute: ApiPublicPaykoriWebhookRoute,
   ApiPublicPaymentForwardRoute: ApiPublicPaymentForwardRoute,
+  ApiPublicZinipayReturnRoute: ApiPublicZinipayReturnRoute,
+  ApiPublicZinipayWebhookRoute: ApiPublicZinipayWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

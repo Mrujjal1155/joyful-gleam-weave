@@ -13,3 +13,6 @@
 - Admin 2FA is enrolled voluntarily from Admin Settings; only accounts with an already verified factor are challenged during sign-in.
 - New metered AI translations require a verified signed-in user; anonymous visitors may only read cached translations to prevent cost abuse.
 - The browser Supabase client always reads the active VITE_SUPABASE_* environment binding; never hardcode a project URL or key, because reconnecting projects would send login requests to the wrong backend.
+- ZiniPay credentials use runtime secrets only; settings store its checkout toggle, never its API key, to prevent credential exposure.
+- ZiniPay settlement requires the stored invoice ID and original BDT amount, then provider verification and atomic payment/fulfilment locks, to prevent cross-order payment reuse and exchange-rate drift.
+- ZiniPay documentation demo keys may test connectivity but never enable customer checkout or fulfil real orders, because simulated payments are not real funds.
