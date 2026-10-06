@@ -31,7 +31,7 @@ export function ZinipayTestCard({ nonce }: { nonce: number }) {
         <Input id="zinipay-secret-name" value="ZINIPAY_API_KEY" readOnly />
         <Button type="button" size="icon" variant="outline" aria-label="Copy API key setting name" title="Copy API key setting name" onClick={() => copy('ZINIPAY_API_KEY')}><Copy className="h-4 w-4" /></Button>
       </div>
-      <p className="text-xs text-muted-foreground">Lovable → Project Settings → Secrets → ZINIPAY_API_KEY. Replace the test key with your live brand key. The key cannot be saved from this admin panel.</p>
+      <p className="text-xs text-muted-foreground">Live site (lovablecredit.com): Cloudflare → Workers &amp; Pages → joyful-gleam-weave → Settings → Variables and Secrets → Add → Type: Secret → Name: ZINIPAY_API_KEY → paste your live brand key → Deploy. Then press "Test connection". For security, the key is never stored in the admin panel or database.</p>
     </div>
     <div className="space-y-2">
       <Label htmlFor="zinipay-webhook-url">Webhook URL</Label>
