@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Add ZiniPay checkout, admin saved-state connection check, banner and safe callbacks
+- [ ] Verify ZiniPay test flows without real payments; document live-test blockers
+
 - [x] Per-product order theme (default / step-by-step wizard)
 - [x] Coupon system: admin CRUD (percent + fixed), checkout coupon field, server-side discount
 - [x] Live preview of each order theme in the admin product editor
