@@ -106,6 +106,7 @@ const ADMIN_EDITABLE_SETTING_KEYS = new Set([
   "paykori_enabled",
   "paykori_api_key",
   "paykori_base",
+  "zinipay_enabled",
   "eps_username",
   "eps_password",
   "eps_hash_key",
@@ -1374,4 +1375,14 @@ export const testPaykoriConnection = createServerFn({ method: "POST" })
     const cfg = paykoriConfig(await loadPaymentSettings());
     const r = await testConnection(cfg);
     return { ...r, enabled: cfg.enabled };
+  });
+
+export const testZinipayConnection = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.userId, context.claims);
+    const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
+    const { zinipayConfig, testZinipay } = await import("@/lib/zinipay.server");
+    const cfg = zinipayConfig(await loadPaymentSettings());
+    return { ...await testZinipay(cfg), enabled: cfg.enabled, testMode: cfg.apiKey.startsWith('sandbox_test_') };
   });

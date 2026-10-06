@@ -19,6 +19,7 @@ import { Coins, Mail, Percent, Wallet, Smartphone, KeyRound, ShieldCheck } from 
 import { broadcastSiteUpdate } from "@/lib/site-refresh";
 import { AdminSecurityCard } from "@/components/AdminSecurityCard";
 import { PaykoriTestCard } from "@/components/PaykoriTestCard";
+import { ZinipayTestCard } from "@/components/ZinipayTestCard";
 
 export const Route = createFileRoute("/admin/settings")({
   head: () => ({
@@ -49,7 +50,7 @@ type SectionDef = {
   description: string;
   icon: typeof Mail;
   fields: FieldDef[];
-  extra?: "currency" | "binance" | "email-templates" | "qorix" | "admin-security" | "paykori";
+  extra?: "currency" | "binance" | "email-templates" | "qorix" | "admin-security" | "paykori" | "zinipay";
   extraPosition?: "before" | "after";
 };
 
@@ -147,6 +148,14 @@ const SECTIONS: SectionDef[] = [
     extra: "paykori",
   },
   {
+    id: "zinipay",
+    title: "ZiniPay — bKash / Nagad",
+    description: "Hosted checkout with verified payments. API key is kept in secure project secrets, not in store settings.",
+    icon: Smartphone,
+    fields: [{ key: "zinipay_enabled", label: "Enable ZiniPay checkout", type: "switch" }],
+    extra: "zinipay",
+  },
+  {
     id: "admin-security",
     title: "Admin security",
     description: "Two-factor sign-in and IP restrictions for the admin console.",
@@ -233,6 +242,7 @@ function SettingsPage() {
     if (kind === "binance") return <BinanceSetupCard />;
     if (kind === "email-templates") return <EmailTemplatesCard />;
     if (kind === "paykori") return <PaykoriTestCard nonce={testNonce} />;
+    if (kind === "zinipay") return <ZinipayTestCard nonce={testNonce} />;
     if (kind === "admin-security") return <AdminSecurityCard values={values} set={set} />;
     return null;
   }

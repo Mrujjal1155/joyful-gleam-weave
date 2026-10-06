@@ -20,6 +20,12 @@ export async function verifyPayment(input: VerifyInput): Promise<VerifyResult> {
   const txid = input.txid.trim();
   if (!txid) return { ok: false, pending: true, error: "Transaction ID is required." };
 
+  // Hosted invoices must only be settled by their provider-specific verifier.
+  // Never treat a hosted invoice as a Binance/on-chain transaction.
+  if (method === "zinipay" || method === "paykori") {
+    return { ok: false, pending: true, error: "Waiting for secure gateway verification." };
+  }
+
   if (method === "eps" || method.startsWith("eps") || ["bkash", "nagad", "rocket", "card"].includes(method)) {
     return verifyEpsPayment(input);
   }

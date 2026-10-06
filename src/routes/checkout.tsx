@@ -24,6 +24,7 @@ import {
   placeWebsiteOrder,
   startEpsCheckout,
   startPaykoriCheckout,
+  startZinipayCheckout,
 } from "@/lib/store.functions";
 import { StoreShell, priceTag } from "@/components/StoreShell";
 import { WizardCheckout } from "@/components/WizardCheckout";
@@ -37,6 +38,7 @@ import { usePrefs } from "@/lib/prefs";
 import { productionUrlFor } from "@/lib/site-url";
 import epsCheckoutBanner from "@/assets/eps-checkout-banner.png.asset.json";
 import paykoriCheckoutBanner from "@/assets/paykori-checkout-banner.png.asset.json";
+import zinipayCheckoutBanner from "@/assets/zinipay-checkout-banner.jpg";
 import { useT } from "@/lib/i18n";
 import { metaEvent } from "@/components/MetaPixel";
 
@@ -79,6 +81,7 @@ const METHODS = [
   { id: "usdt_trc20", label: "USDT · TRC-20", key: "usdt_trc20_address", icon: Bitcoin, hint: "Tron network" },
   { id: "eps", label: "Card / bKash / Nagad / Rocket", key: "eps_enabled", icon: Wallet, hint: "EPS secure gateway" },
   { id: "paykori", label: "bKash / Nagad (Pay Kori)", key: "paykori_enabled", icon: Wallet, hint: "Pay Kori secure gateway" },
+  { id: "zinipay", label: "bKash / Nagad (ZiniPay)", key: "zinipay_enabled", icon: Wallet, hint: "ZiniPay secure gateway" },
 ] as const;
 
 function CheckoutPage() {
@@ -90,6 +93,7 @@ function CheckoutPage() {
   const submit = useServerFn(placeWebsiteOrder);
   const startEpsFn = useServerFn(startEpsCheckout);
   const startPaykori = useServerFn(startPaykoriCheckout);
+  const startZinipay = useServerFn(startZinipayCheckout);
   const verifyCoupon = useServerFn(checkCoupon);
   const { money, usd, currency } = usePrefs();
 
@@ -115,8 +119,8 @@ function CheckoutPage() {
   const bulkOff = bulkDiscount(bulkTiers, qty, Number(product?.price ?? 0));
   const discount = bulkOff > 0 ? bulkOff : applied ? Math.min(applied.discount, subtotal) : 0;
   const total = Math.round((subtotal - discount) * 100) / 100;
-  const methodKey = METHODS.find((m) => m.id === method)!.key;
-  const isEps = method === "eps" || method === "paykori";
+  const methodKey = METHODS.find((m) => m.id === method)?.key ?? "binance_pay_id";
+  const isEps = method === "eps" || method === "paykori" || method === "zinipay";
   const address = isEps ? "" : String(pay?.[methodKey as keyof typeof pay] ?? "");
 
   // Field-level validation, shown once the customer tries to move on.
@@ -143,11 +147,13 @@ function CheckoutPage() {
     if (m.id === "binance") return pay.binance_pay_enabled;
     if (m.id === "eps") return pay.eps_enabled;
     if (m.id === "paykori") return pay.paykori_enabled;
+    if (m.id === "zinipay") return pay.zinipay_enabled;
     return pay.crypto_enabled;
   });
 
   useEffect(() => {
-    if (methods.length && !methods.some((m) => m.id === method)) setMethod(methods[0]!.id);
+    const first = methods[0];
+    if (first && !methods.some((m) => m.id === method)) setMethod(first.id);
   }, [methods, method]);
 
   const go = (next: Step) => void navigate({ to: "/checkout", search: { id, qty, step: next } });
@@ -226,9 +232,9 @@ function CheckoutPage() {
   // EPS uses a hosted checkout: create the order, then send the customer to the
   // gateway. The IPN/return route settles and delivers the order.
   const epsMut = useMutation({
-    mutationFn: () => {
+    mutationFn: async (): Promise<{ ok: boolean; error: string | null; url: string | null; order_no: string | null }> => {
       if (stockError) throw new Error(stockError);
-      return (method === "paykori" ? startPaykori : startEpsFn)({
+      return (method === "zinipay" ? startZinipay : method === "paykori" ? startPaykori : startEpsFn)({
         data: {
           product_id: id,
           quantity: qty,
@@ -438,22 +444,22 @@ function CheckoutPage() {
                           onClick={() => setMethod(m.id)}
                           aria-label={m.id === "eps" ? "Pay with EPS" : m.label}
                            className={`rounded-2xl border text-left transition-all hover:-translate-y-0.5 ${
-                             m.id === "eps" || m.id === "paykori" ? "overflow-hidden p-3 sm:col-span-3" : "p-4"
+                              m.id === "eps" || m.id === "paykori" || m.id === "zinipay" ? "overflow-hidden p-3 sm:col-span-3" : "p-4"
                            } ${
                              on ? "border-primary bg-primary/10 card-glow" : "border-border bg-card"
                            }`}
                          >
-                           {m.id === "eps" || m.id === "paykori" ? (
+                            {m.id === "eps" || m.id === "paykori" || m.id === "zinipay" ? (
                              <>
                                <img
-                                 src={m.id === "eps" ? epsCheckoutBanner.url : paykoriCheckoutBanner.url}
-                                 alt={m.id === "eps" ? "Pay with EPS using cards, banks and mobile financial services" : "Pay with Pay Kori using bKash, Nagad, Rocket and more"}
+                                  src={m.id === "zinipay" ? zinipayCheckoutBanner : m.id === "eps" ? epsCheckoutBanner.url : paykoriCheckoutBanner.url}
+                                  alt={m.id === "zinipay" ? "Pay with ZiniPay using bKash and Nagad" : m.id === "eps" ? "Pay with EPS using cards, banks and mobile financial services" : "Pay with Pay Kori using bKash, Nagad, Rocket and more"}
                                  loading="eager"
                                  decoding="async"
                                  className="h-auto w-full rounded-lg object-contain"
                                />
                                <p className="mt-2 text-xs text-muted-foreground">
-                                 {m.id === "eps" ? "Instant — EPS secure gateway" : "Instant — Pay Kori secure gateway"} · pay {money(total)}
+                                  {m.id === "zinipay" ? "ZiniPay secure gateway" : m.id === "eps" ? "Instant — EPS secure gateway" : "Instant — Pay Kori secure gateway"} · pay {money(total)}
                                </p>
                              </>
                            ) : (

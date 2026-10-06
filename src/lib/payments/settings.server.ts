@@ -25,6 +25,7 @@ const KEYS = [
   "paykori_enabled",
   "paykori_api_key",
   "paykori_base",
+  "zinipay_enabled",
 ];
 
 export async function loadPaymentSettings(): Promise<PaymentSettings> {

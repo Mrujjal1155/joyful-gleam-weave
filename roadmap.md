@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Add ZiniPay checkout, admin saved-state connection check, banner and safe callbacks
+- [x] Verify ZiniPay test connection, callback rejection and redirect, invoice/amount/URL validation without real payments
+- [ ] Verify ZiniPay admin-save and full live payment/delivery — blocked by live brand key, registered domain and authenticated admin access (external Supabase)
+
 - [x] Per-product order theme (default / step-by-step wizard)
 - [x] Coupon system: admin CRUD (percent + fixed), checkout coupon field, server-side discount
 - [x] Live preview of each order theme in the admin product editor

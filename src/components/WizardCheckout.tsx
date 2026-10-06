@@ -12,6 +12,7 @@ import {
   placeWebsiteOrder,
   startEpsCheckout,
   startPaykoriCheckout,
+  startZinipayCheckout,
   type StoreProduct,
 } from "@/lib/store.functions";
 import { StoreShell } from "@/components/StoreShell";
@@ -22,10 +23,12 @@ import { Label } from "@/components/ui/label";
 import { usePrefs } from "@/lib/prefs";
 import epsCheckoutBanner from "@/assets/eps-checkout-banner.png.asset.json";
 import paykoriCheckoutBanner from "@/assets/paykori-checkout-banner.png.asset.json";
+import zinipayCheckoutBanner from "@/assets/zinipay-checkout-banner.jpg";
 
 const METHODS = [
   { id: "eps", label: "কার্ড / বিকাশ / নগদ / রকেট", hint: "EPS সিকিউর গেটওয়ে", icon: Wallet },
   { id: "paykori", label: "বিকাশ / নগদ (Pay Kori)", hint: "Pay Kori সিকিউর গেটওয়ে", icon: Wallet },
+  { id: "zinipay", label: "বিকাশ / নগদ (ZiniPay)", hint: "ZiniPay সিকিউর গেটওয়ে", icon: Wallet },
   { id: "binance", label: "Binance Pay", hint: "Pay ID transfer", icon: CreditCard },
   { id: "usdt_bep20", label: "USDT · BEP-20", hint: "BNB Smart Chain", icon: CreditCard },
   { id: "usdt_trc20", label: "USDT · TRC-20", hint: "Tron network", icon: CreditCard },
@@ -43,6 +46,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
   const submit = useServerFn(placeWebsiteOrder);
   const startEpsFn = useServerFn(startEpsCheckout);
   const startPaykori = useServerFn(startPaykoriCheckout);
+  const startZinipay = useServerFn(startZinipayCheckout);
   const verifyCoupon = useServerFn(checkCoupon);
   const { money } = usePrefs();
 
@@ -88,13 +92,15 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
         if (m.id === "binance") return pay.binance_pay_enabled;
         if (m.id === "eps") return pay.eps_enabled;
         if (m.id === "paykori") return pay.paykori_enabled;
+        if (m.id === "zinipay") return pay.zinipay_enabled;
         return pay.crypto_enabled;
       }),
     [pay],
   );
 
   useEffect(() => {
-    if (methods.length && !methods.some((m) => m.id === method)) setMethod(methods[0]!.id);
+    const first = methods[0];
+    if (first && !methods.some((m) => m.id === method)) setMethod(first.id);
   }, [methods, method]);
 
   useEffect(() => {
@@ -113,7 +119,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
   }, [qty]);
 
   const mmss = `${String(Math.floor(secondsLeft / 60)).padStart(2, "0")} : ${String(secondsLeft % 60).padStart(2, "0")}`;
-  const isEps = method === "eps" || method === "paykori";
+  const isEps = method === "eps" || method === "paykori" || method === "zinipay";
   const addressKey =
     method === "binance" ? "binance_pay_id" : method === "usdt_bep20" ? "usdt_bep20_address" : "usdt_trc20_address";
   const address = isEps ? "" : String(pay?.[addressKey as keyof typeof pay] ?? "");
@@ -134,9 +140,9 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
   });
 
   const epsMut = useMutation({
-    mutationFn: () => {
+    mutationFn: async (): Promise<{ ok: boolean; error: string | null; url: string | null; order_no: string | null }> => {
       if (stockError) throw new Error(stockError);
-      return (method === "paykori" ? startPaykori : startEpsFn)({
+      return (method === "zinipay" ? startZinipay : method === "paykori" ? startPaykori : startEpsFn)({
         data: {
           product_id: product.id,
           quantity: qty,
@@ -404,22 +410,22 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                       onClick={() => setMethod(m.id)}
                       aria-label={m.id === "eps" ? "Pay with EPS" : m.label}
                       className={`rounded-2xl border text-left transition-all ${
-                        m.id === "eps" || m.id === "paykori" ? "overflow-hidden p-3 sm:col-span-2" : "flex items-center gap-3 p-4"
+                         m.id === "eps" || m.id === "paykori" || m.id === "zinipay" ? "overflow-hidden p-3 sm:col-span-2" : "flex items-center gap-3 p-4"
                       } ${
                         on ? "border-warning bg-warning/10" : "border-border bg-background/40"
                       }`}
                     >
-                      {m.id === "eps" || m.id === "paykori" ? (
+                       {m.id === "eps" || m.id === "paykori" || m.id === "zinipay" ? (
                         <>
                           <img
-                            src={m.id === "eps" ? epsCheckoutBanner.url : paykoriCheckoutBanner.url}
-                            alt={m.id === "eps" ? "Pay with EPS using cards, banks and mobile financial services" : "Pay with Pay Kori using bKash, Nagad, Rocket and more"}
+                             src={m.id === "zinipay" ? zinipayCheckoutBanner : m.id === "eps" ? epsCheckoutBanner.url : paykoriCheckoutBanner.url}
+                             alt={m.id === "zinipay" ? "Pay with ZiniPay using bKash and Nagad" : m.id === "eps" ? "Pay with EPS using cards, banks and mobile financial services" : "Pay with Pay Kori using bKash, Nagad, Rocket and more"}
                             loading="eager"
                             decoding="async"
                             className="h-auto w-full rounded-lg object-contain"
                           />
                           <span className="mt-2 block text-xs text-muted-foreground">
-                            {m.id === "eps" ? "ইনস্ট্যান্ট — EPS সিকিউর গেটওয়ে" : "ইনস্ট্যান্ট — Pay Kori সিকিউর গেটওয়ে"} · পে {money(total)}
+                             {m.id === "zinipay" ? "ZiniPay সিকিউর গেটওয়ে" : m.id === "eps" ? "ইনস্ট্যান্ট — EPS সিকিউর গেটওয়ে" : "ইনস্ট্যান্ট — Pay Kori সিকিউর গেটওয়ে"} · পে {money(total)}
                           </span>
                         </>
                       ) : (
