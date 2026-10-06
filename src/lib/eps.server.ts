@@ -108,7 +108,10 @@ export async function getToken(cfg: EpsConfig) {
   const { text, json } = await readJson(res);
   const token = pick(json, ["token", "Token"]);
   if (!res.ok || !token) {
-    const msg = pick(json, ["errorMessage", "ErrorMessage"]) ?? `EPS auth failed (HTTP ${res.status}).`;
+    const msg =
+      res.status >= 500
+        ? "EPS payment gateway is temporarily unavailable. Please try again later or use Binance Pay / USDT."
+        : (pick(json, ["errorMessage", "ErrorMessage"]) ?? `EPS auth failed (HTTP ${res.status}).`);
     console.error(`EPS GetToken failed [${res.status}]: ${text.slice(0, 300)}`);
     return { ok: false as const, error: msg.slice(0, 200) };
   }
