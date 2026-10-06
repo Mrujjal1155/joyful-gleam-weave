@@ -103,6 +103,9 @@ const ADMIN_EDITABLE_SETTING_KEYS = new Set([
   "usdt_trc20",
   "pay_instructions",
   "eps_enabled",
+  "paykori_enabled",
+  "paykori_api_key",
+  "paykori_base",
   "eps_username",
   "eps_password",
   "eps_hash_key",
@@ -1359,4 +1362,16 @@ export const getAdminAlerts = createServerFn({ method: "GET" })
       orders: (fresh.count ?? 0) + (needAction.count ?? 0),
       tickets: tickets.count ?? 0,
     };
+  });
+
+/** Admin-only live check that the saved Pay Kori API key is accepted. */
+export const testPaykoriConnection = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.userId, context.claims);
+    const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
+    const { paykoriConfig, testConnection } = await import("@/lib/paykori.server");
+    const cfg = paykoriConfig(await loadPaymentSettings());
+    const r = await testConnection(cfg);
+    return { ...r, enabled: cfg.enabled };
   });

@@ -23,6 +23,7 @@ import {
   getStorePayInfo,
   placeWebsiteOrder,
   startEpsCheckout,
+  startPaykoriCheckout,
 } from "@/lib/store.functions";
 import { StoreShell, priceTag } from "@/components/StoreShell";
 import { WizardCheckout } from "@/components/WizardCheckout";
@@ -76,6 +77,7 @@ const METHODS = [
   { id: "usdt_bep20", label: "USDT · BEP-20", key: "usdt_bep20_address", icon: Coins, hint: "BNB Smart Chain" },
   { id: "usdt_trc20", label: "USDT · TRC-20", key: "usdt_trc20_address", icon: Bitcoin, hint: "Tron network" },
   { id: "eps", label: "Card / bKash / Nagad / Rocket", key: "eps_enabled", icon: Wallet, hint: "EPS secure gateway" },
+  { id: "paykori", label: "bKash / Nagad (Pay Kori)", key: "paykori_enabled", icon: Wallet, hint: "Pay Kori secure gateway" },
 ] as const;
 
 function CheckoutPage() {
@@ -85,7 +87,8 @@ function CheckoutPage() {
   const fetchProduct = useServerFn(getStoreProduct);
   const fetchPay = useServerFn(getStorePayInfo);
   const submit = useServerFn(placeWebsiteOrder);
-  const startEps = useServerFn(startEpsCheckout);
+  const startEpsFn = useServerFn(startEpsCheckout);
+  const startPaykori = useServerFn(startPaykoriCheckout);
   const verifyCoupon = useServerFn(checkCoupon);
   const { money, usd, currency } = usePrefs();
 
@@ -112,8 +115,8 @@ function CheckoutPage() {
   const discount = bulkOff > 0 ? bulkOff : applied ? Math.min(applied.discount, subtotal) : 0;
   const total = Math.round((subtotal - discount) * 100) / 100;
   const methodKey = METHODS.find((m) => m.id === method)!.key;
-  const address = method === "eps" ? "" : String(pay?.[methodKey as keyof typeof pay] ?? "");
-  const isEps = method === "eps";
+  const isEps = method === "eps" || method === "paykori";
+  const address = isEps ? "" : String(pay?.[methodKey as keyof typeof pay] ?? "");
 
   // Field-level validation, shown once the customer tries to move on.
   const nameError = !name.trim() ? "Please enter your name." : null;
@@ -138,6 +141,7 @@ function CheckoutPage() {
     if (!pay) return true;
     if (m.id === "binance") return pay.binance_pay_enabled;
     if (m.id === "eps") return pay.eps_enabled;
+    if (m.id === "paykori") return pay.paykori_enabled;
     return pay.crypto_enabled;
   });
 
@@ -223,7 +227,7 @@ function CheckoutPage() {
   const epsMut = useMutation({
     mutationFn: () => {
       if (stockError) throw new Error(stockError);
-      return startEps({
+      return (method === "paykori" ? startPaykori : startEpsFn)({
         data: {
           product_id: id,
           quantity: qty,
@@ -488,7 +492,7 @@ function CheckoutPage() {
                       <p className="text-xs uppercase tracking-widest text-muted-foreground">Amount to pay</p>
                       <p className="mt-1 text-3xl font-extrabold text-primary">{money(total)}</p>
                       <p className="mt-2 text-xs text-muted-foreground">
-                        You will be taken to the secure EPS payment page (card, bKash, Nagad, Rocket). Your product is delivered
+                        You will be taken to the secure payment page. Your product is delivered
                         automatically right after the payment succeeds.
                       </p>
                     </div>

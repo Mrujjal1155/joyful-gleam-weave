@@ -56,6 +56,8 @@ import { Route as ApiPublicEpsForwardReturnRouteImport } from './routes/api/publ
 import { Route as ApiPublicEpsIpnRouteImport } from './routes/api/public/eps/ipn'
 import { Route as ApiPublicEpsReturnRouteImport } from './routes/api/public/eps/return'
 import { Route as ApiPublicForwardingRetryRouteImport } from './routes/api/public/forwarding/retry'
+import { Route as ApiPublicPaykoriReturnRouteImport } from './routes/api/public/paykori/return'
+import { Route as ApiPublicPaykoriWebhookRouteImport } from './routes/api/public/paykori/webhook'
 import { Route as ApiPublicPaymentForwardRouteImport } from './routes/api/public/payment/forward'
 
 const IndexRoute = IndexRouteImport.update({
@@ -297,6 +299,16 @@ const ApiPublicForwardingRetryRoute =
     path: '/api/public/forwarding/retry',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPaykoriReturnRoute = ApiPublicPaykoriReturnRouteImport.update({
+  id: '/api/public/paykori/return',
+  path: '/api/public/paykori/return',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPaykoriWebhookRoute = ApiPublicPaykoriWebhookRouteImport.update({
+  id: '/api/public/paykori/webhook',
+  path: '/api/public/paykori/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaymentForwardRoute = ApiPublicPaymentForwardRouteImport.update({
   id: '/api/public/payment/forward',
   path: '/api/public/payment/forward',
@@ -351,6 +363,8 @@ export interface FileRoutesByFullPath {
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
   '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
   '/api/public/forwarding/retry': typeof ApiPublicForwardingRetryRoute
+  '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
+  '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
   '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
 }
 export interface FileRoutesByTo {
@@ -400,6 +414,8 @@ export interface FileRoutesByTo {
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
   '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
   '/api/public/forwarding/retry': typeof ApiPublicForwardingRetryRoute
+  '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
+  '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
   '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
 }
 export interface FileRoutesById {
@@ -451,6 +467,8 @@ export interface FileRoutesById {
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
   '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
   '/api/public/forwarding/retry': typeof ApiPublicForwardingRetryRoute
+  '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
+  '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
   '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
 }
 export interface FileRouteTypes {
@@ -503,6 +521,8 @@ export interface FileRouteTypes {
     | '/api/public/eps/ipn'
     | '/api/public/eps/return'
     | '/api/public/forwarding/retry'
+    | '/api/public/paykori/return'
+    | '/api/public/paykori/webhook'
     | '/api/public/payment/forward'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -552,6 +572,8 @@ export interface FileRouteTypes {
     | '/api/public/eps/ipn'
     | '/api/public/eps/return'
     | '/api/public/forwarding/retry'
+    | '/api/public/paykori/return'
+    | '/api/public/paykori/webhook'
     | '/api/public/payment/forward'
   id:
     | '__root__'
@@ -602,6 +624,8 @@ export interface FileRouteTypes {
     | '/api/public/eps/ipn'
     | '/api/public/eps/return'
     | '/api/public/forwarding/retry'
+    | '/api/public/paykori/return'
+    | '/api/public/paykori/webhook'
     | '/api/public/payment/forward'
   fileRoutesById: FileRoutesById
 }
@@ -635,6 +659,8 @@ export interface RootRouteChildren {
   ApiPublicEpsIpnRoute: typeof ApiPublicEpsIpnRoute
   ApiPublicEpsReturnRoute: typeof ApiPublicEpsReturnRoute
   ApiPublicForwardingRetryRoute: typeof ApiPublicForwardingRetryRoute
+  ApiPublicPaykoriReturnRoute: typeof ApiPublicPaykoriReturnRoute
+  ApiPublicPaykoriWebhookRoute: typeof ApiPublicPaykoriWebhookRoute
   ApiPublicPaymentForwardRoute: typeof ApiPublicPaymentForwardRoute
 }
 
@@ -969,6 +995,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicForwardingRetryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/paykori/return': {
+      id: '/api/public/paykori/return'
+      path: '/api/public/paykori/return'
+      fullPath: '/api/public/paykori/return'
+      preLoaderRoute: typeof ApiPublicPaykoriReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/paykori/webhook': {
+      id: '/api/public/paykori/webhook'
+      path: '/api/public/paykori/webhook'
+      fullPath: '/api/public/paykori/webhook'
+      preLoaderRoute: typeof ApiPublicPaykoriWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payment/forward': {
       id: '/api/public/payment/forward'
       path: '/api/public/payment/forward'
@@ -1055,6 +1095,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicEpsIpnRoute: ApiPublicEpsIpnRoute,
   ApiPublicEpsReturnRoute: ApiPublicEpsReturnRoute,
   ApiPublicForwardingRetryRoute: ApiPublicForwardingRetryRoute,
+  ApiPublicPaykoriReturnRoute: ApiPublicPaykoriReturnRoute,
+  ApiPublicPaykoriWebhookRoute: ApiPublicPaykoriWebhookRoute,
   ApiPublicPaymentForwardRoute: ApiPublicPaymentForwardRoute,
 }
 export const routeTree = rootRouteImport
