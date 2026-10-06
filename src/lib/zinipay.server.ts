@@ -25,7 +25,7 @@ async function call(cfg: ZiniConfig, endpoint: 'create' | 'verify', input: unkno
     if (response.status >= 300 && response.status < 400) return { status: response.status, ok: false, json: null };
     const json: unknown = await response.json().catch(() => null);
     return { status: response.status, ok: response.ok, json };
-  } catch { return { status: 0, ok: false, json: null }; }
+  } catch (e) { console.error('[zinipay] request failed:', e); return { status: 0, ok: false, json: null }; }
 }
 export async function createInvoice(cfg: ZiniConfig, input: { amount: number; name: string; email: string; orderNo: string; returnUrl: string; cancelUrl: string; webhookUrl: string }) {
   const response = await call(cfg, 'create', {
