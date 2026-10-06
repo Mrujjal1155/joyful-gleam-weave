@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Show ZiniPay webhook URL with copy, secure API-key setup location and initial connection status; check saved payment toggles
+
 - [x] Add ZiniPay checkout, admin saved-state connection check, banner and safe callbacks
 - [x] Verify ZiniPay test connection, callback rejection and redirect, invoice/amount/URL validation without real payments
 - [ ] Verify ZiniPay admin-save and full live payment/delivery — blocked by live brand key, registered domain and authenticated admin access (external Supabase)
