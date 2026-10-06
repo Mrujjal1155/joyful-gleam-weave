@@ -13,6 +13,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/support")({
+  head: () => ({ meta: [
+    { title: "Support Tickets — Lovable Credit Admin" },
+    { name: "description", content: "Manage customer support tickets and order enquiries for Lovable Credit." },
+    { property: "og:title", content: "Support Tickets — Lovable Credit Admin" },
+    { property: "og:description", content: "Customer support and order enquiries for Lovable Credit administrators." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
   component: AdminSupportPage,
 });
 
