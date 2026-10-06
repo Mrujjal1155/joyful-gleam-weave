@@ -404,22 +404,22 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                       onClick={() => setMethod(m.id)}
                       aria-label={m.id === "eps" ? "Pay with EPS" : m.label}
                       className={`rounded-2xl border text-left transition-all ${
-                        m.id === "eps" ? "overflow-hidden p-3 sm:col-span-2" : "flex items-center gap-3 p-4"
+                        m.id === "eps" || m.id === "paykori" ? "overflow-hidden p-3 sm:col-span-2" : "flex items-center gap-3 p-4"
                       } ${
                         on ? "border-warning bg-warning/10" : "border-border bg-background/40"
                       }`}
                     >
-                      {m.id === "eps" ? (
+                      {m.id === "eps" || m.id === "paykori" ? (
                         <>
                           <img
-                            src={epsCheckoutBanner.url}
-                            alt="Pay with EPS using cards, banks and mobile financial services"
+                            src={m.id === "eps" ? epsCheckoutBanner.url : paykoriCheckoutBanner.url}
+                            alt={m.id === "eps" ? "Pay with EPS using cards, banks and mobile financial services" : "Pay with Pay Kori using bKash, Nagad, Rocket and more"}
                             loading="eager"
                             decoding="async"
                             className="h-auto w-full rounded-lg object-contain"
                           />
                           <span className="mt-2 block text-xs text-muted-foreground">
-                            ইনস্ট্যান্ট — EPS সিকিউর গেটওয়ে · পে {money(total)}
+                            {m.id === "eps" ? "ইনস্ট্যান্ট — EPS সিকিউর গেটওয়ে" : "ইনস্ট্যান্ট — Pay Kori সিকিউর গেটওয়ে"} · পে {money(total)}
                           </span>
                         </>
                       ) : (
