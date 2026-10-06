@@ -36,6 +36,7 @@ import { toast } from "sonner";
 import { usePrefs } from "@/lib/prefs";
 import { productionUrlFor } from "@/lib/site-url";
 import epsCheckoutBanner from "@/assets/eps-checkout-banner.png.asset.json";
+import paykoriCheckoutBanner from "@/assets/paykori-checkout-banner.png.asset.json";
 import { useT } from "@/lib/i18n";
 import { metaEvent } from "@/components/MetaPixel";
 

@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usePrefs } from "@/lib/prefs";
 import epsCheckoutBanner from "@/assets/eps-checkout-banner.png.asset.json";
+import paykoriCheckoutBanner from "@/assets/paykori-checkout-banner.png.asset.json";
 
 const METHODS = [
   { id: "eps", label: "কার্ড / বিকাশ / নগদ / রকেট", hint: "EPS সিকিউর গেটওয়ে", icon: Wallet },
