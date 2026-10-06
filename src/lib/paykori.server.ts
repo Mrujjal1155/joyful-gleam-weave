@@ -9,7 +9,7 @@ export type PaykoriConfig = { enabled: boolean; ready: boolean; base: string; ap
 export function paykoriConfig(s: Record<string, string>): PaykoriConfig {
   const apiKey = (s["paykori_api_key"] || process.env["PAYKORI_API_KEY"] || "").trim();
   const base = (s["paykori_base"] || DEFAULT_BASE).trim().replace(/\/+$/, "");
-  const rate = Number(s["bdt_rate"] || 128) || 128;
+  const rate = Number(s["bdt_rate"] || 130) || 130;
   const ready = !!apiKey;
   return { enabled: ready && s["paykori_enabled"] === "1", ready, base, apiKey, rate };
 }
