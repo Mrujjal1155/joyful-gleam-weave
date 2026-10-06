@@ -27,7 +27,7 @@ export const Route = createFileRoute("/admin/bulk-discount")({
 });
 
 // Fixed BDT conversion rate — no runtime loading; DB currency_rates BDT = 128.
-const BDT_RATE = 128;
+const BDT_RATE = 130;
 
 type Row = { min_qty: string; type: "percent" | "fixed"; value: string };
 type P = { id: string; name: string; price: number };
