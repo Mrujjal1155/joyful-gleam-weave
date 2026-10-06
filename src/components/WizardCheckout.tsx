@@ -140,7 +140,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
   });
 
   const epsMut = useMutation({
-    mutationFn: () => {
+    mutationFn: async (): Promise<{ ok: boolean; error: string | null; url: string | null; order_no: string | null }> => {
       if (stockError) throw new Error(stockError);
       return (method === "zinipay" ? startZinipay : method === "paykori" ? startPaykori : startEpsFn)({
         data: {

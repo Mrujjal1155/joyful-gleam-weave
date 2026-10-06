@@ -232,7 +232,7 @@ function CheckoutPage() {
   // EPS uses a hosted checkout: create the order, then send the customer to the
   // gateway. The IPN/return route settles and delivers the order.
   const epsMut = useMutation({
-    mutationFn: () => {
+    mutationFn: async (): Promise<{ ok: boolean; error: string | null; url: string | null; order_no: string | null }> => {
       if (stockError) throw new Error(stockError);
       return (method === "zinipay" ? startZinipay : method === "paykori" ? startPaykori : startEpsFn)({
         data: {
