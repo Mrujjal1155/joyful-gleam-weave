@@ -274,6 +274,7 @@ export const getStorePayInfo = createServerFn({ method: "GET" }).handler(async (
     binance_pay_enabled: binanceActive && on(cfg["binance_enable_payid"]),
     crypto_enabled: binanceActive && on(cfg["binance_enable_crypto"]),
     eps_enabled: await epsReady(),
+    paykori_enabled: await paykoriReady(),
   };
 });
 
@@ -281,6 +282,16 @@ export const getStorePayInfo = createServerFn({ method: "GET" }).handler(async (
  * EPS readiness is decided server-side: the credential keys are hidden from the
  * anon policy, so we read them with the admin client and only return a boolean.
  */
+async function paykoriReady(): Promise<boolean> {
+  try {
+    const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
+    const { paykoriConfig } = await import("@/lib/paykori.server");
+    return paykoriConfig(await loadPaymentSettings()).enabled;
+  } catch {
+    return false;
+  }
+}
+
 async function epsReady(): Promise<boolean> {
   try {
     const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
@@ -524,6 +535,36 @@ export const startEpsCheckout = createServerFn({ method: "POST" })
       return { ok: false as const, error: created.error, url: null, order_no: orderNo };
     }
 
+    return { ok: true as const, error: null, url: created.url, order_no: orderNo };
+  });
+
+/** Start a Pay Kori (bKash / Nagad) hosted checkout for one product. */
+export const startPaykoriCheckout = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => orderInput.parse(input))
+  .handler(async ({ data }) => {
+    const { paykoriConfig, createPayment } = await import("@/lib/paykori.server");
+    const { usdToBdt } = await import("@/lib/eps.server");
+    const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
+    const cfg = paykoriConfig(await loadPaymentSettings());
+    if (!cfg.enabled) return { ok: false as const, error: "Pay Kori is not enabled yet.", url: null, order_no: null };
+
+    const ref = `PKO-${Date.now()}${Math.floor(Math.random() * 1000)}`;
+    const { orderNo, total, supabaseAdmin } = await priceAndCreateOrder({ ...data, payment_method: "paykori", txid: ref });
+    const { siteBaseUrl } = await import("@/lib/email/resend.server");
+    const q = `order=${encodeURIComponent(orderNo)}&email=${encodeURIComponent(data.customer_email)}`;
+    const created = await createPayment(cfg, {
+      amountBdt: usdToBdt(total, cfg.rate),
+      successUrl: `${siteBaseUrl()}/api/public/paykori/return?${q}`,
+      cancelUrl: `${siteBaseUrl()}/api/public/paykori/return?${q}&cancel=1`,
+      email: data.customer_email,
+      ...(data.whatsapp ? { phone: data.whatsapp } : {}),
+      name: data.customer_name,
+      orderNo,
+    });
+    if (!created.ok) {
+      await supabaseAdmin.from("orders").update({ notes: created.error }).eq("order_no", orderNo);
+      return { ok: false as const, error: created.error, url: null, order_no: orderNo };
+    }
     return { ok: true as const, error: null, url: created.url, order_no: orderNo };
   });
 

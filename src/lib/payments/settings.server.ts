@@ -22,6 +22,9 @@ const KEYS = [
   "eps_secret_key",
   "eps_transaction_type_id",
   "pay_instructions",
+  "paykori_enabled",
+  "paykori_api_key",
+  "paykori_base",
 ];
 
 export async function loadPaymentSettings(): Promise<PaymentSettings> {
