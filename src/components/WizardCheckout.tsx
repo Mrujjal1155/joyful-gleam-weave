@@ -86,7 +86,6 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
         if (!pay) return true;
         if (m.id === "binance") return pay.binance_pay_enabled;
         if (m.id === "eps") return pay.eps_enabled;
-    if (m.id === "paykori") return pay.paykori_enabled;
         if (m.id === "paykori") return pay.paykori_enabled;
         return pay.crypto_enabled;
       }),
