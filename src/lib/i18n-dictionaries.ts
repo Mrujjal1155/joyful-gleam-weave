@@ -7,6 +7,13 @@ export type LocaleCode = "en" | "en-NG" | "pt-BR" | "es" | "hi" | "ur" | "bn" | 
 type Entry = Partial<Record<Exclude<LocaleCode, "en" | "en-NG">, string>>;
 
 export const TRANSLATIONS: Record<string, Entry> = {
+  /* ---------- checkout contact fields ---------- */
+  "Your email": { "pt-BR": "Seu e-mail", es: "Tu correo", hi: "आपका ईमेल", ur: "آپ کا ای میل", bn: "আপনার ইমেইল দিন", ar: "بريدك الإلكتروني" },
+  "Your WhatsApp number": { "pt-BR": "Seu número de WhatsApp", es: "Tu número de WhatsApp", hi: "आपका WhatsApp नंबर", ur: "آپ کا WhatsApp نمبر", bn: "আপনার WhatsApp নম্বর দিন", ar: "رقم واتساب الخاص بك" },
+  "Please enter your WhatsApp number.": { bn: "WhatsApp নম্বর দিন।", hi: "कृपया अपना WhatsApp नंबर दर्ज करें।", ur: "براہ کرم اپنا WhatsApp نمبر درج کریں۔", ar: "يرجى إدخال رقم واتساب.", es: "Introduce tu número de WhatsApp.", "pt-BR": "Informe seu número de WhatsApp." },
+  "That WhatsApp number does not look right.": { bn: "WhatsApp নম্বরটি সঠিক নয়।", hi: "यह WhatsApp नंबर सही नहीं लगता।", ur: "یہ WhatsApp نمبر درست نہیں لگتا۔", ar: "رقم واتساب غير صحيح.", es: "Ese número de WhatsApp no parece correcto.", "pt-BR": "Esse número de WhatsApp não parece correto." },
+  "Product not found": { bn: "প্রোডাক্ট পাওয়া যায়নি", hi: "उत्पाद नहीं मिला", ur: "پروڈکٹ نہیں ملی", ar: "المنتج غير موجود", es: "Producto no encontrado", "pt-BR": "Produto não encontrado" },
+
   /* ---------- navigation / header ---------- */
   Home: { "pt-BR": "Início", es: "Inicio", hi: "होम", ur: "ہوم", bn: "হোম", ar: "الرئيسية" },
   About: { "pt-BR": "Sobre", es: "Acerca de", hi: "हमारे बारे में", ur: "ہمارے بارے میں", bn: "আমাদের সম্পর্কে", ar: "من نحن" },
