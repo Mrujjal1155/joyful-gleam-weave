@@ -450,6 +450,7 @@ export type Database = {
           created_at: string
           customer_email: string | null
           customer_name: string | null
+          customer_phone: string | null
           delivered_content: Json | null
           discount: number
           external_ref: string | null
@@ -475,6 +476,7 @@ export type Database = {
           created_at?: string
           customer_email?: string | null
           customer_name?: string | null
+          customer_phone?: string | null
           delivered_content?: Json | null
           discount?: number
           external_ref?: string | null
@@ -500,6 +502,7 @@ export type Database = {
           created_at?: string
           customer_email?: string | null
           customer_name?: string | null
+          customer_phone?: string | null
           delivered_content?: Json | null
           discount?: number
           external_ref?: string | null
