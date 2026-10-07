@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { listQorixProducts, getQorixBalance, type QorixProduct } from "@/lib/qorix.server";
 import { SITE_DEFAULTS } from "@/lib/site-content";
+import { phoneFromNotes } from "@/lib/phone";
 
 /* ─── helpers ─────────────────────────────────────────────── */
 

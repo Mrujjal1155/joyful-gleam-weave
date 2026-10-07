@@ -97,7 +97,7 @@ function OrdersPage() {
     const term = q.trim().toLowerCase();
     if (!term) return rows;
     return rows.filter((r) =>
-      [s(r, "order_no"), s(r, "product_name"), s(r, "customer_email"), s(r, "status"), s(r, "txid")]
+      [s(r, "order_no"), s(r, "product_name"), s(r, "customer_email"), s(r, "customer_phone"), s(r, "status"), s(r, "txid")]
         .join(" ")
         .toLowerCase()
         .includes(term),
@@ -145,6 +145,7 @@ function OrdersPage() {
                     <p className="text-[11px] text-muted-foreground">{fmtTime(s(r, "created_at"))}</p>
                     <p className="mt-1 break-words text-sm font-medium">{s(r, "product_name")} ×{s(r, "quantity") || 1}</p>
                     <p className="mt-1 break-all text-xs text-muted-foreground">{s(r, "customer_email") || "—"}</p>
+                    <WhatsAppContact phone={r.customer_phone} className="mt-1" />
                   </div>
                   <span className={`shrink-0 rounded-full px-2 py-1 text-xs capitalize ${statusBadgeClass(displayStatus(r))}`}>
                     {displayStatus(r)}
@@ -187,7 +188,10 @@ function OrdersPage() {
                       <span className="block max-w-[220px] truncate">{s(r, "product_name")}</span>
                       <span className="text-xs text-muted-foreground">×{s(r, "quantity") || 1}</span>
                     </td>
-                    <td className="py-2.5 pr-3 text-xs">{s(r, "customer_email") || "—"}</td>
+                    <td className="py-2.5 pr-3 text-xs">
+                      <span className="block">{s(r, "customer_email") || "—"}</span>
+                      <WhatsAppContact phone={r.customer_phone} className="mt-0.5" />
+                    </td>
                     <td className="py-2.5 pr-3 tabular-nums">{money(r.total)}</td>
                     <td className="py-2.5 pr-3 text-xs">{s(r, "payment_method") || "—"}</td>
                     <td className="py-2.5 pr-3">
@@ -331,6 +335,29 @@ function OrderDialog({
           <div className="grid gap-2 sm:grid-cols-2">
             <Field label="Customer" value={s(order, "customer_name") || "—"} />
             <Field label="Email" value={s(order, "customer_email") || "—"} />
+            <div className="rounded-lg border border-border/60 bg-muted/30 p-2.5 sm:col-span-2">
+              <p className="text-[11px] uppercase tracking-wide text-muted-foreground">WhatsApp</p>
+              {order.customer_phone ? (
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-sm">{order.customer_phone}</span>
+                  {whatsappLink(order.customer_phone) ? (
+                    <Button asChild size="sm" variant="outline">
+                      <a
+                        href={`${whatsappLink(order.customer_phone)}?text=${encodeURIComponent(
+                          `Hello! About your order ${s(order, "order_no")} (${s(order, "product_name")})`,
+                        )}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <MessageCircle className="h-4 w-4" /> Message on WhatsApp
+                      </a>
+                    </Button>
+                  ) : null}
+                </div>
+              ) : (
+                <p className="mt-1 text-sm text-muted-foreground">Not provided</p>
+              )}
+            </div>
             <Field label="Transaction ID" value={s(order, "txid") || "—"} />
             <Field label="Supplier order" value={s(order, "qorix_order_id") || "—"} />
           </div>
