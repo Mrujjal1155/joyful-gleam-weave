@@ -430,13 +430,12 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                         </>
                       ) : (
                         <>
-                          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-muted text-foreground">
-                            <m.icon className="h-4 w-4" />
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm font-semibold">{m.label}</span>
+                          <CryptoMethodLogo id={m.id} />
+                          <span className="min-w-0 flex-1">
+                            <CryptoMethodTitle id={m.id} label={m.label} />
                             <span className="block truncate text-xs text-muted-foreground">{m.hint}</span>
                           </span>
+                          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                         </>
                       )}
                     </button>

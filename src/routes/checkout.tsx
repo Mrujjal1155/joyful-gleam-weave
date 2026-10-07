@@ -463,17 +463,13 @@ function CheckoutPage() {
                                </p>
                              </>
                            ) : (
-                            <>
-                              <span
-                                className={`flex h-9 w-9 items-center justify-center rounded-xl ${
-                                  on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-                                }`}
-                              >
-                                <m.icon className="h-4 w-4" />
+                            <span className="flex items-center gap-3">
+                              <CryptoMethodLogo id={m.id} />
+                              <span className="min-w-0 flex-1">
+                                <CryptoMethodTitle id={m.id} label={m.label} />
+                                <span className="block truncate text-xs text-muted-foreground">{m.hint}</span>
                               </span>
-                              <p className="mt-3 text-sm font-semibold">{m.label}</p>
-                              <p className="text-xs text-muted-foreground">{m.hint}</p>
-                            </>
+                            </span>
                           )}
                         </button>
                       );
