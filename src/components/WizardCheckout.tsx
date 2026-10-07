@@ -213,6 +213,11 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
   });
 
   const emailOk = !emailError;
+  const phoneError = !whatsapp.trim()
+    ? "WhatsApp নম্বর দিন।"
+    : !isValidPhone(whatsapp)
+      ? "WhatsApp নম্বরটি সঠিক নয়।"
+      : null;
 
   return (
     <StoreShell>
@@ -254,31 +259,39 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                 <Mail className="h-7 w-7" />
               </span>
               <div>
-                <h1 className="text-2xl font-extrabold">কোথায় ডেলিভারি পাঠাবো?</h1>
+                <h1 className="text-2xl font-extrabold">আপনার তথ্য দিন</h1>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  যে ইমেইলে {product.name} পেতে চান, সেটি দিন
+                  অর্ডার আপডেট ও সাপোর্টের জন্য আপনার ইমেইল এবং WhatsApp নম্বর দিন
                 </p>
               </div>
-              <Input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                onBlur={() => setTouched(true)}
-                placeholder="your@email.com"
-                className="h-14 rounded-2xl text-center"
-                aria-invalid={touched && !!emailError}
-              />
-              {touched && emailError ? <p className="text-xs text-destructive">{emailError}</p> : null}
               <div className="space-y-1.5 text-left">
-                <Label htmlFor="wa">হোয়াটসঅ্যাপ নম্বর</Label>
+                <Label htmlFor="wz-email">আপনার ইমেইল দিন</Label>
+                <Input
+                  id="wz-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  onBlur={() => setTouched(true)}
+                  placeholder="your@email.com"
+                  className="h-14 rounded-2xl text-center"
+                  aria-invalid={touched && !!emailError}
+                />
+                {touched && emailError ? <p className="text-center text-xs text-destructive">{emailError}</p> : null}
+              </div>
+              <div className="space-y-1.5 text-left">
+                <Label htmlFor="wa">আপনার WhatsApp নম্বর দিন</Label>
                 <Input
                   id="wa"
+                  type="tel"
+                  inputMode="tel"
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
-                  placeholder="যেমন: ০১৭xxxxxxxx"
+                  onBlur={() => setTouched(true)}
+                  placeholder="যেমন: 017XXXXXXXX"
                   className="h-14 rounded-2xl text-center"
+                  aria-invalid={touched && !!phoneError}
                 />
-                <p className="text-center text-xs text-muted-foreground">ডেলিভারি ও সাপোর্টের জন্য প্রয়োজন</p>
+                {touched && phoneError ? <p className="text-center text-xs text-destructive">{phoneError}</p> : null}
               </div>
               {stockError ? (
                 <p className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
@@ -290,8 +303,8 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                 disabled={!!stockError}
                 onClick={() => {
                   setTouched(true);
-                  if (!emailOk) {
-                    toast.error(emailError ?? "ইমেইল দিন।");
+                  if (!emailOk || phoneError) {
+                    toast.error(emailError ?? phoneError ?? "তথ্যগুলো ঠিকভাবে দিন।");
                     return;
                   }
                   setStep(2);
