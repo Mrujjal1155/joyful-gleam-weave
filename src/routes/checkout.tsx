@@ -98,15 +98,38 @@ function CheckoutPage() {
   const verifyCoupon = useServerFn(checkCoupon);
   const { money, usd, currency } = usePrefs();
 
-  const { data: product } = useQuery({
+  const {
+    data: product,
+    isFetchedAfterMount,
+    error: productError,
+  } = useQuery({
     queryKey: ["store-product", id],
     queryFn: () => fetchProduct({ data: { id } }),
     enabled: !!id,
+    // Always re-read on entry so the order theme is the one the admin saved now.
+    refetchOnMount: "always",
   });
   const { data: pay } = useQuery({ queryKey: ["store-pay"], queryFn: () => fetchPay() });
 
+  // Lock the template once known, so background refreshes never swap it mid-checkout.
+  const [lockedTheme, setLockedTheme] = useState<"wizard" | "default" | null>(theme ?? null);
+  useEffect(() => {
+    if (lockedTheme || !product || !isFetchedAfterMount) return;
+    setLockedTheme(product.order_theme === "wizard" ? "wizard" : "default");
+  }, [lockedTheme, product, isFetchedAfterMount]);
+  useEffect(() => {
+    if (theme) setLockedTheme(theme);
+  }, [theme]);
+  // If the fresh read fails, fall back to whatever product data we already have.
+  useEffect(() => {
+    if (!lockedTheme && productError && product) {
+      setLockedTheme(product.order_theme === "wizard" ? "wizard" : "default");
+    }
+  }, [lockedTheme, productError, product]);
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [method, setMethod] = useState<string>("binance");
   const [txid, setTxid] = useState("");
   const [touched, setTouched] = useState(false);
@@ -131,6 +154,11 @@ function CheckoutPage() {
     : !/\S+@\S+\.\S+/.test(email.trim())
       ? "That email address does not look right."
       : null;
+  const phoneError = !whatsapp.trim()
+    ? "Please enter your WhatsApp number."
+    : !isValidPhone(whatsapp)
+      ? "That WhatsApp number does not look right."
+      : null;
   const stock = Number(product?.stock ?? 0);
   const autoDelivery = product?.delivery_type === "auto";
   const stockError = !product
@@ -140,7 +168,7 @@ function CheckoutPage() {
       : autoDelivery && qty > stock
         ? `Only ${stock} unit${stock === 1 ? "" : "s"} left — please lower the quantity.`
         : null;
-  const detailsInvalid = !!(nameError || emailError || stockError);
+  const detailsInvalid = !!(nameError || emailError || phoneError || stockError);
 
   // Only offer the methods the admin has switched on.
   const methods = METHODS.filter((m) => {
@@ -162,7 +190,7 @@ function CheckoutPage() {
   function continueToPayment() {
     setTouched(true);
     if (detailsInvalid) {
-      toast.error(nameError ?? emailError ?? stockError ?? "Please check the form.");
+      toast.error(t(nameError ?? emailError ?? phoneError ?? stockError ?? "Please check the form."));
       return;
     }
     go("pay");
@@ -212,6 +240,7 @@ function CheckoutPage() {
           quantity: qty,
           customer_name: name,
           customer_email: email,
+          whatsapp: whatsapp.trim(),
           payment_method: method,
           txid: txid.trim(),
           ...(applied ? { coupon_code: applied.code } : {}),
@@ -240,6 +269,7 @@ function CheckoutPage() {
           quantity: qty,
           customer_name: name,
           customer_email: email,
+          whatsapp: whatsapp.trim(),
           ...(applied ? { coupon_code: applied.code } : {}),
         },
       });
@@ -277,8 +307,36 @@ function CheckoutPage() {
   }
 
   // Products can opt into the step-by-step checkout theme from the admin panel.
-  const effectiveTheme = theme || product?.order_theme || "default";
-  if (product && effectiveTheme === "wizard") {
+  // Never render a template until the theme is known from a fresh fetch — a
+  // cached product could carry the old theme and flash the wrong layout.
+  if (!lockedTheme) {
+    if (productError && !product) {
+      return (
+        <StoreShell>
+          <section className="mx-auto max-w-3xl px-4 py-16 text-center">
+            <h1 className="text-2xl font-bold">{t("Product not found")}</h1>
+            <Button asChild className="mt-6 rounded-xl">
+              <Link to="/store">{t("Browse products")}</Link>
+            </Button>
+          </section>
+        </StoreShell>
+      );
+    }
+    return (
+      <StoreShell>
+        <section className="mx-auto max-w-xl px-4 py-16" aria-busy="true">
+          <div className="space-y-4 rounded-3xl border border-border bg-card p-6">
+            <div className="mx-auto h-14 w-14 animate-pulse rounded-2xl bg-muted" />
+            <div className="mx-auto h-6 w-2/3 animate-pulse rounded-full bg-muted" />
+            <div className="h-12 animate-pulse rounded-2xl bg-muted" />
+            <div className="h-12 animate-pulse rounded-2xl bg-muted" />
+            <div className="h-12 animate-pulse rounded-full bg-muted" />
+          </div>
+        </section>
+      </StoreShell>
+    );
+  }
+  if (product && lockedTheme === "wizard") {
     return <WizardCheckout product={product} qty={qty} />;
   }
 
@@ -378,7 +436,7 @@ function CheckoutPage() {
                   {touched && nameError ? <p className="text-xs text-destructive">{nameError}</p> : null}
                 </div>
                 <div className="space-y-1">
-                  <Label>{t("Email (delivery + tracking)")}</Label>
+                  <Label>{t("Your email")}</Label>
                   <Input
                     type="email"
                     value={email}
@@ -388,6 +446,19 @@ function CheckoutPage() {
                     aria-invalid={touched && !!emailError}
                   />
                   {touched && emailError ? <p className="text-xs text-destructive">{emailError}</p> : null}
+                </div>
+                <div className="space-y-1 md:col-span-2">
+                  <Label>{t("Your WhatsApp number")}</Label>
+                  <Input
+                    type="tel"
+                    inputMode="tel"
+                    value={whatsapp}
+                    onChange={(e) => setWhatsapp(e.target.value)}
+                    onBlur={() => setTouched(true)}
+                    placeholder="017XXXXXXXX"
+                    aria-invalid={touched && !!phoneError}
+                  />
+                  {touched && phoneError ? <p className="text-xs text-destructive">{t(phoneError)}</p> : null}
                 </div>
 
                 <div className="space-y-1 md:col-span-2">
