@@ -28,11 +28,11 @@ export function OrderThemePreview({
           <span className="mx-auto flex h-8 w-8 items-center justify-center rounded-lg bg-warning/15 text-warning">
             <Mail className="h-4 w-4" />
           </span>
-          <p className="text-sm font-bold">কোথায় ডেলিভারি পাঠাবো?</p>
-          <p className="text-muted-foreground">যে ইমেইলে {name || "this product"} পেতে চান</p>
+          <p className="text-sm font-bold">আপনার তথ্য দিন</p>
+          <p className="text-muted-foreground">আপনার ইমেইল এবং WhatsApp নম্বর</p>
           <div className="rounded-lg border border-border bg-muted/40 py-2 text-muted-foreground">your@email.com</div>
           <div className="rounded-lg border border-border bg-muted/40 py-2 text-muted-foreground">
-            হোয়াটসঅ্যাপ নম্বর
+            WhatsApp নম্বর
           </div>
           <div className="wizard-gradient rounded-full py-2 font-bold text-white">এগিয়ে যান — প্রায় শেষ!</div>
         </div>

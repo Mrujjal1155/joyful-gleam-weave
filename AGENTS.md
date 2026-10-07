@@ -17,3 +17,5 @@
 - ZiniPay settlement requires the stored invoice ID and original BDT amount, then provider verification and atomic payment/fulfilment locks, to prevent cross-order payment reuse and exchange-rate drift.
 - ZiniPay documentation demo keys may test connectivity but never enable customer checkout or fulfil real orders, because simulated payments are not real funds.
 - Product details use independent desktop columns, with supporting information below the gallery and after purchase controls on mobile, to avoid empty gallery-column space.
+- Store the checkout WhatsApp number in `orders.customer_phone`, never only in `notes` — gateway errors and settlement overwrite notes.
+- Checkout renders a neutral skeleton until a fresh product read decides the order theme, then locks it — cached products can carry a stale theme and flash the wrong template.
