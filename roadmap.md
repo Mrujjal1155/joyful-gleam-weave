@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Compact product details on desktop by placing supporting information below the gallery; verify desktop and mobile layout
+
 - [x] Show ZiniPay webhook URL with copy, secure API-key setup location and initial connection status; check saved payment toggles
 
 - [x] Add ZiniPay checkout, admin saved-state connection check, banner and safe callbacks

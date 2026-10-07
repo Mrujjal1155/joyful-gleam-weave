@@ -16,3 +16,4 @@
 - ZiniPay API keys are saved write-only by admins into the service-role-only payment_credentials table (never bot_settings, never returned to the browser beyond a masked hint), with the ZINIPAY_API_KEY runtime secret as fallback, so self-hosted deployments can be configured from the admin panel without exposing the key.
 - ZiniPay settlement requires the stored invoice ID and original BDT amount, then provider verification and atomic payment/fulfilment locks, to prevent cross-order payment reuse and exchange-rate drift.
 - ZiniPay documentation demo keys may test connectivity but never enable customer checkout or fulfil real orders, because simulated payments are not real funds.
+- Product details use independent desktop columns, with supporting information below the gallery and after purchase controls on mobile, to avoid empty gallery-column space.
