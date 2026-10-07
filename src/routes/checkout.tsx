@@ -205,7 +205,6 @@ function CheckoutPage() {
 
   const mut = useMutation({
     mutationFn: () => {
-      if (!txid.trim()) throw new Error("Please paste the transaction ID of your payment.");
       if (stockError) throw new Error(stockError);
       return submit({
         data: {
@@ -214,7 +213,7 @@ function CheckoutPage() {
           customer_name: name,
           customer_email: email,
           payment_method: method,
-          txid,
+          txid: txid.trim(),
           ...(applied ? { coupon_code: applied.code } : {}),
         },
       });
@@ -559,18 +558,17 @@ function CheckoutPage() {
             {step === "confirm" && (
               <div className="space-y-4">
                 <div className="space-y-1">
-                  <Label>{t("Transaction ID")}</Label>
+                  <Label>{t("Transaction ID")} ({t("optional")})</Label>
                   <Input
                     value={txid}
                     onChange={(e) => {
                       setTxid(e.target.value);
                       setSubmitError(null);
                     }}
-                    placeholder="Paste TXID / Binance order id"
-                    aria-invalid={!txid.trim() && !!submitError}
+                    placeholder="Paste TXID / Binance order id (optional)"
                   />
                   <p className="text-xs text-muted-foreground">
-                    We verify the transaction automatically and deliver to {email || "your email"}.
+                    Payment is verified automatically via the blockchain/API and delivered to {email || "your email"}. Adding the TXID speeds it up, but you can place the order without it.
                   </p>
                 </div>
                 <ul className="space-y-1.5 rounded-2xl border border-border bg-card p-4 text-xs text-muted-foreground">
@@ -593,7 +591,7 @@ function CheckoutPage() {
                   </Button>
                   <Button
                     className="flex-1"
-                    disabled={!product || !txid.trim() || !!stockError || mut.isPending}
+                    disabled={!product || !!stockError || mut.isPending}
                     onClick={() => mut.mutate()}
                   >
                     {mut.isPending ? "Placing order…" : `Place order · ${priceTag(total)}`}

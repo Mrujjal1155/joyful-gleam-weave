@@ -468,7 +468,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                 <p className="mt-2 text-xs text-muted-foreground">
                   {isEps
                     ? `${money(total)} পে করুন। সিকিউর পেমেন্ট পেজে রিডাইরেক্ট হবেন।`
-                    : `নিচের ঠিকানায় ঠিক ${total.toFixed(2)} USDT পাঠান, তারপর ট্রানজেকশন আইডি দিন।`}
+                    : `নিচের ঠিকানায় ঠিক ${total.toFixed(2)} USDT পাঠান — পেমেন্ট ব্লকচেইন/API থেকে অটো নিশ্চিত হবে।`}
                 </p>
                 {!isEps && (
                   <div className="mt-2 flex items-center gap-2 rounded-xl bg-muted/60 p-3">
