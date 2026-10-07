@@ -455,7 +455,9 @@ async function priceAndCreateOrder(
   const total = Math.round((subtotal - discount) * 100) / 100;
   const orderNo = generateOrderNo();
 
-  const { error: insertErr } = await supabaseAdmin.from("orders").insert({
+  const { normalizePhone } = await import("@/lib/phone");
+  const phone = data.whatsapp?.trim() ? normalizePhone(data.whatsapp) : "";
+  const orderRow = {
     order_no: orderNo,
     product_id: data.product_id,
     product_name: product.name,
@@ -465,16 +467,19 @@ async function priceAndCreateOrder(
     status: "pending",
     customer_name: data.customer_name,
     customer_email: data.customer_email,
+    // Dedicated column so later note updates (gateway errors, settlement) never erase it.
+    customer_phone: phone || null,
     payment_method: data.payment_method,
     txid: data.txid,
     qorix_order_id: null,
     delivered_content: null,
     coupon_code: couponCode,
     discount,
-    notes: [data.whatsapp?.trim() ? `WhatsApp: ${data.whatsapp.trim()}` : "", data.group_id ? `CART:${data.group_id}` : ""]
+    notes: [phone ? `WhatsApp: ${phone}` : "", data.group_id ? `CART:${data.group_id}` : ""]
       .filter(Boolean)
       .join(" | ") || null,
-  });
+  };
+  const { error: insertErr } = await supabaseAdmin.from("orders").insert(orderRow);
   if (insertErr) {
     console.error("insert order failed", insertErr);
     throw new Error("Could not create order. Please try again.");
