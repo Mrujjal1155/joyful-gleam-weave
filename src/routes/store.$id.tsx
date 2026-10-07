@@ -169,9 +169,10 @@ function ProductPage() {
           <ArrowLeft className="h-4 w-4" /> {t("Back to Products")}
         </Link>
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-2">
-          {/* Gallery */}
-          <div>
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
+          {/* Independent desktop column; contents preserves mobile reading order. */}
+          <div className="contents lg:block">
+            <div className="order-1 min-w-0">
             <div className="relative overflow-hidden rounded-2xl border border-border bg-secondary/40">
               <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex items-start justify-between">
                 <div className="flex flex-col gap-2">
@@ -202,7 +203,7 @@ function ProductPage() {
               />
             </div>
 
-            <div className="mt-4 flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5 font-semibold">
                 <Share2 className="h-4 w-4" /> {t("Share:")}
               </span>
@@ -222,10 +223,49 @@ function ProductPage() {
                 <Send className="h-3.5 w-3.5" /> {t("Telegram")}
               </a>
             </div>
+            </div>
+            <div className="order-3 min-w-0 space-y-5 lg:mt-6">
+        {Array.isArray((product as any)?.details) && ((product as any).details as any[]).length > 0 && (
+          <div className="border-t border-border pt-5">
+            <h2 className="text-lg font-bold">{t("Product details")}</h2>
+            <dl className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+              {((product as any).details as { label: string; value: string }[]).map((d, i) => (
+                <div key={`${d.label}-${i}`} className="min-w-0">
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(d.label)}</dt>
+                  <dd className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
+                    {t(plainRich(d.value) ?? "")}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+
+        {(product?.important_note || product?.quick_guide) && (
+          <div className="grid gap-5">
+            {product?.important_note && (
+              <div className="min-w-0 border-t border-border pt-5">
+                <h2 className="text-lg font-bold">{t("Important")}</h2>
+                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
+                  {t(plainRich(product.important_note) ?? "")}
+                </p>
+              </div>
+            )}
+            {product?.quick_guide && (
+              <div className="min-w-0 border-t border-border pt-5">
+                <h2 className="text-lg font-bold">{t("Quick Guide")}</h2>
+                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
+                  {t(plainRich(product.quick_guide) ?? "")}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+            </div>
           </div>
 
           {/* Info */}
-          <div>
+          <div className="order-2 min-w-0">
             <h1 className="break-words text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">{product?.name ? t(product.name) : t("Loading…")}</h1>
 
             <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
@@ -432,42 +472,7 @@ function ProductPage() {
           </div>
         </div>
 
-        {Array.isArray((product as any)?.details) && ((product as any).details as any[]).length > 0 && (
-          <div className="mt-8 rounded-2xl border border-border bg-card p-4 sm:p-6">
-            <h2 className="text-lg font-bold">{t("Product details")}</h2>
-            <dl className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-              {((product as any).details as { label: string; value: string }[]).map((d, i) => (
-                <div key={`${d.label}-${i}`} className="min-w-0">
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(d.label)}</dt>
-                  <dd className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
-                    {t(plainRich(d.value) ?? "")}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        )}
 
-        {(product?.important_note || product?.quick_guide) && (
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
-            {product?.important_note && (
-              <div className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-6">
-                <h2 className="text-lg font-bold">{t("Important")}</h2>
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
-                  {t(plainRich(product.important_note) ?? "")}
-                </p>
-              </div>
-            )}
-            {product?.quick_guide && (
-              <div className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-6">
-                <h2 className="text-lg font-bold">{t("Quick Guide")}</h2>
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
-                  {t(plainRich(product.quick_guide) ?? "")}
-                </p>
-              </div>
-            )}
-          </div>
-        )}
 
 
 
