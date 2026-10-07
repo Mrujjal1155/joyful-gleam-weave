@@ -22,7 +22,31 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { RefreshCw, Search, Send } from "lucide-react";
+import { MessageCircle, RefreshCw, Search, Send } from "lucide-react";
+import { whatsappLink } from "@/lib/phone";
+
+/** Customer's WhatsApp number as a one-tap chat link. */
+function WhatsAppContact({ phone, className = "" }: { phone: string | null; className?: string }) {
+  if (!phone) return null;
+  const href = whatsappLink(phone);
+  const body = (
+    <>
+      <MessageCircle className="h-3.5 w-3.5" /> {phone}
+    </>
+  );
+  return href ? (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className={`inline-flex items-center gap-1 text-xs font-medium text-success hover:underline ${className}`}
+    >
+      {body}
+    </a>
+  ) : (
+    <span className={`inline-flex items-center gap-1 text-xs text-muted-foreground ${className}`}>{body}</span>
+  );
+}
 
 export const Route = createFileRoute("/admin/orders")({
   head: () => ({
