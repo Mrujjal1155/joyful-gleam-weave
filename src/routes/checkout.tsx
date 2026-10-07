@@ -1,3 +1,4 @@
+import { CryptoMethodLogo, CryptoMethodTitle } from "@/components/CryptoMethodLogo";
 import { activeTier, bulkDiscount, tierUnitPrice, type BulkTier } from "@/lib/bulk-discount";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
