@@ -37,6 +37,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { usePrefs } from "@/lib/prefs";
 import { productionUrlFor } from "@/lib/site-url";
+import { isValidPhone } from "@/lib/phone";
 import epsCheckoutBanner from "@/assets/eps-checkout-banner.png.asset.json";
 import paykoriCheckoutBanner from "@/assets/paykori-checkout-banner.png.asset.json";
 import zinipayCheckoutBanner from "@/assets/zinipay-checkout-banner.jpg";
