@@ -454,6 +454,8 @@ export type AdminOrder = {
   status: string;
   customer_name: string | null;
   customer_email: string | null;
+  /** WhatsApp number the customer entered at checkout. */
+  customer_phone: string | null;
   payment_method: string | null;
   txid: string | null;
   qorix_order_id: string | null;
@@ -485,6 +487,8 @@ export const listAdminOrders = createServerFn({ method: "GET" })
       status: r.status,
       customer_name: r.customer_name,
       customer_email: r.customer_email,
+      customer_phone:
+        (r as { customer_phone?: string | null }).customer_phone || phoneFromNotes(r.notes),
       payment_method: r.payment_method,
       txid: r.txid,
       qorix_order_id: r.qorix_order_id,
