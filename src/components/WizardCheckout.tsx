@@ -4,7 +4,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ChevronRight, Clock, CreditCard, Mail, Minus, Plus, ShieldCheck, TicketPercent, Wallet, Zap } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Clock, Copy, CreditCard, Mail, Minus, Plus, ShieldCheck, TicketPercent, Wallet, Zap } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -167,9 +167,26 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
     },
   });
 
+  const [copied, setCopied] = useState(false);
+  const copyAddress = async () => {
+    if (!address) return;
+    try {
+      await navigator.clipboard.writeText(address);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = address;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    setCopied(true);
+    toast.success("ঠিকানা কপি হয়েছে");
+    window.setTimeout(() => setCopied(false), 2000);
+  };
+
   const orderMut = useMutation({
     mutationFn: () => {
-      if (!txid.trim()) throw new Error("ট্রানজেকশন আইডি দিন।");
       if (stockError) throw new Error(stockError);
       return submit({
         data: {
@@ -179,7 +196,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
           customer_email: email,
           whatsapp,
           payment_method: method,
-          txid,
+          txid: txid.trim(),
           ...(applied ? { coupon_code: applied.code } : {}),
         },
       });
@@ -451,12 +468,24 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                 <p className="mt-2 text-xs text-muted-foreground">
                   {isEps
                     ? `${money(total)} পে করুন। সিকিউর পেমেন্ট পেজে রিডাইরেক্ট হবেন।`
-                    : `নিচের ঠিকানায় ঠিক ${total.toFixed(2)} USDT পাঠান, তারপর ট্রানজেকশন আইডি দিন।`}
+                    : `নিচের ঠিকানায় ঠিক ${total.toFixed(2)} USDT পাঠান — পেমেন্ট ব্লকচেইন/API থেকে অটো নিশ্চিত হবে।`}
                 </p>
                 {!isEps && (
-                  <p className="mt-2 break-all rounded-xl bg-muted/60 p-3 font-mono text-xs">
-                    {address || "এখনো সেট করা হয়নি — সাপোর্টে যোগাযোগ করুন"}
-                  </p>
+                  <div className="mt-2 flex items-center gap-2 rounded-xl bg-muted/60 p-3">
+                    <p className="min-w-0 flex-1 break-all font-mono text-xs">
+                      {address || "এখনো সেট করা হয়নি — সাপোর্টে যোগাযোগ করুন"}
+                    </p>
+                    {address ? (
+                      <button
+                        type="button"
+                        onClick={copyAddress}
+                        aria-label="ঠিকানা কপি করুন"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background/60 text-muted-foreground transition hover:text-foreground"
+                      >
+                        {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
+                      </button>
+                    ) : null}
+                  </div>
                 )}
               </div>
 
@@ -473,8 +502,8 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
           {step === 4 && (
             <div className="space-y-5">
               <div className="text-center">
-                <h1 className="text-2xl font-extrabold">ট্রানজেকশন আইডি দিন</h1>
-                <p className="mt-1 text-sm text-muted-foreground">অটো ভেরিফাই হয়ে {email} এ ডেলিভারি যাবে</p>
+                <h1 className="text-2xl font-extrabold">ট্রানজেকশন আইডি (ঐচ্ছিক)</h1>
+                <p className="mt-1 text-sm text-muted-foreground">পেমেন্ট অটো ভেরিফাই হয়ে {email} এ ডেলিভারি যাবে। TXID দিলে দ্রুত নিশ্চিত হয়, না দিলেও অর্ডার জমা হবে।</p>
               </div>
               <Input
                 value={txid}
@@ -482,7 +511,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                   setTxid(e.target.value);
                   setSubmitError(null);
                 }}
-                placeholder="TXID / Binance order id"
+                placeholder="TXID / Binance order id (ঐচ্ছিক)"
                 className="h-14 rounded-2xl text-center"
               />
               <p className="inline-flex items-center gap-2 text-xs text-muted-foreground">
@@ -496,7 +525,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
               ) : null}
               <Button
                 className="wizard-gradient h-14 w-full rounded-full text-base font-bold text-white"
-                disabled={!txid.trim() || orderMut.isPending}
+                disabled={orderMut.isPending}
                 onClick={() => orderMut.mutate()}
               >
                 {orderMut.isPending ? "অর্ডার জমা হচ্ছে…" : `অর্ডার সম্পন্ন করুন · ${money(total)}`}

@@ -791,11 +791,17 @@ export const placeCartOrder = createServerFn({ method: "POST" })
 export const placeWebsiteOrder = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) =>
     orderInput
-      .extend({ payment_method: z.string().min(1), txid: z.string().min(1).max(200) })
+      .extend({ payment_method: z.string().min(1), txid: z.string().max(200).optional().default("") })
       .parse(input),
   )
   .handler(async ({ data }) => {
     const { orderNo, product, total, supabaseAdmin } = await priceAndCreateOrder(data);
+
+    // TXID is optional: crypto payments auto-confirm via API/blockchain later.
+    // Without a TXID the order stays pending for auto/manual verification.
+    if (!data.txid.trim()) {
+      return { ok: true as const, error: null, order_no: orderNo };
+    }
 
     const verified = await verifyAnyPayment({
       method: data.payment_method,
