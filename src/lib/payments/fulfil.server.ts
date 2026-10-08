@@ -169,3 +169,30 @@ export async function fulfilPaidOrder(order: OrderRow) {
 
   return { ok: true as const, status: "completed" as const, items };
 }
+
+/**
+ * Self-healing: a verified order can be left at status "paid" when the worker
+ * that was delivering it is cut off (Cloudflare time/CPU limit) after the
+ * payment was claimed but before the supplier result was saved. Such orders are
+ * picked up again here — the supplier call reuses the same external_ref, so it
+ * can never deliver twice.
+ */
+export async function recoverStuckPaidOrders(opts: { orderNo?: string; limit?: number } = {}) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const staleBefore = new Date(Date.now() - STALE_LOCK_MS).toISOString();
+  let q = supabaseAdmin
+    .from("orders")
+    .select("*")
+    .eq("status", "paid")
+    .or(`fulfil_status.eq.pending,and(fulfil_status.eq.processing,fulfil_started_at.lt.${staleBefore})`)
+    .order("paid_at", { ascending: true })
+    .limit(opts.limit ?? 5);
+  if (opts.orderNo) q = q.eq("order_no", opts.orderNo);
+  const { data } = await q;
+  const results: { order_no: string; status: string }[] = [];
+  for (const row of (data ?? []) as OrderRow[]) {
+    const done = await fulfilPaidOrder({ ...row, status: "paid" }).catch(() => null);
+    results.push({ order_no: row.order_no, status: done?.status ?? "error" });
+  }
+  return results;
+}

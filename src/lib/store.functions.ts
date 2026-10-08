@@ -932,6 +932,16 @@ export const getOrderConfirmation = createServerFn({ method: "GET" })
       }
     }
 
+    // A paid order whose delivery was interrupted is resumed when the customer looks at it.
+    if (order.status === "paid" && order.fulfil_status !== "completed") {
+      const { recoverStuckPaidOrders } = await import("@/lib/payments/fulfil.server");
+      const res = await recoverStuckPaidOrders({ orderNo: String(order.order_no), limit: 1 }).catch(() => []);
+      if (res[0]?.status === "completed") {
+        const { data: fresh } = await supabaseAdmin.from("orders").select("*").eq("order_no", data.order_no).maybeSingle();
+        if (fresh) Object.assign(order, fresh);
+      }
+    }
+
     // Optional per-product setup guide video, shown under the delivered items.
     try {
       const { data: ov } = await supabaseAdmin
