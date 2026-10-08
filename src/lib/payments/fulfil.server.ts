@@ -11,6 +11,7 @@
  */
 import { placeQorixOrder } from "@/lib/qorix.server";
 import { sendDeliveredEmail } from "@/lib/email/notify.server";
+import { keepAlive } from "@/lib/background.server";
 
 export type OrderRow = {
   order_no: string;
@@ -30,7 +31,7 @@ export type OrderRow = {
 };
 
 /** A lock older than this is considered abandoned (worker crashed) and may be taken over. */
-const STALE_LOCK_MS = 3 * 60 * 1000;
+const STALE_LOCK_MS = 90 * 1000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function readState(orderNo: string) {
@@ -77,7 +78,16 @@ function isTransient(error: string | null | undefined) {
   return /timeout|timed out|network|fetch failed|\(5\d\d\)|\b50[0234]\b|ECONN|aborted/i.test(error ?? "");
 }
 
-export async function fulfilPaidOrder(order: OrderRow) {
+/**
+ * Delivery keeps running even if the caller hangs up (EPS IPN timeout, customer
+ * closing the return page) — otherwise Cloudflare cancels it mid supplier call
+ * and the order is left at "paid".
+ */
+export function fulfilPaidOrder(order: OrderRow) {
+  return keepAlive(fulfilPaidOrderInner(order));
+}
+
+async function fulfilPaidOrderInner(order: OrderRow) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
   const state = await readState(order.order_no);

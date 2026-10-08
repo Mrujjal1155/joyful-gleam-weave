@@ -6,6 +6,7 @@
 import { epsConfig, verifyTransaction, isPaid, bdtToUsd } from "@/lib/eps.server";
 import { loadPaymentSettings } from "@/lib/payments/settings.server";
 import { fulfilPaidOrder, type OrderRow } from "@/lib/payments/fulfil.server";
+import { keepAlive } from "@/lib/background.server";
 
 export type SettleResult = {
   ok: boolean;
@@ -15,7 +16,15 @@ export type SettleResult = {
   error?: string;
 };
 
-export async function settleEpsTransaction(
+/** Survives the caller disconnecting (EPS IPN timeouts), see keepAlive. */
+export function settleEpsTransaction(
+  ids: { merchantTransactionId?: string | null; epsTransactionId?: string | null },
+  orderNoHint?: string | null,
+): Promise<SettleResult> {
+  return keepAlive(settleEpsInner(ids, orderNoHint));
+}
+
+async function settleEpsInner(
   ids: { merchantTransactionId?: string | null; epsTransactionId?: string | null },
   orderNoHint?: string | null,
 ): Promise<SettleResult> {
