@@ -19,3 +19,4 @@
 - Product details use independent desktop columns, with supporting information below the gallery and after purchase controls on mobile, to avoid empty gallery-column space.
 - Store the checkout WhatsApp number in `orders.customer_phone`, never only in `notes` — gateway errors and settlement overwrite notes.
 - Checkout renders a neutral skeleton until a fresh product read decides the order theme, then locks it — cached products can carry a stale theme and flash the wrong template.
+- Payment settlement and supplier delivery are wrapped in keepAlive() (ctx.waitUntil via AsyncLocalStorage set in src/server.ts), because Cloudflare cancels in-flight work when the caller disconnects and leaves orders stuck at "paid".
