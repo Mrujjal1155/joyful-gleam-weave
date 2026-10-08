@@ -52,8 +52,13 @@ function ConfirmationPage() {
     queryFn: () => fetchOrder({ data: { order_no: orderNo, email } }),
     enabled: Boolean(orderNo && email),
     retry: false,
-    // Keeps the 30-minute payment window and its status current.
-    refetchInterval: 15_000,
+    // Paid-but-not-delivered orders are checked every 2s so delivery shows
+    // instantly; otherwise keep the 30-minute payment window current.
+    refetchInterval: (query) => {
+      const ord = (query.state.data as any)?.order;
+      if (ord && String(ord.status) === "paid" && !ord.delivered_content) return 2_000;
+      return 15_000;
+    },
   });
 
   const o = data?.order as any;

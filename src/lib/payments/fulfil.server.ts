@@ -88,8 +88,8 @@ export async function fulfilPaidOrder(order: OrderRow) {
 
   if (!(await acquireLock(order.order_no))) {
     // Another caller is fulfilling right now — wait for its saved result.
-    for (let i = 0; i < 12; i++) {
-      await sleep(1000);
+    for (let i = 0; i < 6; i++) {
+      await sleep(500);
       const s = await readState(order.order_no);
       if (s?.fulfil_status === "completed") {
         return { ok: true as const, status: "completed" as const, items: s.delivered_content ?? null };
