@@ -12,7 +12,9 @@ async function run(request: Request) {
   try {
     const { processWebhookRetries } = await import("@/lib/forwarding/core.server");
     const result = await processWebhookRetries();
-    return Response.json({ ok: true, ...result }, { headers: { "Cache-Control": "no-store" } });
+    const { recoverStuckPaidOrders } = await import("@/lib/payments/fulfil.server");
+    const recovered = await recoverStuckPaidOrders({ limit: 5 }).catch(() => []);
+    return Response.json({ ok: true, ...result, recovered }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("[forwarding] retry cron failed:", e);
     return Response.json({ ok: false }, { status: 500 });
