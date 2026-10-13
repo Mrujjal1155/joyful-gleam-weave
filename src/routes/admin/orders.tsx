@@ -117,6 +117,29 @@ function OrdersPage() {
   const [confirmOrder, setConfirmOrder] = useState<OrderRow | null>(null);
 
   const rows = data ?? [];
+  // Successful (paid/completed) orders per customer email → 1x, 2x, 3x…
+  const orderCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const r of rows) {
+      const e = s(r, "customer_email").trim().toLowerCase();
+      const st = s(r, "status");
+      if (!e || (st !== "paid" && st !== "completed")) continue;
+      m.set(e, (m.get(e) ?? 0) + 1);
+    }
+    return m;
+  }, [rows]);
+  const repeatBadge = (r: OrderRow) => {
+    const n = orderCounts.get(s(r, "customer_email").trim().toLowerCase()) ?? 0;
+    if (!n) return null;
+    return (
+      <span
+        title={n > 1 ? "Repeat customer" : "First order"}
+        className={`ml-1.5 inline-flex rounded-full px-1.5 py-0.5 align-middle text-[10px] font-bold ${n > 1 ? "bg-primary/15 text-primary" : "bg-secondary text-muted-foreground"}`}
+      >
+        {n}x
+      </span>
+    );
+  };
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     if (!term) return rows;
