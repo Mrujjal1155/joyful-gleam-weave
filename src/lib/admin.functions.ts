@@ -704,10 +704,25 @@ export const getAdminOverview = createServerFn({ method: "GET" })
     const totalProducts = (apiOut.products ?? []).length;
     const hidden = hiddenCount.count ?? 0;
 
+    // "Today" follows Bangladesh time (UTC+6) so the counter resets at Dhaka midnight.
+    const DHAKA_OFFSET = 6 * 3600_000;
+    const todayStart = new Date(Math.floor((Date.now() + DHAKA_OFFSET) / 86_400_000) * 86_400_000 - DHAKA_OFFSET);
+    const todayRows = rows.filter((r) => new Date(String(r.created_at)) >= todayStart);
+    const todayRevenue = todayRows.filter((r) => paid(r.status)).reduce((s, r) => s + Number(r.total ?? 0), 0);
+    const { data: marginRow } = await db
+      .from("bot_settings")
+      .select("value")
+      .eq("key", "pricing_margin_percent")
+      .maybeSingle();
+    const marginPercent = Number(marginRow?.value ?? 50) || 0;
+    const todayProfit = todayRevenue - todayRevenue / (1 + marginPercent / 100);
+
     return {
       revenue,
       totalOrders: rows.length,
-      ordersToday: rows.filter((r) => new Date(String(r.created_at)) >= since).length,
+      ordersToday: todayRows.length,
+      todayRevenue,
+      todayProfit,
       pending: rows.filter((r) => r.status === "pending").length,
       completed: rows.filter((r) => r.status === "completed").length,
       failed: rows.filter((r) => r.status === "failed" || r.status === "cancelled").length,

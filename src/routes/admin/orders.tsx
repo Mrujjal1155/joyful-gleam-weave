@@ -117,6 +117,29 @@ function OrdersPage() {
   const [confirmOrder, setConfirmOrder] = useState<OrderRow | null>(null);
 
   const rows = data ?? [];
+  // Successful (paid/completed) orders per customer email → 1x, 2x, 3x…
+  const orderCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const r of rows) {
+      const e = s(r, "customer_email").trim().toLowerCase();
+      const st = s(r, "status");
+      if (!e || (st !== "paid" && st !== "completed")) continue;
+      m.set(e, (m.get(e) ?? 0) + 1);
+    }
+    return m;
+  }, [rows]);
+  const repeatBadge = (r: OrderRow) => {
+    const n = orderCounts.get(s(r, "customer_email").trim().toLowerCase()) ?? 0;
+    if (!n) return null;
+    return (
+      <span
+        title={n > 1 ? "Repeat customer" : "First order"}
+        className={`ml-1.5 inline-flex rounded-full px-1.5 py-0.5 align-middle text-[10px] font-bold ${n > 1 ? "bg-primary/15 text-primary" : "bg-secondary text-muted-foreground"}`}
+      >
+        {n}x
+      </span>
+    );
+  };
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     if (!term) return rows;
@@ -168,7 +191,7 @@ function OrdersPage() {
                     <p className="truncate font-mono text-xs font-semibold">{s(r, "order_no")}</p>
                     <p className="text-[11px] text-muted-foreground">{fmtTime(s(r, "created_at"))}</p>
                     <p className="mt-1 break-words text-sm font-medium">{s(r, "product_name")} ×{s(r, "quantity") || 1}</p>
-                    <p className="mt-1 break-all text-xs text-muted-foreground">{s(r, "customer_email") || "—"}</p>
+                    <p className="mt-1 break-all text-xs text-muted-foreground">{s(r, "customer_email") || "—"}{repeatBadge(r)}</p>
                     <WhatsAppContact phone={r.customer_phone} className="mt-1" />
                   </div>
                   <span className={`shrink-0 rounded-full px-2 py-1 text-xs capitalize ${statusBadgeClass(displayStatus(r))}`}>
@@ -213,7 +236,7 @@ function OrdersPage() {
                       <span className="text-xs text-muted-foreground">×{s(r, "quantity") || 1}</span>
                     </td>
                     <td className="py-2.5 pr-3 text-xs">
-                      <span className="block">{s(r, "customer_email") || "—"}</span>
+                      <span className="block">{s(r, "customer_email") || "—"}{repeatBadge(r)}</span>
                       <WhatsAppContact phone={r.customer_phone} className="mt-0.5" />
                     </td>
                     <td className="py-2.5 pr-3 tabular-nums">{money(r.total)}</td>

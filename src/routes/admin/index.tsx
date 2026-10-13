@@ -62,7 +62,8 @@ function OverviewPage() {
   const stats = [
     { label: "Revenue", value: money(data?.revenue), icon: DollarSign, hint: "Paid & completed orders", tone: "bg-success/15 text-success" },
     { label: "Total orders", value: data?.totalOrders ?? 0, icon: ReceiptText, hint: "All time", tone: "bg-primary/15 text-primary" },
-    { label: "Orders today", value: data?.ordersToday ?? 0, icon: ShoppingBag, hint: "Since midnight", tone: "bg-primary/15 text-primary" },
+    { label: "Orders today", value: data?.ordersToday ?? 0, icon: ShoppingBag, hint: "Since midnight (BD time)", tone: "bg-primary/15 text-primary" },
+    { label: "Today profit", value: money(data?.todayProfit), icon: TrendingUp, hint: `From ${money(data?.todayRevenue)} paid today`, tone: "bg-success/15 text-success" },
     { label: "Pending payments", value: data?.pending ?? 0, icon: TrendingUp, hint: "Awaiting confirmation", tone: "bg-warning/15 text-warning" },
     { label: "Completed", value: data?.completed ?? 0, icon: CheckCircle2, hint: "Delivered orders", tone: "bg-success/15 text-success" },
     { label: "Total products", value: data?.products ?? 0, icon: Boxes, hint: "From supplier API", tone: "bg-primary/15 text-primary" },
