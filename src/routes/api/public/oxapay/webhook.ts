@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { keepAlive } from "@/lib/background.server";
 
 const schema = z.object({ track_id: z.coerce.string().regex(/^[A-Za-z0-9_-]{1,64}$/), status: z.string().optional() }).passthrough();
 
@@ -16,6 +15,7 @@ async function receive(request: Request) {
   const cfg = oxapayConfig(await loadPaymentSettings());
   if (!(await verifyOxaHmac(cfg, raw, request.headers.get("hmac")))) return new Response("Invalid signature", { status: 401 });
   if ((parsed.data.status ?? "").toLowerCase() === "paid") {
+    const { keepAlive } = await import("@/lib/background.server");
     const { settleOxapay } = await import("@/lib/payments/oxapay-settle.server");
     // Settlement re-checks the payment with OxaPay before marking anything paid.
     await keepAlive(settleOxapay(parsed.data.track_id).catch(() => ({ ok: false })));

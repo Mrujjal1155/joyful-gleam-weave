@@ -108,6 +108,7 @@ const ADMIN_EDITABLE_SETTING_KEYS = new Set([
   "paykori_api_key",
   "paykori_base",
   "zinipay_enabled",
+  "oxapay_enabled",
   "eps_username",
   "eps_password",
   "eps_hash_key",
@@ -1405,6 +1406,28 @@ export const testZinipayConnection = createServerFn({ method: "POST" })
     const { zinipayConfig, testZinipay } = await import("@/lib/zinipay.server");
     const cfg = zinipayConfig(await loadPaymentSettings());
     return { ...await testZinipay(cfg), enabled: cfg.enabled, testMode: cfg.apiKey.startsWith('sandbox_test_'), keyHint: cfg.apiKey ? `••••${cfg.apiKey.slice(-4)}` : '' };
+  });
+
+export const testOxapayConnection = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.userId, context.claims);
+    const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
+    const { oxapayConfig, testOxapay } = await import("@/lib/oxapay.server");
+    const cfg = oxapayConfig(await loadPaymentSettings());
+    return { ...await testOxapay(cfg), enabled: cfg.enabled, keyHint: cfg.apiKey ? `••••${cfg.apiKey.slice(-4)}` : "" };
+  });
+
+/** Write-only: admins save the OxaPay merchant key; it is never returned to the browser. */
+export const saveOxapayApiKey = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ apiKey: z.string().trim().min(8).max(200).regex(/^[A-Za-z0-9_\-.]+$/, "Invalid API key format") }).parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.userId, context.claims);
+    const db = await admin();
+    const { error } = await db.from("payment_credentials" as never).upsert({ name: "oxapay_api_key", value: data.apiKey, updated_at: new Date().toISOString() } as never, { onConflict: "name" });
+    if (error) throw new Error("Could not save the API key. Please try again.");
+    return { ok: true };
   });
 
 /** Write-only: admins save the ZiniPay key; it is never returned to the browser. */

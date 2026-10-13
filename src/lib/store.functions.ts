@@ -276,6 +276,7 @@ export const getStorePayInfo = createServerFn({ method: "GET" }).handler(async (
     eps_enabled: await epsReady(),
     paykori_enabled: await paykoriReady(),
     zinipay_enabled: await zinipayReady(),
+    oxapay_enabled: await oxapayReady(),
   };
 });
 
@@ -298,6 +299,14 @@ async function zinipayReady(): Promise<boolean> {
     const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
     const { zinipayConfig } = await import("@/lib/zinipay.server");
     return zinipayConfig(await loadPaymentSettings()).enabled;
+  } catch { return false; }
+}
+
+async function oxapayReady(): Promise<boolean> {
+  try {
+    const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
+    const { oxapayConfig } = await import("@/lib/oxapay.server");
+    return oxapayConfig(await loadPaymentSettings()).enabled;
   } catch { return false; }
 }
 
@@ -605,6 +614,29 @@ export const startZinipayCheckout = createServerFn({ method: "POST" })
     }
     const { data: saved, error } = await supabaseAdmin.from('orders').update({ txid: `ZPI-${created.invoiceId}`, notes: `ZINI_BDT:${amount.toFixed(2)}${data.whatsapp ? ` | WhatsApp: ${data.whatsapp}` : ''}` }).eq('order_no', orderNo).eq('status', 'pending').select('id');
     if (error || !saved?.length) return { ok: false as const, error: 'Could not save the invoice. Do not pay; please try again.', url: null, order_no: orderNo };
+    return { ok: true as const, error: null, url: created.url, order_no: orderNo };
+  });
+
+export const startOxapayCheckout = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => orderInput.parse(input))
+  .handler(async ({ data }) => {
+    const { oxapayConfig, createOxaInvoice } = await import("@/lib/oxapay.server");
+    const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
+    const cfg = oxapayConfig(await loadPaymentSettings());
+    if (!cfg.enabled) return { ok: false as const, error: "OxaPay checkout is not enabled yet.", url: null, order_no: null };
+    const { orderNo, total, product, supabaseAdmin } = await priceAndCreateOrder({ ...data, payment_method: "oxapay", txid: `OXO-${crypto.randomUUID()}` });
+    const { siteBaseUrl } = await import("@/lib/email/resend.server");
+    const base = siteBaseUrl();
+    const query = new URLSearchParams({ order: orderNo, email: data.customer_email });
+    const amountUsd = Math.round(total * 100) / 100;
+    const created = await createOxaInvoice(cfg, { amountUsd, email: data.customer_email, orderNo, description: `${orderNo} — ${product.name}`,
+      returnUrl: `${base}/api/public/oxapay/return?${query}`, callbackUrl: `${base}/api/public/oxapay/webhook` });
+    if (!created.ok) {
+      await supabaseAdmin.from("orders").update({ notes: created.error, status: "failed" }).eq("order_no", orderNo);
+      return { ok: false as const, error: created.error, url: null, order_no: orderNo };
+    }
+    const { data: saved, error } = await supabaseAdmin.from("orders").update({ txid: `OXA-${created.trackId}`, notes: `OXA_USD:${amountUsd.toFixed(2)}${data.whatsapp ? ` | WhatsApp: ${data.whatsapp}` : ""}` }).eq("order_no", orderNo).eq("status", "pending").select("id");
+    if (error || !saved?.length) return { ok: false as const, error: "Could not save the invoice. Do not pay; please try again.", url: null, order_no: orderNo };
     return { ok: true as const, error: null, url: created.url, order_no: orderNo };
   });
 

@@ -26,6 +26,7 @@ const KEYS = [
   "paykori_api_key",
   "paykori_base",
   "zinipay_enabled",
+  "oxapay_enabled",
 ];
 
 export async function loadPaymentSettings(): Promise<PaymentSettings> {
@@ -42,9 +43,8 @@ export async function loadPaymentSettings(): Promise<PaymentSettings> {
   // Gateway keys saved by admins live in the locked payment_credentials table.
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data } = await supabaseAdmin.from("payment_credentials" as never).select("name,value").eq("name", "zinipay_api_key").maybeSingle();
-    const row = data as { value?: string } | null;
-    if (row?.value) out["__zinipay_api_key"] = row.value;
+    const { data } = await supabaseAdmin.from("payment_credentials" as never).select("name,value").in("name", ["zinipay_api_key", "oxapay_api_key"]);
+    for (const row of (data ?? []) as { name: string; value?: string }[]) if (row.value) out[`__${row.name}`] = row.value;
   } catch (e) {
     console.error("[payments] credential load failed:", e);
   }
