@@ -20,6 +20,7 @@ import { broadcastSiteUpdate } from "@/lib/site-refresh";
 import { AdminSecurityCard } from "@/components/AdminSecurityCard";
 import { PaykoriTestCard } from "@/components/PaykoriTestCard";
 import { ZinipayTestCard } from "@/components/ZinipayTestCard";
+import { OxapayTestCard } from "@/components/OxapayTestCard";
 
 export const Route = createFileRoute("/admin/settings")({
   head: () => ({
@@ -50,7 +51,7 @@ type SectionDef = {
   description: string;
   icon: typeof Mail;
   fields: FieldDef[];
-  extra?: "currency" | "binance" | "email-templates" | "qorix" | "admin-security" | "paykori" | "zinipay";
+  extra?: "currency" | "binance" | "email-templates" | "qorix" | "admin-security" | "paykori" | "zinipay" | "oxapay";
   extraPosition?: "before" | "after";
 };
 
@@ -156,6 +157,14 @@ const SECTIONS: SectionDef[] = [
     extra: "zinipay",
   },
   {
+    id: "oxapay",
+    title: "OxaPay — Crypto (USDT, BTC, TRX…)",
+    description: "Hosted crypto checkout priced in USD, verified with OxaPay before delivery. Off until you enable it.",
+    icon: Wallet,
+    fields: [{ key: "oxapay_enabled", label: "Enable OxaPay checkout", type: "switch" }],
+    extra: "oxapay",
+  },
+  {
     id: "admin-security",
     title: "Admin security",
     description: "Two-factor sign-in and IP restrictions for the admin console.",
@@ -243,6 +252,7 @@ function SettingsPage() {
     if (kind === "email-templates") return <EmailTemplatesCard />;
     if (kind === "paykori") return <PaykoriTestCard nonce={testNonce} />;
     if (kind === "zinipay") return <ZinipayTestCard nonce={testNonce} />;
+    if (kind === "oxapay") return <OxapayTestCard nonce={testNonce} />;
     if (kind === "admin-security") return <AdminSecurityCard values={values} set={set} />;
     return null;
   }
