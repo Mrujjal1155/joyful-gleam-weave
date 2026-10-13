@@ -26,6 +26,7 @@ import {
   startEpsCheckout,
   startPaykoriCheckout,
   startZinipayCheckout,
+  startOxapayCheckout,
 } from "@/lib/store.functions";
 import { StoreShell, priceTag } from "@/components/StoreShell";
 import { WizardCheckout } from "@/components/WizardCheckout";
@@ -84,6 +85,7 @@ const METHODS = [
   { id: "eps", label: "Card / bKash / Nagad / Rocket", key: "eps_enabled", icon: Wallet, hint: "EPS secure gateway" },
   { id: "paykori", label: "bKash / Nagad (Pay Kori)", key: "paykori_enabled", icon: Wallet, hint: "Pay Kori secure gateway" },
   { id: "zinipay", label: "bKash / Nagad (ZiniPay)", key: "zinipay_enabled", icon: Wallet, hint: "ZiniPay secure gateway" },
+  { id: "oxapay", label: "Crypto (OxaPay)", key: "oxapay_enabled", icon: Wallet, hint: "USDT, BTC, TRX & more — OxaPay" },
 ] as const;
 
 function CheckoutPage() {
@@ -96,6 +98,7 @@ function CheckoutPage() {
   const startEpsFn = useServerFn(startEpsCheckout);
   const startPaykori = useServerFn(startPaykoriCheckout);
   const startZinipay = useServerFn(startZinipayCheckout);
+  const startOxapay = useServerFn(startOxapayCheckout);
   const verifyCoupon = useServerFn(checkCoupon);
   const { money, usd, currency } = usePrefs();
 
@@ -145,7 +148,7 @@ function CheckoutPage() {
   const discount = bulkOff > 0 ? bulkOff : applied ? Math.min(applied.discount, subtotal) : 0;
   const total = Math.round((subtotal - discount) * 100) / 100;
   const methodKey = METHODS.find((m) => m.id === method)?.key ?? "binance_pay_id";
-  const isEps = method === "eps" || method === "paykori" || method === "zinipay";
+  const isEps = method === "eps" || method === "paykori" || method === "zinipay" || method === "oxapay";
   const address = isEps ? "" : String(pay?.[methodKey as keyof typeof pay] ?? "");
 
   // Field-level validation, shown once the customer tries to move on.
@@ -178,6 +181,7 @@ function CheckoutPage() {
     if (m.id === "eps") return pay.eps_enabled;
     if (m.id === "paykori") return pay.paykori_enabled;
     if (m.id === "zinipay") return pay.zinipay_enabled;
+        if (m.id === "oxapay") return pay.oxapay_enabled;
     return pay.crypto_enabled;
   });
 
@@ -264,7 +268,7 @@ function CheckoutPage() {
   const epsMut = useMutation({
     mutationFn: async (): Promise<{ ok: boolean; error: string | null; url: string | null; order_no: string | null }> => {
       if (stockError) throw new Error(stockError);
-      return (method === "zinipay" ? startZinipay : method === "paykori" ? startPaykori : startEpsFn)({
+      return (method === "oxapay" ? startOxapay : method === "zinipay" ? startZinipay : method === "paykori" ? startPaykori : startEpsFn)({
         data: {
           product_id: id,
           quantity: qty,
