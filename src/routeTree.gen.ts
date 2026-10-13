@@ -56,6 +56,8 @@ import { Route as ApiPublicEpsForwardReturnRouteImport } from './routes/api/publ
 import { Route as ApiPublicEpsIpnRouteImport } from './routes/api/public/eps/ipn'
 import { Route as ApiPublicEpsReturnRouteImport } from './routes/api/public/eps/return'
 import { Route as ApiPublicForwardingRetryRouteImport } from './routes/api/public/forwarding/retry'
+import { Route as ApiPublicOxapayReturnRouteImport } from './routes/api/public/oxapay/return'
+import { Route as ApiPublicOxapayWebhookRouteImport } from './routes/api/public/oxapay/webhook'
 import { Route as ApiPublicPaykoriReturnRouteImport } from './routes/api/public/paykori/return'
 import { Route as ApiPublicPaykoriWebhookRouteImport } from './routes/api/public/paykori/webhook'
 import { Route as ApiPublicPaymentForwardRouteImport } from './routes/api/public/payment/forward'
@@ -301,6 +303,16 @@ const ApiPublicForwardingRetryRoute =
     path: '/api/public/forwarding/retry',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicOxapayReturnRoute = ApiPublicOxapayReturnRouteImport.update({
+  id: '/api/public/oxapay/return',
+  path: '/api/public/oxapay/return',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOxapayWebhookRoute = ApiPublicOxapayWebhookRouteImport.update({
+  id: '/api/public/oxapay/webhook',
+  path: '/api/public/oxapay/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaykoriReturnRoute = ApiPublicPaykoriReturnRouteImport.update({
   id: '/api/public/paykori/return',
   path: '/api/public/paykori/return',
@@ -375,6 +387,8 @@ export interface FileRoutesByFullPath {
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
   '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
   '/api/public/forwarding/retry': typeof ApiPublicForwardingRetryRoute
+  '/api/public/oxapay/return': typeof ApiPublicOxapayReturnRoute
+  '/api/public/oxapay/webhook': typeof ApiPublicOxapayWebhookRoute
   '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
   '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
   '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
@@ -428,6 +442,8 @@ export interface FileRoutesByTo {
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
   '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
   '/api/public/forwarding/retry': typeof ApiPublicForwardingRetryRoute
+  '/api/public/oxapay/return': typeof ApiPublicOxapayReturnRoute
+  '/api/public/oxapay/webhook': typeof ApiPublicOxapayWebhookRoute
   '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
   '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
   '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
@@ -483,6 +499,8 @@ export interface FileRoutesById {
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
   '/api/public/eps/return': typeof ApiPublicEpsReturnRoute
   '/api/public/forwarding/retry': typeof ApiPublicForwardingRetryRoute
+  '/api/public/oxapay/return': typeof ApiPublicOxapayReturnRoute
+  '/api/public/oxapay/webhook': typeof ApiPublicOxapayWebhookRoute
   '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
   '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
   '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
@@ -539,6 +557,8 @@ export interface FileRouteTypes {
     | '/api/public/eps/ipn'
     | '/api/public/eps/return'
     | '/api/public/forwarding/retry'
+    | '/api/public/oxapay/return'
+    | '/api/public/oxapay/webhook'
     | '/api/public/paykori/return'
     | '/api/public/paykori/webhook'
     | '/api/public/payment/forward'
@@ -592,6 +612,8 @@ export interface FileRouteTypes {
     | '/api/public/eps/ipn'
     | '/api/public/eps/return'
     | '/api/public/forwarding/retry'
+    | '/api/public/oxapay/return'
+    | '/api/public/oxapay/webhook'
     | '/api/public/paykori/return'
     | '/api/public/paykori/webhook'
     | '/api/public/payment/forward'
@@ -646,6 +668,8 @@ export interface FileRouteTypes {
     | '/api/public/eps/ipn'
     | '/api/public/eps/return'
     | '/api/public/forwarding/retry'
+    | '/api/public/oxapay/return'
+    | '/api/public/oxapay/webhook'
     | '/api/public/paykori/return'
     | '/api/public/paykori/webhook'
     | '/api/public/payment/forward'
@@ -683,6 +707,8 @@ export interface RootRouteChildren {
   ApiPublicEpsIpnRoute: typeof ApiPublicEpsIpnRoute
   ApiPublicEpsReturnRoute: typeof ApiPublicEpsReturnRoute
   ApiPublicForwardingRetryRoute: typeof ApiPublicForwardingRetryRoute
+  ApiPublicOxapayReturnRoute: typeof ApiPublicOxapayReturnRoute
+  ApiPublicOxapayWebhookRoute: typeof ApiPublicOxapayWebhookRoute
   ApiPublicPaykoriReturnRoute: typeof ApiPublicPaykoriReturnRoute
   ApiPublicPaykoriWebhookRoute: typeof ApiPublicPaykoriWebhookRoute
   ApiPublicPaymentForwardRoute: typeof ApiPublicPaymentForwardRoute
@@ -1021,6 +1047,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicForwardingRetryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/oxapay/return': {
+      id: '/api/public/oxapay/return'
+      path: '/api/public/oxapay/return'
+      fullPath: '/api/public/oxapay/return'
+      preLoaderRoute: typeof ApiPublicOxapayReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/oxapay/webhook': {
+      id: '/api/public/oxapay/webhook'
+      path: '/api/public/oxapay/webhook'
+      fullPath: '/api/public/oxapay/webhook'
+      preLoaderRoute: typeof ApiPublicOxapayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/paykori/return': {
       id: '/api/public/paykori/return'
       path: '/api/public/paykori/return'
@@ -1135,6 +1175,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicEpsIpnRoute: ApiPublicEpsIpnRoute,
   ApiPublicEpsReturnRoute: ApiPublicEpsReturnRoute,
   ApiPublicForwardingRetryRoute: ApiPublicForwardingRetryRoute,
+  ApiPublicOxapayReturnRoute: ApiPublicOxapayReturnRoute,
+  ApiPublicOxapayWebhookRoute: ApiPublicOxapayWebhookRoute,
   ApiPublicPaykoriReturnRoute: ApiPublicPaykoriReturnRoute,
   ApiPublicPaykoriWebhookRoute: ApiPublicPaykoriWebhookRoute,
   ApiPublicPaymentForwardRoute: ApiPublicPaymentForwardRoute,
