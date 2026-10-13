@@ -46,6 +46,13 @@ export function CryptoMethodLogo({ id }: { id: string }) {
       </span>
     );
   }
+  if (id === "oxapay") {
+    return (
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border bg-primary/10 text-sm font-black text-primary">
+        OX
+      </span>
+    );
+  }
   const badge = id === "usdt_bep20" ? "bep" : "trc";
   return (
     <span className="relative h-12 w-12 shrink-0">
