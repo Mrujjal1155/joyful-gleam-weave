@@ -191,7 +191,7 @@ function OrdersPage() {
                     <p className="truncate font-mono text-xs font-semibold">{s(r, "order_no")}</p>
                     <p className="text-[11px] text-muted-foreground">{fmtTime(s(r, "created_at"))}</p>
                     <p className="mt-1 break-words text-sm font-medium">{s(r, "product_name")} ×{s(r, "quantity") || 1}</p>
-                    <p className="mt-1 break-all text-xs text-muted-foreground">{s(r, "customer_email") || "—"}</p>
+                    <p className="mt-1 break-all text-xs text-muted-foreground">{s(r, "customer_email") || "—"}{repeatBadge(r)}</p>
                     <WhatsAppContact phone={r.customer_phone} className="mt-1" />
                   </div>
                   <span className={`shrink-0 rounded-full px-2 py-1 text-xs capitalize ${statusBadgeClass(displayStatus(r))}`}>
@@ -236,7 +236,7 @@ function OrdersPage() {
                       <span className="text-xs text-muted-foreground">×{s(r, "quantity") || 1}</span>
                     </td>
                     <td className="py-2.5 pr-3 text-xs">
-                      <span className="block">{s(r, "customer_email") || "—"}</span>
+                      <span className="block">{s(r, "customer_email") || "—"}{repeatBadge(r)}</span>
                       <WhatsAppContact phone={r.customer_phone} className="mt-0.5" />
                     </td>
                     <td className="py-2.5 pr-3 tabular-nums">{money(r.total)}</td>
