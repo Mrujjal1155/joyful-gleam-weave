@@ -1,3 +1,5 @@
+import oxapayOfficialIcon from "@/assets/oxapay-official-icon.png.asset.json";
+
 /* Official-style brand marks for crypto payment methods (brand colors are part of the logos). */
 
 function BinanceMark({ className = "" }: { className?: string }) {
@@ -48,9 +50,14 @@ export function CryptoMethodLogo({ id }: { id: string }) {
   }
   if (id === "oxapay") {
     return (
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border bg-primary/10 text-sm font-black text-primary">
-        OX
-      </span>
+      <img
+        src={oxapayOfficialIcon.url}
+        alt="OxaPay logo"
+        width={48}
+        height={48}
+        decoding="async"
+        className="h-12 w-12 shrink-0 object-contain"
+      />
     );
   }
   const badge = id === "usdt_bep20" ? "bep" : "trc";
