@@ -14,7 +14,7 @@ async function call(cfg: OxaConfig, method: "GET" | "POST", path: string, body?:
     const res = await fetch(`${API}${path}`, {
       method,
       headers: { "Content-Type": "application/json", merchant_api_key: cfg.apiKey },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? null : JSON.stringify(body),
       signal: AbortSignal.timeout(20000),
       redirect: "manual",
     });
@@ -49,10 +49,10 @@ export async function createOxaInvoice(cfg: OxaConfig, input: { amountUsd: numbe
   });
   const parsed = createSchema.safeParse(r.json);
   if (!r.ok || !parsed.success) return { ok: false as const, error: "OxaPay could not create the invoice. Check the merchant API key." };
-  const url = new URL(parsed.data.payment_url);
+  const url = new URL(parsed.data.data.payment_url);
   if (!/(^|\.)oxapay\.com$/i.test(url.hostname)) return { ok: false as const, error: "OxaPay returned an invalid payment link." };
   url.protocol = "https:";
-  return { ok: true as const, url: url.href, trackId: parsed.data.track_id };
+  return { ok: true as const, url: url.href, trackId: parsed.data.data.track_id };
 }
 
 const infoSchema = z.object({
