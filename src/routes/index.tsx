@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronDown, ChevronUp, Sparkles } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { listStorefront } from "@/lib/store.functions";
 import { StoreShell } from "@/components/StoreShell";
@@ -160,6 +160,90 @@ function CategorySection({
           </button>
         )}
       </div>
+    </section>
+  );
+}
+
+const PAGE_SIZE = 12;
+
+function FeaturedSection({ products }: { products: StoreProduct[] }) {
+  const t = useT();
+  const [page, setPage] = useState(1);
+  const pages = Math.max(1, Math.ceil(products.length / PAGE_SIZE));
+  const current = Math.min(page, pages);
+  const shown = products.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+
+  const go = (p: number) => {
+    setPage(p);
+    document.getElementById("featured-products")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  // Compact page list: 1 … 4 5 6 … 10
+  const nums: (number | "…")[] = [];
+  for (let i = 1; i <= pages; i++) {
+    if (i === 1 || i === pages || Math.abs(i - current) <= 1) nums.push(i);
+    else if (nums[nums.length - 1] !== "…") nums.push("…");
+  }
+
+  return (
+    <section id="featured-products" className="mx-auto max-w-7xl scroll-mt-24 px-4 pb-20">
+      <div className="mb-6 flex items-center gap-3">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
+          <Sparkles className="h-4 w-4" />
+        </span>
+        <h2 className="text-xl font-bold tracking-tight">{t("Featured Products")}</h2>
+        <span className="h-px flex-1 bg-border" />
+        <Link to="/store" className="text-sm text-primary hover:underline">
+          {t("View All →")}
+        </Link>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {shown.map((p) => (
+          <ProductCard key={p.id} product={p} />
+        ))}
+      </div>
+
+      {pages > 1 && (
+        <nav aria-label="Pagination" className="mt-8 flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            disabled={current === 1}
+            onClick={() => go(current - 1)}
+            aria-label={t("Previous")}
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-card text-foreground transition-colors hover:border-primary/60 disabled:opacity-40"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          {nums.map((n, i) =>
+            n === "…" ? (
+              <span key={`e${i}`} className="px-1 text-muted-foreground">…</span>
+            ) : (
+              <button
+                key={n}
+                type="button"
+                onClick={() => go(n)}
+                aria-current={n === current ? "page" : undefined}
+                className={`h-11 min-w-11 rounded-xl border px-3 text-sm font-semibold transition-colors ${
+                  n === current
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card text-foreground hover:border-primary/60"
+                }`}
+              >
+                {n}
+              </button>
+            ),
+          )}
+          <button
+            type="button"
+            disabled={current === pages}
+            onClick={() => go(current + 1)}
+            aria-label={t("Next")}
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-card text-foreground transition-colors hover:border-primary/60 disabled:opacity-40"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </nav>
+      )}
     </section>
   );
 }
