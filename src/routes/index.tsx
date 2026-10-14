@@ -77,25 +77,7 @@ function Landing() {
       )}
 
       {/* Featured */}
-      {products.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pb-20">
-          <div className="mb-6 flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
-              <Sparkles className="h-4 w-4" />
-            </span>
-            <h2 className="text-xl font-bold tracking-tight">{t("Featured Products")}</h2>
-            <span className="h-px flex-1 bg-border" />
-            <Link to="/store" className="text-sm text-primary hover:underline">
-              {t("View All →")}
-            </Link>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {products.slice(0, 12).map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </section>
-      )}
+      {products.length > 0 && <FeaturedSection products={products} />}
     </StoreShell>
   );
 }
