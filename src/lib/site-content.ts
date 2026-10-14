@@ -51,7 +51,7 @@ export const SITE_DEFAULTS: Record<string, string> = {
   site_show_scrolltop: "1",
 
   // Meta Pixel (Facebook / Meta ads conversion tracking)
-  site_meta_pixel_id: "1065004595608550", // leave empty to disable
+  site_meta_pixel_id: "1917667196281617", // leave empty to disable
 
   // ── Maintenance mode ──────────────────────────────────────────────
   site_maintenance: "0", // "1" = storefront closed, maintenance screen shown
