@@ -213,6 +213,9 @@ export const listStorefront = createServerFn({ method: "GET" }).handler(async ()
   const fresh = await registerNewProducts((out.products ?? []).map((p) => p.id), new Set(layer.overrides.keys()));
   const mapped = (out.products ?? [])
     .filter((p) => !fresh.has(p.id) && !layer.overrides.get(p.id)?.hidden)
+    // Supplier stock-outs are hidden automatically and reappear on restock
+    // (stock is re-read live on every request).
+    .filter((p) => p.in_stock !== false && !(typeof p.stock === "number" && p.stock <= 0))
     .map((p) => applyOverride(mapProduct(p, layer.margin), layer, layer.overrides.get(p.id)))
     .sort(byAdminOrder);
   const products = applyAssignments(mapped, categories.map((c) => c.id), assigned);
