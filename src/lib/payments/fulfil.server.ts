@@ -223,3 +223,80 @@ export async function recoverStuckPaidOrders(opts: { orderNo?: string; limit?: n
   }
   return results;
 }
+
+/**
+ * Pulls the supplier's current copy of an order and mirrors it locally.
+ * Picks up items the supplier delivered later or changed manually. Never places
+ * a new supplier order. Emails the customer only when items arrive for the
+ * first time or change.
+ */
+export async function syncSupplierOrder(orderNo: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: row } = await supabaseAdmin.from("orders").select("*").eq("order_no", orderNo).maybeSingle();
+  if (!row) return { ok: false as const, changed: false, status: "missing", error: "Order not found" };
+  if (row.status !== "paid" && row.status !== "completed") {
+    return { ok: false as const, changed: false, status: String(row.status), error: "Order is not paid" };
+  }
+  const found = await getQorixOrder({ id: row.qorix_order_id, external_ref: row.external_ref || `shop-${orderNo}` });
+  if (!found.ok || !found.order) {
+    return { ok: false as const, changed: false, status: String(row.status), error: found.error ?? "Supplier order not found" };
+  }
+  const sup = found.order;
+  if (!supplierDelivered(sup)) {
+    await supabaseAdmin
+      .from("orders")
+      .update({ qorix_order_id: String(sup.id ?? ""), ...(row.status === "paid" ? { fulfil_status: "awaiting_supplier" } : {}) })
+      .eq("order_no", orderNo);
+    return { ok: false as const, changed: false, status: String(row.status), error: `Supplier status: ${sup.status || "pending"} (no items yet)` };
+  }
+  const items = (sup.items ?? []).map((i) => String(i));
+  const before = JSON.stringify(row.delivered_content ?? null);
+  const changed = before !== JSON.stringify(items);
+  await supabaseAdmin
+    .from("orders")
+    .update({
+      status: "completed",
+      fulfil_status: "completed",
+      qorix_order_id: String(sup.id ?? ""),
+      delivered_content: items,
+      paid_at: row.paid_at ?? new Date().toISOString(),
+    })
+    .eq("order_no", orderNo);
+  if (changed && row.customer_email) {
+    await sendDeliveredEmail({
+      orderNo,
+      productId: String(row.product_id ?? ""),
+      unitPrice: Number(row.unit_price ?? 0),
+      discount: Number(row.discount ?? 0),
+      couponCode: row.coupon_code ?? "",
+      placedAt: row.created_at ?? "",
+      productName: String(row.product_name ?? ""),
+      quantity: Number(row.quantity ?? 1),
+      total: Number(row.total ?? 0),
+      customerName: row.customer_name ?? "",
+      customerEmail: row.customer_email ?? "",
+      paymentMethod: row.payment_method ?? "",
+      txid: row.txid ?? "",
+      delivery: items.join("\n"),
+    }).catch(() => null);
+  }
+  return { ok: true as const, changed, status: "completed", error: null };
+}
+
+/** Cron: orders the supplier accepted but had not delivered yet. */
+export async function syncAwaitingSupplierOrders(limit = 5) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data } = await supabaseAdmin
+    .from("orders")
+    .select("order_no")
+    .eq("status", "paid")
+    .eq("fulfil_status", "awaiting_supplier")
+    .order("paid_at", { ascending: true })
+    .limit(limit);
+  const out: { order_no: string; status: string }[] = [];
+  for (const r of data ?? []) {
+    const s = await syncSupplierOrder(String(r.order_no)).catch(() => null);
+    out.push({ order_no: String(r.order_no), status: s?.status ?? "error" });
+  }
+  return out;
+}
