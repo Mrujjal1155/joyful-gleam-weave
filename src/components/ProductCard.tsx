@@ -104,7 +104,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
 
         <div className="mt-auto flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <Button asChild size="sm" variant="secondary" className="min-w-0 flex-1 rounded-lg">
+            <Button asChild size="sm" variant="secondary" className="w-full rounded-lg sm:min-w-0 sm:flex-1">
               <Link to="/store/$id" params={{ id: product.id }} search={{ buy: false }}>
                 <Eye className="h-4 w-4 shrink-0" /> <span className="truncate">{t("View Details")}</span>
               </Link>
