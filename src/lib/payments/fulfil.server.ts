@@ -9,7 +9,7 @@
  *    one caller (IPN, return page, admin) ever calls the supplier at a time.
  *  - Completed orders return the saved delivery and never call the API again.
  */
-import { placeQorixOrder } from "@/lib/qorix.server";
+import { placeQorixOrder, getQorixOrder, supplierDelivered } from "@/lib/qorix.server";
 import { sendDeliveredEmail } from "@/lib/email/notify.server";
 import { keepAlive } from "@/lib/background.server";
 
@@ -148,6 +148,23 @@ async function fulfilPaidOrderInner(order: OrderRow) {
     return { ok: false as const, status: "paid" as const, error: out.error ?? "Fulfillment failed", items: null };
   }
 
+  const supplierId = String(out.order.id ?? out.order.order_no ?? "");
+  // The supplier accepted the order but has not handed over the items yet
+  // (manual/pending delivery). Never mark it completed with empty content —
+  // keep it waiting so "Sync from supplier" / the cron can pull it later.
+  if (!supplierDelivered(out.order)) {
+    await supabaseAdmin
+      .from("orders")
+      .update({
+        status: "paid",
+        fulfil_status: "awaiting_supplier",
+        paid_at: new Date().toISOString(),
+        qorix_order_id: supplierId,
+      })
+      .eq("order_no", order.order_no);
+    return { ok: false as const, status: "paid" as const, error: `Supplier order is ${out.order.status || "pending"} — waiting for delivery`, items: null };
+  }
+
   const items = out.order.items ?? [];
   await supabaseAdmin
     .from("orders")
@@ -155,7 +172,7 @@ async function fulfilPaidOrderInner(order: OrderRow) {
       status: "completed",
       fulfil_status: "completed",
       paid_at: new Date().toISOString(),
-      qorix_order_id: String(out.order.id ?? out.order.order_no ?? ""),
+      qorix_order_id: supplierId,
       delivered_content: items,
     })
     .eq("order_no", order.order_no);
