@@ -11,6 +11,8 @@ import { HeroAnimation } from "@/components/HeroAnimation";
 import { FeatureButtons } from "@/components/FeatureButtons";
 import { productionUrlFor } from "@/lib/site-url";
 import { useT } from "@/lib/i18n";
+import explainerVideo from "@/assets/lovable-credit-explainer-stream.mp4.asset.json";
+import explainerPoster from "@/assets/lovable-credit-explainer-poster.jpg.asset.json";
 
 
 export const Route = createFileRoute("/")({
@@ -61,6 +63,23 @@ function Landing() {
           <FeatureButtons />
 
         </div>
+      </section>
+
+      <section aria-labelledby="service-video-title" className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
+        <h2 id="service-video-title" className="mb-4 text-xl font-bold sm:text-2xl">
+          {t("Lovable Credit — আমাদের সেবা")}
+        </h2>
+        <video
+          aria-label="Lovable Credit বাংলা পরিচিতি ভিডিও"
+          className="aspect-video w-full rounded-lg border border-border bg-muted object-contain"
+          controls
+          playsInline
+          preload="none"
+          poster={explainerPoster.url}
+        >
+          <source src={explainerVideo.url} type="video/mp4" />
+          <a href={explainerVideo.url}>{t("ভিডিও দেখুন")}</a>
+        </video>
       </section>
 
       {data?.ok === false ? (
