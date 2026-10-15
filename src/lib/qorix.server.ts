@@ -250,3 +250,27 @@ export async function getQorixBalance() {
     currency: String(reseller?.["currency"] ?? out["currency"] ?? out["currency_code"] ?? "USD"),
   };
 }
+
+/** Reads the supplier's current copy of an order (by id, or by our external_ref). */
+export async function getQorixOrder(input: { id?: string | null; external_ref?: string | null }) {
+  if (input.id) {
+    const out = await qorixFetch(`/orders/${encodeURIComponent(input.id)}`, {}, { fresh: true });
+    if (out.ok === true && out["order"]) return { ok: true as const, error: null, order: out["order"] as QorixOrder };
+    if (!input.external_ref) return { ok: false as const, error: (out.error as string) ?? "Supplier order not found", order: null };
+  }
+  if (input.external_ref) {
+    const out = await qorixFetch(`/orders?external_ref=${encodeURIComponent(input.external_ref)}`, {}, { fresh: true });
+    const list = (out["orders"] as QorixOrder[] | undefined) ?? [];
+    const hit = list.find((o) => (o as { external_ref?: string }).external_ref === input.external_ref);
+    if (hit) return { ok: true as const, error: null, order: hit };
+    return { ok: false as const, error: (out.error as string) ?? "Supplier order not found", order: null };
+  }
+  return { ok: false as const, error: "No supplier reference on this order", order: null };
+}
+
+/** True only when the supplier actually finished the order and handed over items. */
+export function supplierDelivered(order: QorixOrder | null | undefined) {
+  if (!order) return false;
+  const items = Array.isArray(order.items) ? order.items.filter((i) => String(i ?? "").trim()) : [];
+  return items.length > 0 && !/pending|processing|waiting|queued|manual/i.test(String(order.status ?? ""));
+}

@@ -573,11 +573,19 @@ export const retryOrderFulfillment = createServerFn({ method: "POST" })
       .eq("order_no", data.order_no)
       .maybeSingle();
     if (!row) throw new Error("Order not found.");
-    if (row.status === "completed") {
+    const hasDelivery = Array.isArray(row.delivered_content)
+      ? row.delivered_content.some((x) => String(x ?? "").trim())
+      : !!String(row.delivered_content ?? "").trim();
+    if (row.status === "completed" && hasDelivery) {
       return { ok: true as const, status: "completed" as const, error: null };
     }
 
-    const { fulfilPaidOrder } = await import("@/lib/payments/fulfil.server");
+    const { fulfilPaidOrder, syncSupplierOrder } = await import("@/lib/payments/fulfil.server");
+    // A supplier order already exists: never place a second one, just pull it.
+    if (row.qorix_order_id || row.fulfil_status === "awaiting_supplier") {
+      const s = await syncSupplierOrder(String(row.order_no));
+      return { ok: s.ok, status: s.ok ? ("completed" as const) : ("paid" as const), error: s.error };
+    }
     const out = await fulfilPaidOrder({
       order_no: String(row.order_no),
       product_id: String(row.product_id),
@@ -595,6 +603,17 @@ export const retryOrderFulfillment = createServerFn({ method: "POST" })
       created_at: row.created_at,
     });
     return { ok: out.ok, status: out.status, error: out.ok ? null : (out.error ?? "Fulfillment failed") };
+  });
+
+/** "Retry order": re-reads the supplier order and copies any new/changed delivery details. */
+export const syncOrderFromSupplier = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ order_no: z.string().min(1) }).parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.userId, context.claims);
+    const { syncSupplierOrder } = await import("@/lib/payments/fulfil.server");
+    const s = await syncSupplierOrder(data.order_no);
+    return { ok: s.ok, changed: s.changed, error: s.error };
   });
 
 /**

@@ -6,6 +6,7 @@ import {
   listAdminOrders,
   updateOrder,
   retryOrderFulfillment,
+  syncOrderFromSupplier,
   manualDeliverOrder,
   type AdminOrder,
 } from "@/lib/admin.functions";
@@ -324,6 +325,22 @@ function OrderDialog({
 }) {
   const patch = useServerFn(updateOrder);
   const retry = useServerFn(retryOrderFulfillment);
+  const syncFn = useServerFn(syncOrderFromSupplier);
+  const [syncing, setSyncing] = useState(false);
+  async function syncOrder() {
+    setSyncing(true);
+    try {
+      const out = await syncFn({ data: { order_no: s(order, "order_no") } });
+      if (out.ok) {
+        toast.success(out.changed ? "Updated details pulled from the supplier" : "Already up to date with the supplier");
+        onSaved();
+      } else toast.error(out.error ?? "Supplier has no delivery for this order yet");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Sync failed");
+    } finally {
+      setSyncing(false);
+    }
+  }
   const deliver = useServerFn(manualDeliverOrder);
   const [status, setStatus] = useState<Status>((s(order, "status") || "pending") as Status);
   const [notes, setNotes] = useState(s(order, "notes"));
@@ -419,16 +436,20 @@ function OrderDialog({
           )}
 
           <div className="space-y-3 rounded-lg border border-border/60 p-3">
-            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
               <div className="min-w-0">
                 <p className="font-medium">Delivery</p>
                 <p className="text-xs text-muted-foreground">
-                  Retry the supplier API, or deliver manually when the API has no balance.
+                  Retry API finishes a pending delivery. Retry order pulls the latest details from the supplier (e.g. after they deliver or change it manually).
                 </p>
               </div>
               <Button className="w-full sm:w-auto" size="sm" variant="outline" disabled={retrying} onClick={() => void retryApi()}>
                 <RefreshCw className={`mr-1.5 size-3.5 ${retrying ? "animate-spin" : ""}`} />
-                {retrying ? "Retrying…" : "Retry API delivery"}
+                {retrying ? "Retrying…" : "Retry API"}
+              </Button>
+              <Button className="w-full sm:w-auto" size="sm" variant="outline" disabled={syncing} onClick={() => void syncOrder()}>
+                <RefreshCw className={`mr-1.5 size-3.5 ${syncing ? "animate-spin" : ""}`} />
+                {syncing ? "Syncing…" : "Retry order"}
               </Button>
             </div>
             <div className="space-y-1.5">
