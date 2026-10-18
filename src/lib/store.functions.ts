@@ -366,10 +366,14 @@ async function resolveCoupon(rawCode: string, productId: string, subtotal: numbe
     return { error: `This coupon needs a minimum order of $${Number(c.min_total).toFixed(2)}.` };
   }
 
-  const discount = couponDiscount(c.discount_type, Number(c.discount_value), subtotal, quantity);
+  const discount = couponDiscount(c.discount_type, Number(c.discount_value), subtotal, quantity, !!c.product_id);
   if (discount <= 0) return { error: "This coupon gives no discount on this order." };
 
-  const label = c.discount_type === "percent" ? `${Number(c.discount_value)}% off` : `$${Number(c.discount_value).toFixed(2)} off per piece`;
+  const label = c.discount_type === "percent"
+    ? `${Number(c.discount_value)}% off`
+    : c.product_id
+      ? `$${Number(c.discount_value).toFixed(2)} off per piece`
+      : `$${Number(c.discount_value).toFixed(2)} off`;
   return { code: c.code, discount, label };
 }
 
