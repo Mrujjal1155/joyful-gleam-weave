@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Apply fixed coupon discounts per eligible piece in checkout and server order totals; add and run numerical regression tests.
+
 - [x] Fix homepage video and poster delivery on the self-hosted live domain; corrected public host returns video 206 with byte ranges and poster 200; build OK
 - [ ] Verify live playback and seeking after the self-hosted deployment is updated — blocked by deployment update and the test browser lacking H.264/AAC playback support
 
