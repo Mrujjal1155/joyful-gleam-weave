@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Fix homepage video and poster delivery on the self-hosted live domain; corrected public host returns video 206 with byte ranges and poster 200; build OK
+- [ ] Verify live playback and seeking after the self-hosted deployment is updated — blocked by deployment update and the test browser lacking H.264/AAC playback support
+
 - [x] Compact product details on desktop by placing supporting information below the gallery; verify desktop and mobile layout
 
 - [x] Show ZiniPay webhook URL with copy, secure API-key setup location and initial connection status; check saved payment toggles
