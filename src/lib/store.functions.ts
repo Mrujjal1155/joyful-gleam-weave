@@ -5,6 +5,7 @@ import { getQorixProduct, listQorixProducts, type QorixProduct, type QorixCatego
 import { verifyPayment as verifyAnyPayment } from "@/lib/payments/verify.server";
 import { publicDb } from "@/lib/public-db.server";
 import { BULK_KEY_PREFIX, parseBulkTiers, bulkDiscount, type BulkTier } from "@/lib/bulk-discount";
+import { couponDiscount } from "@/lib/coupon-discount";
 
 async function loadBulkTiers(productId: string): Promise<BulkTier[]> {
   try {
@@ -337,7 +338,7 @@ type CouponResult = { code: string; discount: number; label: string } | { error:
  * Look a coupon up and work out the discount for one subtotal. Runs with the
  * admin client so coupon codes are never readable from the browser.
  */
-async function resolveCoupon(rawCode: string, productId: string, subtotal: number): Promise<CouponResult> {
+async function resolveCoupon(rawCode: string, productId: string, subtotal: number, quantity: number): Promise<CouponResult> {
   const code = rawCode.trim().toUpperCase();
   if (!code) return { error: "Enter a coupon code." };
 
@@ -365,14 +366,10 @@ async function resolveCoupon(rawCode: string, productId: string, subtotal: numbe
     return { error: `This coupon needs a minimum order of $${Number(c.min_total).toFixed(2)}.` };
   }
 
-  const raw =
-    c.discount_type === "percent"
-      ? (subtotal * Number(c.discount_value)) / 100
-      : Number(c.discount_value);
-  const discount = Math.min(Math.round(raw * 100) / 100, Math.round(subtotal * 100) / 100);
+  const discount = couponDiscount(c.discount_type, Number(c.discount_value), subtotal, quantity);
   if (discount <= 0) return { error: "This coupon gives no discount on this order." };
 
-  const label = c.discount_type === "percent" ? `${Number(c.discount_value)}% off` : `$${Number(c.discount_value).toFixed(2)} off`;
+  const label = c.discount_type === "percent" ? `${Number(c.discount_value)}% off` : `$${Number(c.discount_value).toFixed(2)} off per piece`;
   return { code: c.code, discount, label };
 }
 
@@ -402,7 +399,7 @@ export const checkCoupon = createServerFn({ method: "POST" })
     if (bulkDiscount(tiers, data.quantity, product.price) > 0) {
       return { ok: false as const, error: BULK_COUPON_ERROR, discount: 0, total: subtotal, code: null, label: null };
     }
-    const res = await resolveCoupon(data.code, data.product_id, subtotal);
+    const res = await resolveCoupon(data.code, data.product_id, subtotal, data.quantity);
     if ("error" in res) {
       return { ok: false as const, error: res.error, discount: 0, total: subtotal, code: null, label: null };
     }
@@ -457,7 +454,7 @@ async function priceAndCreateOrder(
   if (bulk > 0) {
     discount = bulk;
   } else if (data.coupon_code?.trim()) {
-    const res = await resolveCoupon(data.coupon_code, data.product_id, subtotal);
+    const res = await resolveCoupon(data.coupon_code, data.product_id, subtotal, data.quantity);
     if (!("error" in res)) {
       discount = res.discount;
       couponCode = res.code;

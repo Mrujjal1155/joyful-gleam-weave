@@ -185,12 +185,12 @@ function CouponsPage() {
               className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
             >
               <option value="percent">Percent off (%)</option>
-              <option value="fixed">Fixed amount off (USD)</option>
+              <option value="fixed">Fixed amount off per piece (USD)</option>
             </select>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="c-value">{draft.discount_type === "percent" ? "Percent off" : "Amount off (USD)"}</Label>
+            <Label htmlFor="c-value">{draft.discount_type === "percent" ? "Percent off" : "Amount off per piece (USD)"}</Label>
             <div className="relative">
               <Input
                 id="c-value"
@@ -300,7 +300,7 @@ function CouponsPage() {
             {coupons.map((c) => (
               <article key={c.id} className="rounded-lg border border-border/70 bg-background/60 p-3">
                 <div className="flex items-start justify-between gap-3"><code className="break-all font-semibold">{c.code}</code><span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold ${c.active ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"}`}>{c.active ? "Active" : "Off"}</span></div>
-                <p className="mt-2 text-lg font-semibold">{c.discount_type === "percent" ? `${c.discount_value}%` : `$${Number(c.discount_value).toFixed(2)}`} off</p>
+                <p className="mt-2 text-lg font-semibold">{c.discount_type === "percent" ? `${c.discount_value}% off` : `$${Number(c.discount_value).toFixed(2)} off per piece`}</p>
                 <p className="mt-1 break-words text-xs text-muted-foreground">{Number(c.min_total) > 0 ? `Min $${Number(c.min_total).toFixed(2)}. ` : ""}{c.product_id ? `Only: ${productName(c.product_id) ?? c.product_id}. ` : ""}{c.expires_at ? `Expires ${new Date(c.expires_at).toLocaleDateString()}.` : "No expiry."}{c.note ? ` · ${c.note}` : ""}</p>
                 <p className="mt-2 text-xs text-muted-foreground">Used {c.used_count}{c.max_uses != null ? ` / ${c.max_uses}` : ""}</p>
                 <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border/60 pt-3"><Button size="sm" variant="outline" onClick={() => edit(c)}>Edit</Button><Button size="sm" variant="outline" onClick={() => void onToggle(c)}>{c.active ? "Turn off" : "Turn on"}</Button><Button size="sm" variant="destructive" onClick={() => void onDelete(c)}><Trash2 className="h-4 w-4" /></Button></div>
@@ -324,7 +324,7 @@ function CouponsPage() {
                   <tr key={c.id} className="border-t border-border/60">
                     <td className="py-3 font-mono font-semibold">{c.code}</td>
                     <td className="py-3">
-                      {c.discount_type === "percent" ? `${c.discount_value}%` : `$${Number(c.discount_value).toFixed(2)}`}
+                      {c.discount_type === "percent" ? `${c.discount_value}%` : `$${Number(c.discount_value).toFixed(2)} / piece`}
                     </td>
                     <td className="py-3 text-xs text-muted-foreground">
                       {Number(c.min_total) > 0 ? `Min $${Number(c.min_total).toFixed(2)}. ` : ""}
