@@ -142,6 +142,12 @@ function CheckoutPage() {
   const [couponError, setCouponError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  // A verified coupon amount belongs to one product and quantity only.
+  useEffect(() => {
+    setApplied(null);
+    setCouponError(null);
+  }, [id, qty]);
+
   const subtotal = Math.round(Number(product?.price ?? 0) * qty * 100) / 100;
   const bulkTiers = ((product as { bulk_tiers?: BulkTier[] } | undefined)?.bulk_tiers ?? []) as BulkTier[];
   const bulkOff = bulkDiscount(bulkTiers, qty, Number(product?.price ?? 0));

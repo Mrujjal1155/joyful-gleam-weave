@@ -21,3 +21,4 @@
 - Checkout renders a neutral skeleton until a fresh product read decides the order theme, then locks it — cached products can carry a stale theme and flash the wrong template.
 - Payment settlement and supplier delivery are wrapped in keepAlive() (ctx.waitUntil via AsyncLocalStorage set in src/server.ts), because Cloudflare cancels in-flight work when the caller disconnects and leaves orders stuck at "paid".
 - The homepage explainer resolves both CDN video and poster pointers against the public Lovable asset host, not the self-hosted custom domain which lacks the asset gateway; preserve native controls, no autoplay, and no preloading.
+- Coupon preview and order creation use the shared pure coupon-discount calculator, passing the validated line quantity, so displayed and charged totals follow identical rounding rules.
