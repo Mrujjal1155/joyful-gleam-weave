@@ -14,6 +14,11 @@ import { useT } from "@/lib/i18n";
 import explainerVideo from "@/assets/lovable-credit-explainer-stream.mp4.asset.json";
 import explainerPoster from "@/assets/lovable-credit-explainer-poster.jpg.asset.json";
 
+// Self-hosted custom domains do not serve Lovable's /__l5e asset gateway.
+// Use the public asset host on both SSR and the client, including the poster.
+const explainerAssetOrigin = "https://joyful-gleam-weave.lovable.app";
+const explainerVideoUrl = new URL(explainerVideo.url, explainerAssetOrigin).href;
+const explainerPosterUrl = new URL(explainerPoster.url, explainerAssetOrigin).href;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -75,10 +80,10 @@ function Landing() {
           controls
           playsInline
           preload="none"
-          poster={explainerPoster.url}
+          poster={explainerPosterUrl}
         >
-          <source src={explainerVideo.url} type="video/mp4" />
-          <a href={explainerVideo.url}>{t("ভিডিও দেখুন")}</a>
+          <source src={explainerVideoUrl} type="video/mp4" />
+          <a href={explainerVideoUrl}>{t("ভিডিও দেখুন")}</a>
         </video>
       </section>
 
