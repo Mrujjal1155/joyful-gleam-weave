@@ -8,7 +8,6 @@ import { StoreShell } from "@/components/StoreShell";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { ProductCard, type StoreProduct } from "@/components/ProductCard";
 import { HeroAnimation } from "@/components/HeroAnimation";
-import { FeatureButtons } from "@/components/FeatureButtons";
 import { productionUrlFor } from "@/lib/site-url";
 import { useT } from "@/lib/i18n";
 import explainerVideo from "@/assets/lovable-credit-explainer-stream.mp4.asset.json";
@@ -64,9 +63,6 @@ function Landing() {
         />
         <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-8 lg:pb-16 lg:pt-12">
           <HeroAnimation items={(data?.heroItems ?? []) as any} products={products} />
-
-          <FeatureButtons />
-
         </div>
       </section>
 
