@@ -287,30 +287,6 @@
 .hero-float-4 { animation: hero-drift-b 10s ease-in-out infinite reverse; }
 .hero-float-5 { animation: hero-drift-a 13s ease-in-out infinite reverse; }
 
-/* clickable feature pills */
-@keyframes feature-ripple {
-  0% { opacity: 0.55; transform: scale(0.2); }
-  100% { opacity: 0; transform: scale(2.6); }
-}
-@keyframes feature-pop {
-  0% { transform: scale(1); }
-  35% { transform: scale(0.95); }
-  70% { transform: scale(1.04); }
-  100% { transform: scale(1); }
-}
-@keyframes feature-icon-spin {
-  0% { transform: rotate(0deg) scale(1); }
-  60% { transform: rotate(200deg) scale(1.25); }
-  100% { transform: rotate(360deg) scale(1); }
-}
-@keyframes feature-reveal {
-  from { opacity: 0; max-height: 0; transform: translateY(-4px); }
-  to { opacity: 1; max-height: 90px; transform: translateY(0); }
-}
-.feature-ripple { animation: feature-ripple 0.7s ease-out forwards; }
-.feature-pop { animation: feature-pop 0.5s ease-out; }
-.feature-icon-active { animation: feature-icon-spin 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
-.feature-reveal { animation: feature-reveal 0.35s ease-out both; overflow: hidden; }
 
 
 .hero-hub {
