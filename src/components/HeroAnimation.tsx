@@ -89,7 +89,7 @@ export function HeroAnimation({
         </div>
 
         {/* radar — faint background layer on mobile, side column on desktop */}
-        <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center opacity-[0.16] blur-[2px] lg:pointer-events-auto lg:static lg:z-auto lg:opacity-100 lg:blur-none">
+        <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center opacity-[0.34] blur-[1px] saturate-125 lg:pointer-events-auto lg:static lg:z-auto lg:opacity-100 lg:blur-none lg:saturate-100">
           <div className="relative mx-auto aspect-square w-full max-w-[560px] lg:max-w-[460px]">
           <div className="absolute inset-0 rounded-full border border-primary/30 bg-[radial-gradient(circle,color-mix(in_oklab,var(--primary)_10%,transparent),transparent_70%)]" />
           {[0.25, 0.5, 0.75].map((s) => (
