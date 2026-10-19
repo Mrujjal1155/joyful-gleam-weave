@@ -451,8 +451,8 @@
 @keyframes radar-spin { to { transform: rotate(360deg); } }
 @keyframes radar-blip {
   0%, 2% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
-  40% { opacity: 0.75; transform: translate(-50%, -50%) scale(1); }
-  100% { opacity: 0.45; transform: translate(-50%, -50%) scale(0.95); }
+  40% { opacity: 0.95; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
 }
 @keyframes radar-ping {
   0% { opacity: 0.9; transform: scale(1); }

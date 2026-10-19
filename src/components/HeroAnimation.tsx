@@ -49,7 +49,7 @@ export function HeroAnimation({
     <section className="relative overflow-hidden rounded-3xl border border-border/60 bg-card/40 p-6 sm:p-10">
       <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
         {/* copy */}
-        <div className="min-w-0 max-w-xl">
+        <div className="relative z-10 min-w-0 max-w-xl">
           <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
             <Radar className="h-3.5 w-3.5" /> {t("Scanning the best digital deals")}
           </span>
@@ -89,7 +89,7 @@ export function HeroAnimation({
         </div>
 
         {/* radar — faint background layer on mobile, side column on desktop */}
-        <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center opacity-[0.55] blur-[0.5px] lg:pointer-events-auto lg:static lg:z-auto lg:opacity-100 lg:blur-none">
+        <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center opacity-[0.45] blur-[0.5px] lg:pointer-events-auto lg:static lg:z-auto lg:opacity-100 lg:blur-none">
           <div className="relative mx-auto aspect-square w-full max-w-[620px] lg:max-w-[460px]">
           <div className="absolute inset-0 rounded-full border border-primary/30 bg-[radial-gradient(circle,color-mix(in_oklab,var(--primary)_10%,transparent),transparent_70%)]" />
           {[0.25, 0.5, 0.75].map((s) => (
