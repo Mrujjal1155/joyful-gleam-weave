@@ -78,14 +78,13 @@ export function LiveOrders() {
             >
               <LiveLogo src={o.image_url} alt={o.product} />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">
-                  {o.email} <span className="text-muted-foreground">·</span>{" "}
-                  <span className="text-primary">
-                    {t(o.product)}
-                    {o.quantity > 1 ? ` ×${o.quantity}` : ""}
-                  </span>
+                <p className="truncate text-xs text-muted-foreground">
+                  {o.email} <span>·</span> {timeAgo(o.created_at)}
                 </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">{timeAgo(o.created_at)}</p>
+                <p className="mt-0.5 text-sm font-bold leading-snug text-primary">
+                  {t(o.product)}
+                  {o.quantity > 1 ? ` ×${o.quantity}` : ""}
+                </p>
               </div>
               {o.state === "done" ? (
                 <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-success/40 bg-success/10 px-3 py-1.5 text-xs font-semibold text-success">
