@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Clock, Package, TrendingUp, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, Loader2, Package, TrendingUp, XCircle } from "lucide-react";
 
 import { listLiveOrders } from "@/lib/store.functions";
 import { useT } from "@/lib/i18n";
@@ -46,7 +46,8 @@ export function LiveOrders() {
   const { data } = useQuery({
     queryKey: ["live-orders"],
     queryFn: () => fetchLive(),
-    refetchInterval: 60_000,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
 
   const items = data?.items ?? [];
@@ -93,6 +94,10 @@ export function LiveOrders() {
               ) : o.state === "failed" ? (
                 <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-destructive/40 bg-destructive/10 px-3 py-1.5 text-xs font-semibold text-destructive">
                   <XCircle className="h-3.5 w-3.5" /> {t("Failed")}
+                </span>
+              ) : o.state === "processing" ? (
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("Processing")}
                 </span>
               ) : (
                 <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 px-3 py-1.5 text-xs font-semibold text-warning">

@@ -1014,7 +1014,7 @@ export type LiveOrderItem = {
   quantity: number;
   created_at: string;
   image_url: string | null;
-  state: "done" | "timeout" | "failed";
+  state: "done" | "processing" | "timeout" | "failed";
 };
 
 export const listLiveOrders = createServerFn({ method: "GET" }).handler(async () => {
@@ -1031,7 +1031,7 @@ async function loadLiveOrders() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin
     .from("orders")
-    .select("id, customer_email, product_id, product_name, quantity, status, created_at")
+    .select("id, customer_email, product_id, product_name, quantity, status, fulfil_status, created_at")
     .order("created_at", { ascending: false })
     .limit(12);
   if (error || !data) return { items: [] as LiveOrderItem[] };
@@ -1074,11 +1074,15 @@ async function loadLiveOrders() {
 
   const items: LiveOrderItem[] = data.map((o) => {
     const status = String(o.status).toLowerCase();
-    const state: LiveOrderItem["state"] = ["paid", "delivered", "completed"].includes(status)
-      ? "done"
-      : ["failed", "cancelled", "refunded", "expired"].includes(status)
-        ? "failed"
-        : "timeout";
+    const fulfil = String((o as any).fulfil_status ?? "").toLowerCase();
+    const age = Date.now() - new Date(String(o.created_at)).getTime();
+    let state: LiveOrderItem["state"];
+    if (["delivered", "completed"].includes(status)) state = "done";
+    else if (status === "paid")
+      state = ["delivered", "completed", "success", "done"].includes(fulfil) ? "done" : fulfil === "failed" ? "failed" : "processing";
+    else if (["failed", "cancelled", "canceled", "refunded"].includes(status)) state = "failed";
+    else if (status === "expired") state = "timeout";
+    else state = age < 30 * 60 * 1000 ? "processing" : "timeout";
     return {
       id: String(o.id),
       email: maskEmail(o.customer_email),
