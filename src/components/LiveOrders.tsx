@@ -5,6 +5,7 @@ import { CheckCircle2, Clock, Loader2, Package, TrendingUp, XCircle } from "luci
 
 import { listLiveOrders } from "@/lib/store.functions";
 import { useT } from "@/lib/i18n";
+import { HowToOrder } from "@/components/HowToOrder";
 
 function timeAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -23,7 +24,7 @@ function LiveLogo({ src, alt }: { src: string | null; alt: string }) {
     <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/70 bg-primary/10 text-primary shadow-sm sm:size-12">
       {show ? (
         <img
-          src={src!}
+          src={src ?? undefined}
           alt={alt}
           loading="lazy"
           onError={() => setFailed(true)}
@@ -51,11 +52,11 @@ export function LiveOrders() {
   });
 
   const items = data?.items ?? [];
-  if (!items.length) return null;
 
   return (
     <section className="border-t border-border/70 bg-background py-14">
-      <div className="mx-auto max-w-3xl px-4">
+      <div className="mx-auto grid max-w-7xl items-start gap-12 px-4 lg:grid-cols-2 lg:gap-16">
+        <div className="min-w-0">
         <div className="flex flex-col items-center text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-success/40 bg-success/10 px-4 py-1.5 text-xs font-semibold text-success">
             <span className="relative flex h-2 w-2">
@@ -106,7 +107,8 @@ export function LiveOrders() {
             </li>
           ))}
         </ul>
-
+        </div>
+        <HowToOrder />
       </div>
     </section>
   );
