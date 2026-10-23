@@ -1,3 +1,4 @@
+import { enforceMinProfit } from "@/lib/min-profit";
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
@@ -54,7 +55,10 @@ async function loadLayer(): Promise<Layer> {
 }
 
 function applyOverride(p: StoreProduct, layer: Layer, o?: Override): StoreProduct {
-  const price = o?.price_usd != null ? Number(o.price_usd) : p.price;
+  // p.price is supplier cost × (1 + margin); recover the cost to enforce the minimum profit.
+  const supplierCost = p.price / (1 + layer.margin / 100);
+  const custom = o?.price_usd != null ? Number(o.price_usd) : p.price;
+  const price = enforceMinProfit(custom, supplierCost);
   return {
     ...p,
     name: o?.name || p.name,
