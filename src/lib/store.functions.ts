@@ -1,4 +1,4 @@
-import { enforceMinProfit } from "@/lib/min-profit";
+import { customPriceProfitable } from "@/lib/min-profit";
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
@@ -54,11 +54,44 @@ async function loadLayer(): Promise<Layer> {
   }
 }
 
+/**
+ * Auto-disables a custom price that no longer keeps the minimum profit:
+ * clears product_overrides.price_usd and emails the admin. Best-effort and
+ * de-duplicated — the conditional update only matches while the old custom
+ * price is still stored, so concurrent requests cannot double-notify.
+ */
+function disableUnprofitableCustomPrice(productId: string, productName: string, customPrice: number, supplierCost: number) {
+  const work = (async () => {
+    try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: cleared } = await supabaseAdmin
+        .from("product_overrides")
+        .update({ price_usd: null, updated_at: new Date().toISOString() })
+        .eq("product_id", productId)
+        .eq("price_usd", customPrice)
+        .select("product_id");
+      if (!cleared || cleared.length === 0) return; // already disabled by another request
+      const { sendCustomPriceDisabledEmail } = await import("@/lib/email/notify.server");
+      await sendCustomPriceDisabledEmail({ productId, productName, customPrice, supplierCost });
+    } catch (e) {
+      console.error("[min-profit] auto-disable failed:", e);
+    }
+  })();
+  void import("@/lib/background.server").then(({ keepAlive }) => keepAlive(work)).catch(() => undefined);
+}
+
 function applyOverride(p: StoreProduct, layer: Layer, o?: Override): StoreProduct {
-  // p.price is supplier cost × (1 + margin); recover the cost to enforce the minimum profit.
+  // p.price is supplier cost × (1 + margin); recover the cost to check the minimum profit.
   const supplierCost = p.price / (1 + layer.margin / 100);
-  const custom = o?.price_usd != null ? Number(o.price_usd) : p.price;
-  const price = enforceMinProfit(custom, supplierCost);
+  const custom = o?.price_usd != null ? Number(o.price_usd) : null;
+  // The custom price always stays as-is — it is never raised. If the supplier
+  // rate climbed above it (profit < 35%), the custom price is ignored here and
+  // auto-disabled in the background with an admin notice.
+  const customOk = custom != null && customPriceProfitable(custom, supplierCost);
+  if (custom != null && !customOk) {
+    disableUnprofitableCustomPrice(p.id, o?.name || p.name, custom, supplierCost);
+  }
+  const price = customOk ? custom : p.price;
   return {
     ...p,
     name: o?.name || p.name,
