@@ -222,27 +222,27 @@ export async function sendCustomPriceDisabledEmail(input: {
     if (!cfg.notifyEmail) return;
     const { productId, productName, customPrice, supplierCost } = input;
     const floor = Math.ceil(supplierCost * 1.35 * 100) / 100;
-    const subject = `Custom price auto-disabled: ${productName}`;
+    const subject = `Custom price switched to automatic pricing: ${productName}`;
     const text = [
-      `The custom price for "${productName}" was automatically disabled.`,
+      `The custom price for "${productName}" was at or below supplier cost and was replaced with cost + 35%.`,
       ``,
       `Custom price: $${customPrice.toFixed(2)}`,
       `New supplier cost: $${supplierCost.toFixed(2)}`,
       `Minimum selling price (cost + 35%): $${floor.toFixed(2)}`,
       ``,
-      `The product now sells at the default margin price. Set a new custom price from the admin panel if needed.`,
+      `The product remains active and now sells at cost + 35%. Set a new custom price from the admin panel if needed.`,
       `Admin: ${siteBaseUrl()}/admin/products`,
     ].join("\n");
     const html = `
       <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px">
-        <h2 style="margin:0 0 12px">Custom price auto-disabled</h2>
-        <p style="margin:0 0 16px;color:#444">The custom price for <strong>${productName}</strong> was automatically disabled because the supplier rate climbed above it.</p>
+        <h2 style="margin:0 0 12px">Automatic pricing activated</h2>
+        <p style="margin:0 0 16px;color:#444">The custom price for <strong>${productName}</strong> was at or below supplier cost and was replaced with cost + 35%.</p>
         <table style="border-collapse:collapse;width:100%;font-size:14px">
           <tr><td style="padding:6px 0;color:#666">Custom price</td><td style="padding:6px 0;text-align:right"><strong>$${customPrice.toFixed(2)}</strong></td></tr>
           <tr><td style="padding:6px 0;color:#666">New supplier cost</td><td style="padding:6px 0;text-align:right"><strong>$${supplierCost.toFixed(2)}</strong></td></tr>
           <tr><td style="padding:6px 0;color:#666">Minimum selling price (cost + 35%)</td><td style="padding:6px 0;text-align:right"><strong>$${floor.toFixed(2)}</strong></td></tr>
         </table>
-        <p style="margin:16px 0 0;color:#444">The product now sells at the default margin price. Set a new custom price from the admin panel if needed.</p>
+        <p style="margin:16px 0 0;color:#444">The product remains active and now sells at cost + 35%. Set a new custom price from the admin panel if needed.</p>
         <p style="margin:16px 0 0"><a href="${siteBaseUrl()}/admin/products" style="display:inline-block;background:#6d28d9;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px">Open admin products</a></p>
       </div>`;
     await sendResendEmail({

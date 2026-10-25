@@ -23,3 +23,4 @@
 - The homepage explainer resolves both CDN video and poster pointers against the public Lovable asset host, not the self-hosted custom domain which lacks the asset gateway; preserve native controls, no autoplay, and no preloading.
 - Coupon preview and order creation use the shared pure coupon-discount calculator, passing the validated line quantity, so displayed and charged totals follow identical rounding rules.
 - The homepage order walkthrough is a client-only illustrative state machine beside the live feed, reusing public catalogue and enabled gateway reads without invoking real payment or order mutations.
+- Storefront and checkout resolve custom pricing through the shared pure pricing helper; persist automatic replacements with a conditional old-price match to keep subsequent reads consistent and avoid duplicate notices.
