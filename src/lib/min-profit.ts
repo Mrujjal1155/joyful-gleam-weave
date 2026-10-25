@@ -1,4 +1,4 @@
-/** Minimum profit over supplier cost that every sale must keep, even with a custom price. */
+/** Automatic markup used when a custom price would make no profit. */
 export const MIN_PROFIT_PERCENT = 35;
 
 /** Lowest selling price that still keeps MIN_PROFIT_PERCENT over the supplier cost. */
@@ -8,11 +8,15 @@ export function minProfitFloor(supplierCost: number, minPercent = MIN_PROFIT_PER
 }
 
 /**
- * A custom price is never raised automatically. When the supplier rate climbs
- * so high that the custom price would earn less than MIN_PROFIT_PERCENT, the
- * custom price is considered unprofitable and gets auto-disabled instead.
+ * Any positive profit keeps the custom price, even below the automatic markup.
+ * At supplier cost or below, switch to the automatic markup instead.
  */
-export function customPriceProfitable(customPrice: number, supplierCost: number, minPercent = MIN_PROFIT_PERCENT) {
+export function customPriceProfitable(customPrice: number, supplierCost: number) {
   if (!(supplierCost > 0)) return true;
-  return customPrice >= minProfitFloor(supplierCost, minPercent);
+  return customPrice > supplierCost;
+}
+
+export function resolveCustomPrice(customPrice: number | null, supplierCost: number, defaultPrice: number) {
+  if (customPrice == null) return defaultPrice;
+  return customPriceProfitable(customPrice, supplierCost) ? customPrice : minProfitFloor(supplierCost);
 }
