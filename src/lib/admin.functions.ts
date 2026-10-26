@@ -467,17 +467,29 @@ export type AdminOrder = {
   created_at: string;
 };
 
+/** Reads every row by paging past the 1000-row API cap. */
+async function fetchAllRows<T>(build: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
+  const out: T[] = [];
+  const size = 1000;
+  for (let from = 0; ; from += size) {
+    const { data, error } = await build(from, from + size - 1);
+    if (error) throw error instanceof Error ? error : new Error(String((error as { message?: string }).message ?? error));
+    const rows = data ?? [];
+    out.push(...rows);
+    if (rows.length < size) break;
+  }
+  return out;
+}
+
 export const listAdminOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<AdminOrder[]> => {
     const db = await assertAdmin(context.userId, context.claims);
     const { expireStaleOrders } = await import("@/lib/orders-expiry.server");
     await expireStaleOrders();
-    const { data } = await db
-      .from("orders")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(500);
+    const data = await fetchAllRows((a, b) =>
+      db.from("orders").select("*").order("created_at", { ascending: false }).order("id").range(a, b),
+    );
     return (data ?? []).map((r) => ({
       id: r.id,
       order_no: r.order_no,
@@ -684,11 +696,13 @@ export const getAdminOverview = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const db = await assertAdmin(context.userId, context.claims);
-    const since = new Date();
-    since.setHours(0, 0, 0, 0);
+    const DHAKA_MS = 6 * 3600_000;
+    const since = new Date(Math.floor((Date.now() + DHAKA_MS) / 86_400_000) * 86_400_000 - DHAKA_MS);
 
     const [orders, apiOut, hiddenCount, recent, qorixBalance] = await Promise.all([
-      db.from("orders").select("total, status, created_at").limit(1000),
+      fetchAllRows((a, b) =>
+        db.from("orders").select("id, total, status, created_at").order("created_at").order("id").range(a, b),
+      ).then((data) => ({ data })),
       listQorixProducts(),
       db.from("product_overrides").select("product_id", { count: "exact", head: true }).eq("hidden", true),
       db
@@ -715,7 +729,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
         return d >= start && d < end;
       });
       days.push({
-        day: start.toISOString().slice(0, 10),
+        day: new Date(start.getTime() + DHAKA_MS).toISOString().slice(0, 10),
         revenue: inDay.filter((r) => paid(r.status)).reduce((s, r) => s + Number(r.total ?? 0), 0),
         orders: inDay.length,
       });
@@ -1050,13 +1064,16 @@ export const getAnalytics = createServerFn({ method: "GET" })
     const marginPercent = Number(settings?.value ?? 50) || 0;
     const costOf = (revenue: number) => revenue / (1 + marginPercent / 100);
 
-    const { data: rows } = await db
-      .from("orders")
-      .select("total, quantity, status, payment_method, product_name, created_at")
-      .gte("created_at", prevFrom.toISOString())
-      .lte("created_at", to.toISOString())
-      .order("created_at", { ascending: true })
-      .limit(5000);
+    const rows = await fetchAllRows((a, b) =>
+      db
+        .from("orders")
+        .select("id, total, quantity, status, payment_method, product_name, created_at")
+        .gte("created_at", prevFrom.toISOString())
+        .lte("created_at", to.toISOString())
+        .order("created_at", { ascending: true })
+        .order("id")
+        .range(a, b),
+    );
 
     const all = (rows ?? []).map((r) => ({
       total: Number(r.total ?? 0),

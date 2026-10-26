@@ -88,13 +88,17 @@ export const fwdOverview = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const db = await assertAdmin(context.userId, context.claims);
     const { data: sites } = await db.from("eps_forwarding_websites").select("id,status");
-    const { data: txs } = await db
-      .from("eps_forwarding_transactions")
-      .select("id,website_code,order_id,amount,status,eps_transaction_id,created_at")
-      .order("created_at", { ascending: false })
-      .limit(500);
-
-    const rows = txs ?? [];
+    const rows: Array<{ id: string; website_code: string; order_id: string; amount: number; status: string; eps_transaction_id: string | null; created_at: string }> = [];
+    for (let from = 0; ; from += 1000) {
+      const { data: page } = await db
+        .from("eps_forwarding_transactions")
+        .select("id,website_code,order_id,amount,status,eps_transaction_id,created_at")
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, from + 999);
+      rows.push(...(page ?? []));
+      if ((page ?? []).length < 1000) break;
+    }
     const sum = (f: (s: string) => boolean) =>
       rows.filter((r) => f(r.status)).reduce((a, r) => a + Number(r.amount ?? 0), 0);
 
