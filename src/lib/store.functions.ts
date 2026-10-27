@@ -300,7 +300,7 @@ export const getStoreProduct = createServerFn({ method: "GET" })
         // keep default rate
       }
     }
-    return { ...applyOverride(mapProduct(out.product, layer.margin), layer, o), bulk_tiers, slug, bdt_rate };
+    return { ...applyOverride(mapProduct(out.product, layer.margin), layer, o), bulk_tiers, slug: slug ?? id, bdt_rate };
   });
 
 const PAY_KEYS = [
