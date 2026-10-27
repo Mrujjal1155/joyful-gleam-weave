@@ -127,6 +127,7 @@ export type StoreProduct = {
   quick_guide?: string | null;
   /** Checkout flow for this product: "default" or "wizard". */
   order_theme?: string;
+  slug?: string;
 };
 
 export type StoreCategory = { id: string; name: string; emoji?: string | null; icon_url?: string | null };
@@ -255,23 +256,51 @@ export const listStorefront = createServerFn({ method: "GET" }).handler(async ()
     .filter((p) => p.in_stock !== false && !(typeof p.stock === "number" && p.stock <= 0))
     .map((p) => applyOverride(mapProduct(p, layer.margin), layer, layer.overrides.get(p.id)))
     .sort(byAdminOrder);
-  const products = applyAssignments(mapped, categories.map((c) => c.id), assigned);
+  const { buildSlugMap } = await import("@/lib/product-slug");
+  const slugs = buildSlugMap(out.products ?? []);
+  const products = applyAssignments(mapped, categories.map((c) => c.id), assigned).map((p) => ({
+    ...p,
+    slug: slugs.get(p.id) ?? p.id,
+  }));
   const heroItems = products.slice(0, 6).map((p) => ({ id: p.id, name: p.name, image_url: p.image_url ?? null }));
   return { ok: true as const, error: null, categories, products, heroItems };
 });
 
 export const getStoreProduct = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => z.object({ id: z.string().min(1) }).parse(input))
+  .inputValidator((input: unknown) =>
+    z.object({ id: z.string().min(1), resolve: z.boolean().optional() }).parse(input),
+  )
   .handler(async ({ data }) => {
     setResponseHeader("Cache-Control", "no-store");
-    const [out, layer] = await Promise.all([getQorixProduct(data.id), loadLayer()]);
+    // `resolve` accepts a slug or id and reports the canonical slug (page loader only).
+    let id = data.id;
+    let slug: string | null = null;
+    if (data.resolve) {
+      const { buildSlugMap } = await import("@/lib/product-slug");
+      const list = await listQorixProducts();
+      const slugs = buildSlugMap(list.ok ? (list.products ?? []) : []);
+      if (!slugs.has(id)) {
+        for (const [pid, s] of slugs) if (s === id) { id = pid; break; }
+      }
+      slug = slugs.get(id) ?? null;
+    }
+    const [out, layer] = await Promise.all([getQorixProduct(id), loadLayer()]);
     if (!out.ok || !out.product) {
       throw new Error(out.error ?? "Product not found.");
     }
-    const o = layer.overrides.get(data.id);
+    const o = layer.overrides.get(id);
     if (o?.hidden) throw new Error("Product not found.");
-    const bulk_tiers = await loadBulkTiers(data.id);
-    return { ...applyOverride(mapProduct(out.product, layer.margin), layer, o), bulk_tiers };
+    const bulk_tiers = await loadBulkTiers(id);
+    let bdt_rate = 130;
+    if (data.resolve) {
+      try {
+        const { data: r } = await publicDb().from("bot_settings").select("value").eq("key", "bdt_rate").maybeSingle();
+        bdt_rate = Number(r?.value || 130) || 130;
+      } catch {
+        // keep default rate
+      }
+    }
+    return { ...applyOverride(mapProduct(out.product, layer.margin), layer, o), bulk_tiers, slug: slug ?? id, bdt_rate };
   });
 
 const PAY_KEYS = [

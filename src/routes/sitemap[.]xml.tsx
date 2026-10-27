@@ -24,11 +24,10 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const base = PRODUCTION_SITE_URL;
-        const today = new Date().toISOString().slice(0, 10);
 
         const urls: string[] = STATIC_PATHS.map(
           (p) =>
-            `<url><loc>${esc(base + p.path)}</loc><lastmod>${today}</lastmod>` +
+            `<url><loc>${esc(base + p.path)}</loc>` +
             `<changefreq>${p.changefreq}</changefreq><priority>${p.priority}</priority></url>`,
         );
 
@@ -37,7 +36,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           if (store.ok) {
             for (const p of store.products) {
               urls.push(
-                `<url><loc>${esc(`${base}/store/${p.id}`)}</loc><lastmod>${today}</lastmod>` +
+                `<url><loc>${esc(`${base}/store/${p.slug ?? p.id}`)}</loc>` +
                   `<changefreq>weekly</changefreq><priority>0.8</priority></url>`,
               );
             }

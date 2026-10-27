@@ -193,7 +193,7 @@ function FooterColumn({ title, links }: { title: string; links: SiteLink[] }) {
   if (!links.length) return null;
   return (
     <div>
-      <h2 className="text-base font-semibold text-foreground">{t(title)}</h2>
+      <h3 className="text-base font-semibold text-foreground">{t(title)}</h3>
       <ul className="mt-5 space-y-3 text-sm text-muted-foreground">
         {links.map((l, i) => (
           <li key={`${l.label}-${i}`}>
@@ -464,7 +464,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
             <FooterColumn title={v("site_footer_support_title")} links={links("site_footer_support")} />
 
             <div>
-              <h2 className="text-base font-semibold text-foreground">{v("site_footer_contact_title")}</h2>
+              <h3 className="text-base font-semibold text-foreground">{v("site_footer_contact_title")}</h3>
               <ul className="mt-5 space-y-4 text-sm text-muted-foreground">
                 {siteContacts(site).map((c, i) => {
                   const Icon = CONTACT_ICONS[c.icon.toLowerCase()] ?? Mail;

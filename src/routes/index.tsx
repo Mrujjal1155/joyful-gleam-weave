@@ -26,10 +26,14 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Premium digital subscriptions — AI tools, VPN, creative and productivity apps — delivered instantly on the web or through our Telegram bot.",
+          "Buy premium AI tools, VPN and creative apps at the lowest price in Bangladesh. Genuine subscriptions with instant delivery after payment at Lovable Credit.",
       },
-      { property: "og:title", content: "Lovable Credit — Premium Digital Subscriptions" },
-      { property: "og:description", content: "AI Tools, VPN, Creative Apps & more — at the best price, delivered instantly." },
+      { property: "og:title", content: "Lovable Credit — AI Tools, VPN & Creative Apps at the Best Price" },
+      { property: "og:description", content: "Buy premium AI tools, VPN and creative apps at the lowest price in Bangladesh. Genuine subscriptions with instant delivery after payment at Lovable Credit." },
+      { property: "og:image", content: explainerPosterUrl },
+      { name: "twitter:image", content: explainerPosterUrl },
+      { name: "twitter:title", content: "Lovable Credit — AI Tools, VPN & Creative Apps at the Best Price" },
+      { name: "twitter:description", content: "Buy premium AI tools, VPN and creative apps at the lowest price in Bangladesh. Genuine subscriptions with instant delivery after payment at Lovable Credit." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: productionUrlFor("/") },
