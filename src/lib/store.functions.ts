@@ -127,6 +127,7 @@ export type StoreProduct = {
   quick_guide?: string | null;
   /** Checkout flow for this product: "default" or "wizard". */
   order_theme?: string;
+  slug?: string;
 };
 
 export type StoreCategory = { id: string; name: string; emoji?: string | null; icon_url?: string | null };

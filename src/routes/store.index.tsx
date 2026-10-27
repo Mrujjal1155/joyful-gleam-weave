@@ -20,10 +20,12 @@ export const Route = createFileRoute("/store/")({
   },
   head: () => ({
     meta: [
-      { title: "All Products — Lovable Credit" },
-      { name: "description", content: "Browse AI tools, creative apps, VPN, streaming and productivity subscriptions with instant delivery." },
-      { property: "og:title", content: "All Products — Lovable Credit" },
-      { property: "og:description", content: "Premium digital subscriptions at the best price, delivered instantly." },
+      { title: "Buy AI Tools, VPN & Software in Bangladesh | Lovable Credit" },
+      { name: "description", content: "Browse all premium digital products at Lovable Credit — ChatGPT, Lovable, Gemini, Canva, VPN and more at the best price in Bangladesh, with instant delivery." },
+      { property: "og:title", content: "Buy AI Tools, VPN & Software in Bangladesh | Lovable Credit" },
+      { property: "og:description", content: "Browse all premium digital products at Lovable Credit — ChatGPT, Lovable, Gemini, Canva, VPN and more at the best price in Bangladesh, with instant delivery." },
+      { name: "twitter:title", content: "Buy AI Tools, VPN & Software in Bangladesh | Lovable Credit" },
+      { name: "twitter:description", content: "Browse all premium digital products at Lovable Credit — ChatGPT, Lovable, Gemini, Canva, VPN and more at the best price in Bangladesh, with instant delivery." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: productionUrlFor("/store") },
@@ -126,11 +128,22 @@ function StorePage() {
             {activeCat === "all" ? t("Featured Products") : t(categories.find((x: any) => x.id === activeCat)?.name ?? "")}
           </h2>
           <span className="h-px flex-1 bg-border" />
-          <span className="text-sm text-muted-foreground">{products.length} {t("items")}</span>
+          {!isLoading && <span className="text-sm text-muted-foreground">{products.length} {t("items")}</span>}
         </div>
 
         {isLoading ? (
-          <p className="mt-10 text-sm text-muted-foreground">{t("Loading catalogue…")}</p>
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4" aria-busy="true" aria-label={t("Loading catalogue…")}>
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="overflow-hidden rounded-2xl border border-border bg-card">
+                <div className="aspect-[4/3] animate-pulse bg-secondary/60" />
+                <div className="space-y-2 p-4">
+                  <div className="h-4 w-3/4 animate-pulse rounded bg-secondary" />
+                  <div className="h-3 w-1/2 animate-pulse rounded bg-secondary" />
+                  <div className="h-8 w-full animate-pulse rounded-full bg-secondary" />
+                </div>
+              </div>
+            ))}
+          </div>
         ) : data?.ok === false ? (
           <p role="alert" className="mt-10 rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
             {data.error ? t(data.error) : t("The product catalogue is temporarily unavailable.")}

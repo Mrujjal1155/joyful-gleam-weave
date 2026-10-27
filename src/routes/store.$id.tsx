@@ -1,5 +1,5 @@
 import { activeTier, bulkDiscount, tierUnitPrice, type BulkTier } from "@/lib/bulk-discount";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -34,25 +34,26 @@ import { productionUrlFor } from "@/lib/site-url";
 
 
 export const Route = createFileRoute("/store/$id")({
-  loader: async ({ params }) => {
+  loader: async ({ params, location }) => {
+    let product: Awaited<ReturnType<typeof getStoreProduct>> | null = null;
     try {
-      return { product: await getStoreProduct({ data: { id: params.id } }) };
+      product = await getStoreProduct({ data: { id: params.id, resolve: true } });
     } catch {
       return { product: null };
     }
+    // Old id URLs (and any non-canonical slug) permanently move to the descriptive slug.
+    if (product.slug && product.slug !== params.id) {
+      const buy = (location.search as { buy?: boolean } | undefined)?.buy === true;
+      throw redirect({ to: "/store/$id", params: { id: product.slug }, search: { buy }, statusCode: 301 });
+    }
+    return { product };
   },
   head: ({ params, loaderData }) => {
     const p = loaderData?.product ?? null;
-    const url = productionUrlFor(`/store/${params.id}`);
+    const url = productionUrlFor(`/store/${p?.slug ?? params.id}`);
     const name = p?.name ?? "Product";
-    const title = `${name} — Buy at the best price | Lovable Credit`;
-    const desc = (
-      (p?.description ? plainRich(p.description) : "") ||
-      `Buy ${name} at the best price with instant automatic delivery. Pay with bKash, Nagad, Rocket, card, Binance Pay or USDT.`
-    )
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 300);
+    const title = p ? `${name} — Buy at Best Price in Bangladesh | Lovable Credit` : "Product unavailable | Lovable Credit";
+    const desc = `Buy ${name} at Lovable Credit at the best price in Bangladesh, with instant delivery after payment.`;
     const image = p?.image_url && /^https:\/\//.test(p.image_url) ? p.image_url : null;
 
     const meta: Record<string, string>[] = [
@@ -86,10 +87,10 @@ export const Route = createFileRoute("/store/$id")({
                   offers: {
                     "@type": "Offer",
                     url,
-                    priceCurrency: "USD",
-                    price: Number(p.price ?? 0).toFixed(2),
+                    priceCurrency: "BDT",
+                    price: (Math.round(Number(p.price ?? 0) * Number(p.bdt_rate || 130) * 100) / 100).toFixed(2),
                     availability:
-                      p.delivery_type === "auto" && Number((p as any).stock ?? 0) <= 0
+                      Number((p as any).stock ?? 0) <= 0
                         ? "https://schema.org/OutOfStock"
                         : "https://schema.org/InStock",
                     seller: { "@id": "https://lovablecredit.com/#organization" },
@@ -119,7 +120,8 @@ export const Route = createFileRoute("/store/$id")({
 
 function ProductPage() {
   const t = useT();
-  const { id } = Route.useParams();
+  const { id: param } = Route.useParams();
+  const id = Route.useLoaderData()?.product?.id ?? param;
   const { buy } = Route.useSearch();
   const navigate = useNavigate();
   const fetchProduct = useServerFn(getStoreProduct);
@@ -215,7 +217,7 @@ function ProductPage() {
                 <LinkIcon className="h-3.5 w-3.5" /> {t("Copy link")}
               </button>
               <a
-                href={`https://t.me/share/url?url=${encodeURIComponent(productionUrlFor(`/store/${id}`))}`}
+                href={`https://t.me/share/url?url=${encodeURIComponent(productionUrlFor(`/store/${param}`))}`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 transition-colors hover:border-primary/60 hover:text-foreground"
