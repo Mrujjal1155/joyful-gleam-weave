@@ -110,7 +110,7 @@ function BrandMark({ offer }: { offer: VipOffer }) {
       {offer.icon && !broken ? (
         <img src={`https://cdn.simpleicons.org/${offer.icon}`} alt="" className="h-9 w-9 shrink-0" loading="lazy" onError={() => setBroken(true)} />
       ) : null}
-      <span className="min-w-0 break-words pr-14 text-[30px] font-bold leading-tight tracking-tight" style={offer.color ? { color: offer.color } : undefined}>{offer.brand}</span>
+      <span className="min-w-0 pr-14 text-[26px] sm:text-[30px] font-bold leading-tight tracking-tight" style={offer.color ? { color: offer.color } : undefined}>{offer.brand}</span>
     </div>
   );
 }
