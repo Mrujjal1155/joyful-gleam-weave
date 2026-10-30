@@ -106,11 +106,11 @@ function VipPassPage() {
 function BrandMark({ offer }: { offer: VipOffer }) {
   const [broken, setBroken] = useState(false);
   return (
-    <div className="flex h-12 items-center gap-3">
+    <div className="flex min-h-12 items-center gap-3">
       {offer.icon && !broken ? (
-        <img src={`https://cdn.simpleicons.org/${offer.icon}`} alt="" className="h-10 w-10" loading="lazy" onError={() => setBroken(true)} />
+        <img src={`https://cdn.simpleicons.org/${offer.icon}`} alt="" className="h-9 w-9 shrink-0" loading="lazy" onError={() => setBroken(true)} />
       ) : null}
-      <span className="text-[38px] font-bold leading-none tracking-tight" style={offer.color ? { color: offer.color } : undefined}>{offer.brand}</span>
+      <span className="min-w-0 break-words pr-14 text-[30px] font-bold leading-tight tracking-tight" style={offer.color ? { color: offer.color } : undefined}>{offer.brand}</span>
     </div>
   );
 }
@@ -139,7 +139,7 @@ function OfferCard({ offer, productId, annual, onBuy }: { offer: VipOffer; produ
         className="flex h-full flex-col overflow-hidden rounded-[30px] border-2"
         style={{
           borderColor: strong ? "var(--vip-ink)" : "var(--vip-tan)",
-          background: annual && !unavailable ? "oklch(0.99 0.008 60)" : "oklch(1 0 0)",
+          background: annual && !unavailable ? "var(--card)" : "var(--card)",
           boxShadow: strong ? `0 6px 0 ${offer.featured ? "var(--vip-glow)" : "var(--vip-ink)"}` : undefined,
         }}
       >
@@ -150,20 +150,20 @@ function OfferCard({ offer, productId, annual, onBuy }: { offer: VipOffer; produ
           {offer.note ? <p className="mt-3 text-sm" style={{ color: "var(--vip-muted)" }}>{offer.note}</p> : null}
         </div>
         <div className="vip-dots" />
-        <div className="flex min-h-[96px] items-center justify-between gap-3 px-8 py-5" style={{ background: annual && !unavailable ? "linear-gradient(to bottom, oklch(0.99 0.008 60), var(--vip-card-foot))" : "var(--vip-card-foot)" }}>
+        <div className="flex min-h-[88px] flex-wrap items-center justify-between gap-3 px-6 py-5" style={{ background: annual && !unavailable ? "linear-gradient(to bottom, var(--card), var(--vip-card-foot))" : "var(--vip-card-foot)" }}>
           {unavailable ? (
             <p className="text-lg leading-snug">{VIP_UNAVAILABLE_TEXT}</p>
           ) : (
             <>
-              <span className="vip-marker whitespace-nowrap text-[30px] uppercase leading-none">{offer.value}</span>
+              <span className="vip-marker whitespace-nowrap text-[24px] uppercase leading-none">{offer.value}</span>
               <button
                 type="button"
                 disabled={!productId}
                 onClick={() => productId && onBuy(productId)}
-                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[24px] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-primary px-4 py-2 text-base font-semibold text-primary-foreground shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 title={productId ? undefined : "Not available yet"}
               >
-                Buy now <ChevronRight className="h-5 w-5" strokeWidth={3} />
+                Buy now <ChevronRight className="h-4 w-4" strokeWidth={3} />
               </button>
             </>
           )}
