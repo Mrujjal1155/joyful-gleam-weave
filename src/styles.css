@@ -464,16 +464,16 @@
 
 /* VIP Pass page — a self-contained cream/peach theme */
 .vip-theme {
-  --vip-bg: oklch(0.975 0.018 60);
-  --vip-panel: oklch(0.89 0.07 55);
-  --vip-ink: oklch(0.2 0.01 50);
-  --vip-muted: oklch(0.42 0.01 50);
-  --vip-orange: oklch(0.74 0.17 55);
-  --vip-tan: oklch(0.75 0.08 55);
-  --vip-card-foot: oklch(0.92 0.06 60);
-  --vip-star: oklch(0.82 0.16 80);
-  --vip-cream-star: oklch(0.95 0.05 95);
-  --vip-glow: oklch(0.72 0.14 50);
+  --vip-bg: var(--background);
+  --vip-panel: color-mix(in oklch, var(--primary) 18%, var(--background));
+  --vip-ink: var(--foreground);
+  --vip-muted: var(--muted-foreground);
+  --vip-orange: var(--primary);
+  --vip-tan: color-mix(in oklch, var(--primary) 45%, var(--background));
+  --vip-card-foot: var(--secondary);
+  --vip-star: var(--accent);
+  --vip-cream-star: color-mix(in oklch, var(--accent) 35%, var(--background));
+  --vip-glow: var(--primary);
   background: var(--vip-bg);
   color: var(--vip-ink);
   font-family: "Instrument Sans", system-ui, sans-serif;
