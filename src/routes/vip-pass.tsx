@@ -49,9 +49,9 @@ function VipPassPage() {
         <div className="flex items-center justify-between rounded-full px-6 py-3 backdrop-blur-xl sm:px-14" style={{ background: "color-mix(in oklab, var(--vip-bg) 70%, transparent)", boxShadow: "0 10px 40px -20px var(--vip-glow)" }}>
           <Link to="/" className="flex items-center">{logo}</Link>
           {signedIn ? (
-            <button onClick={() => void supabase.auth.signOut()} className="rounded-full border-2 px-10 py-3 text-base font-semibold" style={{ background: "var(--vip-orange)", borderColor: "var(--vip-ink)", color: "var(--vip-ink)" }}>Sign out</button>
+            <button onClick={() => void supabase.auth.signOut()} className="shrink-0 whitespace-nowrap rounded-full border-2 px-6 py-2.5 text-base font-semibold sm:px-10 sm:py-3" style={{ background: "var(--vip-orange)", borderColor: "var(--vip-ink)", color: "var(--primary-foreground)" }}>Sign out</button>
           ) : (
-            <Link to="/auth" className="rounded-full border-2 px-10 py-3 text-base font-semibold" style={{ background: "var(--vip-orange)", borderColor: "var(--vip-ink)", color: "var(--vip-ink)" }}>Sign in</Link>
+            <Link to="/auth" className="shrink-0 whitespace-nowrap rounded-full border-2 px-6 py-2.5 text-base font-semibold sm:px-10 sm:py-3" style={{ background: "var(--vip-orange)", borderColor: "var(--vip-ink)", color: "var(--primary-foreground)" }}>Sign in</Link>
           )}
         </div>
       </header>
