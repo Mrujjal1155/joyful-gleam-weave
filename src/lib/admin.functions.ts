@@ -95,6 +95,7 @@ export const getAdminAccess = createServerFn({ method: "GET" }).handler(async ()
 const ADMIN_EDITABLE_SETTING_KEYS = new Set([
   ...Object.keys(SITE_DEFAULTS),
   "pricing_margin_percent",
+  "vip_offer_map",
   "pricing_round_to",
   "site_default_currency",
   "binance_enable_payid",
