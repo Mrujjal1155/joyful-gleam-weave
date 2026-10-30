@@ -237,7 +237,8 @@ export function StoreShell({ children }: { children: ReactNode }) {
     !pathname.startsWith("/auth") &&
     !pathname.startsWith("/admin");
 
-  const nav = links("site_nav");
+  const baseNav = links("site_nav");
+  const nav = baseNav.some((n) => n.href === "/vip-pass") ? baseNav : [...baseNav, { label: "VIP Pass", href: "/vip-pass" } as SiteLink];
   const socials = links("site_socials");
   const more = links("site_footer_categories_more")[0];
   const whatsapp = v("site_whatsapp");

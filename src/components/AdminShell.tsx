@@ -27,6 +27,7 @@ import {
   Store,
   TicketPercent,
   Layers,
+  Crown,
   Webhook,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -45,6 +46,7 @@ const NAV_GROUPS = [
       { to: "/admin/history", label: "Payment history", icon: Coins },
       { to: "/admin/coupons", label: "Coupons", icon: TicketPercent },
       { to: "/admin/bulk-discount", label: "Bulk discount", icon: Layers },
+      { to: "/admin/vip-products", label: "VIP Product First", icon: Crown },
       { to: "/admin/support", label: "Support", icon: LifeBuoy },
     ],
   },

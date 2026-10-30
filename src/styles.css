@@ -461,3 +461,27 @@
 @media (prefers-reduced-motion: reduce) {
   .radar-sweep, .radar-blip, .radar-ping { animation: none; }
 }
+
+/* VIP Pass page — a self-contained cream/peach theme */
+.vip-theme {
+  --vip-bg: oklch(0.975 0.018 60);
+  --vip-panel: oklch(0.89 0.07 55);
+  --vip-ink: oklch(0.2 0.01 50);
+  --vip-muted: oklch(0.42 0.01 50);
+  --vip-orange: oklch(0.74 0.17 55);
+  --vip-tan: oklch(0.75 0.08 55);
+  --vip-card-foot: oklch(0.92 0.06 60);
+  --vip-star: oklch(0.82 0.16 80);
+  --vip-cream-star: oklch(0.95 0.05 95);
+  --vip-glow: oklch(0.72 0.14 50);
+  background: var(--vip-bg);
+  color: var(--vip-ink);
+  font-family: "Instrument Sans", system-ui, sans-serif;
+}
+.vip-marker { font-family: "Permanent Marker", cursive; }
+.vip-dots { background-image: radial-gradient(circle, var(--vip-ink) 1.2px, transparent 1.6px); background-size: 10px 4px; background-repeat: repeat-x; height: 4px; }
+.vip-star { clip-path: polygon(50% 0%,61% 12%,77% 6%,80% 22%,96% 25%,90% 40%,100% 50%,90% 60%,96% 75%,80% 78%,77% 94%,61% 88%,50% 100%,39% 88%,23% 94%,20% 78%,4% 75%,10% 60%,0% 50%,10% 40%,4% 25%,20% 22%,23% 6%,39% 12%); }
+@keyframes vip-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.vip-marquee { animation: vip-marquee 40s linear infinite; }
+@keyframes vip-swing { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+.vip-swing { transform-origin: 50% 0; animation: vip-swing 4s ease-in-out infinite; }
