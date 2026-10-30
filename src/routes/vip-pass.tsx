@@ -129,7 +129,7 @@ function Badge({ kind }: { kind: VipOffer["badge"] }) {
   );
 }
 
-function OfferCard({ offer, productId, annual, onBuy }: { offer: VipOffer; productId?: string; annual?: boolean; onBuy: (id: string) => void }) {
+function OfferCard({ offer, productId, annual, onBuy }: { offer: VipOffer; productId?: string | undefined; annual?: boolean; onBuy: (id: string) => void }) {
   const unavailable = offer.badge === "unavailable";
   const strong = !annual || unavailable;
   return (
