@@ -65,7 +65,7 @@ function VipPassPage() {
           <p className="mt-6 text-xl" style={{ color: "var(--vip-muted)" }}>You must claim each offer to secure your code.</p>
         </div>
         <div className="flex justify-center">
-          <img src={heroImg} alt="VIP Product Pass badges" width={1024} height={1024} className="vip-swing w-full max-w-[640px] mix-blend-multiply" />
+          <img src={heroImg} alt="VIP Product Pass badges" width={1024} height={1024} className="w-full max-w-[640px] mix-blend-multiply [mask-image:radial-gradient(closest-side,black_80%,transparent)]" />
         </div>
       </section>
 
@@ -155,12 +155,12 @@ function OfferCard({ offer, productId, annual, onBuy }: { offer: VipOffer; produ
             <p className="text-lg leading-snug">{VIP_UNAVAILABLE_TEXT}</p>
           ) : (
             <>
-              <span className="vip-marker text-[34px] uppercase leading-none">{offer.value}</span>
+              <span className="vip-marker whitespace-nowrap text-[30px] uppercase leading-none">{offer.value}</span>
               <button
                 type="button"
                 disabled={!productId}
                 onClick={() => productId && onBuy(productId)}
-                className="inline-flex shrink-0 items-center gap-1 text-[26px] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[24px] disabled:cursor-not-allowed disabled:opacity-50"
                 title={productId ? undefined : "Not available yet"}
               >
                 Buy now <ChevronRight className="h-5 w-5" strokeWidth={3} />
