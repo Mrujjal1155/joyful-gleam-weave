@@ -26,6 +26,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackRouteImport } from './routes/track'
+import { Route as VipPassRouteImport } from './routes/vip-pass'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin/analytics'
 import { Route as AdminBulkDiscountRouteImport } from './routes/admin/bulk-discount'
@@ -38,6 +39,7 @@ import { Route as AdminProductsRouteImport } from './routes/admin/products'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as AdminSiteRouteImport } from './routes/admin/site'
 import { Route as AdminSupportRouteImport } from './routes/admin/support'
+import { Route as AdminVipProductsRouteImport } from './routes/admin/vip-products'
 import { Route as ApiIPNReceiveRouteImport } from './routes/api/IPNReceive'
 import { Route as OrderConfirmationRouteImport } from './routes/order.confirmation'
 import { Route as StoreIndexRouteImport } from './routes/store.index'
@@ -149,6 +151,11 @@ const TrackRoute = TrackRouteImport.update({
   path: '/track',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VipPassRoute = VipPassRouteImport.update({
+  id: '/vip-pass',
+  path: '/vip-pass',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -207,6 +214,11 @@ const AdminSiteRoute = AdminSiteRouteImport.update({
 const AdminSupportRoute = AdminSupportRouteImport.update({
   id: '/support',
   path: '/support',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminVipProductsRoute = AdminVipProductsRouteImport.update({
+  id: '/vip-products',
+  path: '/vip-products',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const ApiIPNReceiveRoute = ApiIPNReceiveRouteImport.update({
@@ -357,6 +369,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
+  '/vip-pass': typeof VipPassRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/bulk-discount': typeof AdminBulkDiscountRoute
   '/admin/categories': typeof AdminCategoriesRoute
@@ -368,6 +381,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/site': typeof AdminSiteRoute
   '/admin/support': typeof AdminSupportRoute
+  '/admin/vip-products': typeof AdminVipProductsRoute
   '/api/IPNReceive': typeof ApiIPNReceiveRoute
   '/order/confirmation': typeof OrderConfirmationRoute
   '/store/$id': typeof StoreIdRoute
@@ -412,6 +426,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
+  '/vip-pass': typeof VipPassRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/bulk-discount': typeof AdminBulkDiscountRoute
   '/admin/categories': typeof AdminCategoriesRoute
@@ -423,6 +438,7 @@ export interface FileRoutesByTo {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/site': typeof AdminSiteRoute
   '/admin/support': typeof AdminSupportRoute
+  '/admin/vip-products': typeof AdminVipProductsRoute
   '/api/IPNReceive': typeof ApiIPNReceiveRoute
   '/order/confirmation': typeof OrderConfirmationRoute
   '/store/$id': typeof StoreIdRoute
@@ -469,6 +485,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
+  '/vip-pass': typeof VipPassRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/bulk-discount': typeof AdminBulkDiscountRoute
   '/admin/categories': typeof AdminCategoriesRoute
@@ -480,6 +497,7 @@ export interface FileRoutesById {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/site': typeof AdminSiteRoute
   '/admin/support': typeof AdminSupportRoute
+  '/admin/vip-products': typeof AdminVipProductsRoute
   '/api/IPNReceive': typeof ApiIPNReceiveRoute
   '/order/confirmation': typeof OrderConfirmationRoute
   '/store/$id': typeof StoreIdRoute
@@ -527,6 +545,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/track'
+    | '/vip-pass'
     | '/admin/analytics'
     | '/admin/bulk-discount'
     | '/admin/categories'
@@ -538,6 +557,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/site'
     | '/admin/support'
+    | '/admin/vip-products'
     | '/api/IPNReceive'
     | '/order/confirmation'
     | '/store/$id'
@@ -582,6 +602,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/track'
+    | '/vip-pass'
     | '/admin/analytics'
     | '/admin/bulk-discount'
     | '/admin/categories'
@@ -593,6 +614,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/site'
     | '/admin/support'
+    | '/admin/vip-products'
     | '/api/IPNReceive'
     | '/order/confirmation'
     | '/store/$id'
@@ -638,6 +660,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/track'
+    | '/vip-pass'
     | '/admin/analytics'
     | '/admin/bulk-discount'
     | '/admin/categories'
@@ -649,6 +672,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/site'
     | '/admin/support'
+    | '/admin/vip-products'
     | '/api/IPNReceive'
     | '/order/confirmation'
     | '/store/$id'
@@ -695,6 +719,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   TrackRoute: typeof TrackRoute
+  VipPassRoute: typeof VipPassRoute
   ApiIPNReceiveRoute: typeof ApiIPNReceiveRoute
   OrderConfirmationRoute: typeof OrderConfirmationRoute
   StoreIdRoute: typeof StoreIdRoute
@@ -837,6 +862,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vip-pass': {
+      id: '/vip-pass'
+      path: '/vip-pass'
+      fullPath: '/vip-pass'
+      preLoaderRoute: typeof VipPassRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
@@ -919,6 +951,13 @@ declare module '@tanstack/react-router' {
       path: '/support'
       fullPath: '/admin/support'
       preLoaderRoute: typeof AdminSupportRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/vip-products': {
+      id: '/admin/vip-products'
+      path: '/vip-products'
+      fullPath: '/admin/vip-products'
+      preLoaderRoute: typeof AdminVipProductsRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/api/IPNReceive': {
@@ -1111,6 +1150,7 @@ interface AdminRouteRouteChildren {
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSiteRoute: typeof AdminSiteRoute
   AdminSupportRoute: typeof AdminSupportRoute
+  AdminVipProductsRoute: typeof AdminVipProductsRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminForwardingIpnLogsRoute: typeof AdminForwardingIpnLogsRoute
   AdminForwardingSettingsRoute: typeof AdminForwardingSettingsRoute
@@ -1132,6 +1172,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminSettingsRoute: AdminSettingsRoute,
   AdminSiteRoute: AdminSiteRoute,
   AdminSupportRoute: AdminSupportRoute,
+  AdminVipProductsRoute: AdminVipProductsRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminForwardingIpnLogsRoute: AdminForwardingIpnLogsRoute,
   AdminForwardingSettingsRoute: AdminForwardingSettingsRoute,
@@ -1163,6 +1204,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   TrackRoute: TrackRoute,
+  VipPassRoute: VipPassRoute,
   ApiIPNReceiveRoute: ApiIPNReceiveRoute,
   OrderConfirmationRoute: OrderConfirmationRoute,
   StoreIdRoute: StoreIdRoute,
