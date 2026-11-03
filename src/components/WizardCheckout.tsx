@@ -26,7 +26,7 @@ import { Label } from "@/components/ui/label";
 import { usePrefs } from "@/lib/prefs";
 import { isValidPhone } from "@/lib/phone";
 import epsCheckoutBanner from "@/assets/eps-checkout-banner.png.asset.json";
-import { quickcashBannerUrl } from "@/lib/quickcash-image";
+import { resolveQuickCashBanner } from "@/lib/quickcash-image";
 import paykoriCheckoutBanner from "@/assets/paykori-checkout-banner.png.asset.json";
 import zinipayCheckoutBanner from "@/assets/zinipay-checkout-banner.jpg";
 
@@ -463,7 +463,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                        {m.id === "eps" || m.id === "paykori" || m.id === "zinipay" || m.id === "quickcash" ? (
                         <>
                           <img
-                             src={m.id === "quickcash" ? pay?.quickcash_checkout_banner || quickcashBannerUrl : m.id === "zinipay" ? zinipayCheckoutBanner : m.id === "eps" ? epsCheckoutBanner.url : paykoriCheckoutBanner.url}
+                             src={m.id === "quickcash" ? resolveQuickCashBanner(pay?.quickcash_checkout_banner) : m.id === "zinipay" ? zinipayCheckoutBanner : m.id === "eps" ? epsCheckoutBanner.url : paykoriCheckoutBanner.url}
                              alt={m.id === "quickcash" ? "Pay with QuickCash using bKash, Nagad and Rocket" : m.id === "zinipay" ? "Pay with ZiniPay using bKash and Nagad" : m.id === "eps" ? "Pay with EPS using cards, banks and mobile financial services" : "Pay with Pay Kori using bKash, Nagad, Rocket and more"}
                             loading="eager"
                             decoding="async"
