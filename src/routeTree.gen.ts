@@ -63,6 +63,8 @@ import { Route as ApiPublicOxapayWebhookRouteImport } from './routes/api/public/
 import { Route as ApiPublicPaykoriReturnRouteImport } from './routes/api/public/paykori/return'
 import { Route as ApiPublicPaykoriWebhookRouteImport } from './routes/api/public/paykori/webhook'
 import { Route as ApiPublicPaymentForwardRouteImport } from './routes/api/public/payment/forward'
+import { Route as ApiPublicQuickcashReturnRouteImport } from './routes/api/public/quickcash/return'
+import { Route as ApiPublicQuickcashWebhookRouteImport } from './routes/api/public/quickcash/webhook'
 import { Route as ApiPublicZinipayReturnRouteImport } from './routes/api/public/zinipay/return'
 import { Route as ApiPublicZinipayWebhookRouteImport } from './routes/api/public/zinipay/webhook'
 
@@ -340,6 +342,18 @@ const ApiPublicPaymentForwardRoute = ApiPublicPaymentForwardRouteImport.update({
   path: '/api/public/payment/forward',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicQuickcashReturnRoute =
+  ApiPublicQuickcashReturnRouteImport.update({
+    id: '/api/public/quickcash/return',
+    path: '/api/public/quickcash/return',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicQuickcashWebhookRoute =
+  ApiPublicQuickcashWebhookRouteImport.update({
+    id: '/api/public/quickcash/webhook',
+    path: '/api/public/quickcash/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicZinipayReturnRoute = ApiPublicZinipayReturnRouteImport.update({
   id: '/api/public/zinipay/return',
   path: '/api/public/zinipay/return',
@@ -406,6 +420,8 @@ export interface FileRoutesByFullPath {
   '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
   '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
   '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
+  '/api/public/quickcash/return': typeof ApiPublicQuickcashReturnRoute
+  '/api/public/quickcash/webhook': typeof ApiPublicQuickcashWebhookRoute
   '/api/public/zinipay/return': typeof ApiPublicZinipayReturnRoute
   '/api/public/zinipay/webhook': typeof ApiPublicZinipayWebhookRoute
 }
@@ -463,6 +479,8 @@ export interface FileRoutesByTo {
   '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
   '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
   '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
+  '/api/public/quickcash/return': typeof ApiPublicQuickcashReturnRoute
+  '/api/public/quickcash/webhook': typeof ApiPublicQuickcashWebhookRoute
   '/api/public/zinipay/return': typeof ApiPublicZinipayReturnRoute
   '/api/public/zinipay/webhook': typeof ApiPublicZinipayWebhookRoute
 }
@@ -522,6 +540,8 @@ export interface FileRoutesById {
   '/api/public/paykori/return': typeof ApiPublicPaykoriReturnRoute
   '/api/public/paykori/webhook': typeof ApiPublicPaykoriWebhookRoute
   '/api/public/payment/forward': typeof ApiPublicPaymentForwardRoute
+  '/api/public/quickcash/return': typeof ApiPublicQuickcashReturnRoute
+  '/api/public/quickcash/webhook': typeof ApiPublicQuickcashWebhookRoute
   '/api/public/zinipay/return': typeof ApiPublicZinipayReturnRoute
   '/api/public/zinipay/webhook': typeof ApiPublicZinipayWebhookRoute
 }
@@ -582,6 +602,8 @@ export interface FileRouteTypes {
     | '/api/public/paykori/return'
     | '/api/public/paykori/webhook'
     | '/api/public/payment/forward'
+    | '/api/public/quickcash/return'
+    | '/api/public/quickcash/webhook'
     | '/api/public/zinipay/return'
     | '/api/public/zinipay/webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -639,6 +661,8 @@ export interface FileRouteTypes {
     | '/api/public/paykori/return'
     | '/api/public/paykori/webhook'
     | '/api/public/payment/forward'
+    | '/api/public/quickcash/return'
+    | '/api/public/quickcash/webhook'
     | '/api/public/zinipay/return'
     | '/api/public/zinipay/webhook'
   id:
@@ -697,6 +721,8 @@ export interface FileRouteTypes {
     | '/api/public/paykori/return'
     | '/api/public/paykori/webhook'
     | '/api/public/payment/forward'
+    | '/api/public/quickcash/return'
+    | '/api/public/quickcash/webhook'
     | '/api/public/zinipay/return'
     | '/api/public/zinipay/webhook'
   fileRoutesById: FileRoutesById
@@ -737,6 +763,8 @@ export interface RootRouteChildren {
   ApiPublicPaykoriReturnRoute: typeof ApiPublicPaykoriReturnRoute
   ApiPublicPaykoriWebhookRoute: typeof ApiPublicPaykoriWebhookRoute
   ApiPublicPaymentForwardRoute: typeof ApiPublicPaymentForwardRoute
+  ApiPublicQuickcashReturnRoute: typeof ApiPublicQuickcashReturnRoute
+  ApiPublicQuickcashWebhookRoute: typeof ApiPublicQuickcashWebhookRoute
   ApiPublicZinipayReturnRoute: typeof ApiPublicZinipayReturnRoute
   ApiPublicZinipayWebhookRoute: typeof ApiPublicZinipayWebhookRoute
 }
@@ -1121,6 +1149,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentForwardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/quickcash/return': {
+      id: '/api/public/quickcash/return'
+      path: '/api/public/quickcash/return'
+      fullPath: '/api/public/quickcash/return'
+      preLoaderRoute: typeof ApiPublicQuickcashReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/quickcash/webhook': {
+      id: '/api/public/quickcash/webhook'
+      path: '/api/public/quickcash/webhook'
+      fullPath: '/api/public/quickcash/webhook'
+      preLoaderRoute: typeof ApiPublicQuickcashWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/zinipay/return': {
       id: '/api/public/zinipay/return'
       path: '/api/public/zinipay/return'
@@ -1222,6 +1264,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPaykoriReturnRoute: ApiPublicPaykoriReturnRoute,
   ApiPublicPaykoriWebhookRoute: ApiPublicPaykoriWebhookRoute,
   ApiPublicPaymentForwardRoute: ApiPublicPaymentForwardRoute,
+  ApiPublicQuickcashReturnRoute: ApiPublicQuickcashReturnRoute,
+  ApiPublicQuickcashWebhookRoute: ApiPublicQuickcashWebhookRoute,
   ApiPublicZinipayReturnRoute: ApiPublicZinipayReturnRoute,
   ApiPublicZinipayWebhookRoute: ApiPublicZinipayWebhookRoute,
 }
