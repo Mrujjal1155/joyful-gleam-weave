@@ -41,6 +41,7 @@ import { usePrefs } from "@/lib/prefs";
 import { productionUrlFor } from "@/lib/site-url";
 import { isValidPhone } from "@/lib/phone";
 import epsCheckoutBanner from "@/assets/eps-checkout-banner.png.asset.json";
+import { quickcashBannerUrl } from "@/lib/quickcash-image";
 import paykoriCheckoutBanner from "@/assets/paykori-checkout-banner.png.asset.json";
 import zinipayCheckoutBanner from "@/assets/zinipay-checkout-banner.jpg";
 import { useT } from "@/lib/i18n";
@@ -530,22 +531,22 @@ function CheckoutPage() {
                           onClick={() => setMethod(m.id)}
                           aria-label={m.id === "eps" ? "Pay with EPS" : m.label}
                            className={`rounded-2xl border text-left transition-all hover:-translate-y-0.5 ${
-                              m.id === "eps" || m.id === "paykori" || m.id === "zinipay" ? "overflow-hidden p-3 sm:col-span-3" : "p-4"
+                              m.id === "eps" || m.id === "paykori" || m.id === "zinipay" || m.id === "quickcash" ? "overflow-hidden p-3 sm:col-span-3" : "p-4"
                            } ${
                              on ? "border-primary bg-primary/10 card-glow" : "border-border bg-card"
                            }`}
                          >
-                            {m.id === "eps" || m.id === "paykori" || m.id === "zinipay" ? (
+                            {m.id === "eps" || m.id === "paykori" || m.id === "zinipay" || m.id === "quickcash" ? (
                              <>
                                <img
-                                  src={m.id === "zinipay" ? zinipayCheckoutBanner : m.id === "eps" ? epsCheckoutBanner.url : paykoriCheckoutBanner.url}
-                                  alt={m.id === "zinipay" ? "Pay with ZiniPay using bKash and Nagad" : m.id === "eps" ? "Pay with EPS using cards, banks and mobile financial services" : "Pay with Pay Kori using bKash, Nagad, Rocket and more"}
+                                  src={m.id === "quickcash" ? quickcashBannerUrl : m.id === "zinipay" ? zinipayCheckoutBanner : m.id === "eps" ? epsCheckoutBanner.url : paykoriCheckoutBanner.url}
+                                  alt={m.id === "quickcash" ? "Pay with QuickCash using bKash, Nagad and Rocket" : m.id === "zinipay" ? "Pay with ZiniPay using bKash and Nagad" : m.id === "eps" ? "Pay with EPS using cards, banks and mobile financial services" : "Pay with Pay Kori using bKash, Nagad, Rocket and more"}
                                  loading="eager"
                                  decoding="async"
                                  className="h-auto w-full rounded-lg object-contain"
                                />
                                <p className="mt-2 text-xs text-muted-foreground">
-                                  {m.id === "zinipay" ? "ZiniPay secure gateway" : m.id === "eps" ? "Instant — EPS secure gateway" : "Instant — Pay Kori secure gateway"} · pay {money(total)}
+                                  {m.id === "quickcash" ? "Instant — QuickCash secure gateway" : m.id === "zinipay" ? "ZiniPay secure gateway" : m.id === "eps" ? "Instant — EPS secure gateway" : "Instant — Pay Kori secure gateway"} · pay {money(total)}
                                </p>
                              </>
                            ) : (
