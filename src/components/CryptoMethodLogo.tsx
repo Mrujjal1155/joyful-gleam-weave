@@ -60,6 +60,13 @@ export function CryptoMethodLogo({ id }: { id: string }) {
       />
     );
   }
+  if (id === "quickcash") {
+    return (
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-black text-primary-foreground" aria-hidden>
+        QC
+      </span>
+    );
+  }
   const badge = id === "usdt_bep20" ? "bep" : "trc";
   return (
     <span className="relative h-12 w-12 shrink-0">

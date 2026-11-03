@@ -34,6 +34,7 @@ export function HowToOrder() {
     { id: "eps", label: "EPS", banner: epsBanner.url, enabled: pay?.eps_enabled },
     { id: "paykori", label: "Pay Kori", banner: paykoriBanner.url, enabled: pay?.paykori_enabled },
     { id: "zinipay", label: "ZiniPay", banner: zinipayBanner, enabled: pay?.zinipay_enabled },
+    { id: "quickcash", label: "Quick Cash", banner: null, enabled: pay?.quickcash_enabled },
     { id: "oxapay", label: "OxaPay", banner: null, enabled: pay?.oxapay_enabled },
     { id: "binance", label: "Binance Pay", banner: null, enabled: pay?.binance_pay_enabled },
     { id: "usdt_bep20", label: "USDT BEP20", banner: null, enabled: pay?.crypto_enabled && !!pay.usdt_bep20_address },
