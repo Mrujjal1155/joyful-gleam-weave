@@ -22,6 +22,8 @@ import { PaykoriTestCard } from "@/components/PaykoriTestCard";
 import { ZinipayTestCard } from "@/components/ZinipayTestCard";
 import { QuickCashCard } from "@/components/QuickCashCard";
 import { OxapayTestCard } from "@/components/OxapayTestCard";
+import { ImageUploadField } from "@/components/ImageUploadField";
+import { quickcashBannerUrl } from "@/lib/quickcash-image";
 
 export const Route = createFileRoute("/admin/settings")({
   head: () => ({
@@ -42,7 +44,7 @@ type FieldDef = {
   key: string;
   label: string;
   hint?: string;
-  type?: "text" | "textarea" | "switch" | "password";
+  type?: "text" | "textarea" | "switch" | "password" | "image";
   placeholder?: string;
 };
 
@@ -162,7 +164,10 @@ const SECTIONS: SectionDef[] = [
     title: "Quick Cash — bKash / Nagad / Rocket / Upay",
     description: "QuickCash hosted checkout, verified with QuickCash before delivery. Save your keys below; off until you enable it.",
     icon: Smartphone,
-    fields: [{ key: "quickcash_enabled", label: "Enable Quick Cash checkout", type: "switch" }],
+    fields: [
+      { key: "quickcash_enabled", label: "Enable Quick Cash checkout", type: "switch" },
+      { key: "quickcash_checkout_banner", label: "Checkout payment image", type: "image", hint: "Upload an image, then press Save settings. Remove the custom image to restore the default." },
+    ],
     extra: "quickcash",
   },
   {
@@ -246,6 +251,7 @@ function SettingsPage() {
       toast.success("Settings saved");
       setTestNonce((n) => n + 1);
       broadcastSiteUpdate();
+      void qc.invalidateQueries({ queryKey: ["store-pay"] });
       void qc.invalidateQueries({ queryKey: ["admin-settings"] });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not save");
@@ -293,7 +299,13 @@ function SettingsPage() {
               ) : (
                 <div key={f.key} className="space-y-1.5">
                   <Label htmlFor={f.key}>{f.label}</Label>
-                  {f.type === "textarea" ? (
+                  {f.type === "image" ? (
+                    <div className="space-y-3">
+                      <ImageUploadField value={values[f.key] ?? ""} onChange={(url) => set(f.key, url)} />
+                      <img src={values[f.key] || quickcashBannerUrl} alt="QuickCash checkout payment image" className="h-auto w-full rounded-lg border border-border object-contain" />
+                      <a href={values[f.key] || quickcashBannerUrl} target="_blank" rel="noreferrer" className="text-sm text-primary underline">Open payment image</a>
+                    </div>
+                  ) : f.type === "textarea" ? (
                     <Textarea
                       id={f.key}
                       rows={4}

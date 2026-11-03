@@ -111,6 +111,7 @@ const ADMIN_EDITABLE_SETTING_KEYS = new Set([
   "zinipay_enabled",
   "oxapay_enabled",
   "quickcash_enabled",
+  "quickcash_checkout_banner",
   "eps_username",
   "eps_password",
   "eps_hash_key",
