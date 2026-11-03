@@ -75,6 +75,7 @@ function CartCheckoutPage() {
     ...(whatsapp.trim() ? { whatsapp: whatsapp.trim() } : {}),
   };
 
+  const submitLock = useRef(false);
   const submit = useMutation({
     mutationFn: async () => {
       setError(null);
@@ -250,7 +251,7 @@ function CartCheckoutPage() {
 
                 {error ? <p className="text-sm font-medium text-destructive">{error}</p> : null}
 
-                <Button className="w-full" disabled={!ready || submit.isPending} onClick={() => submit.mutate()}>
+                <Button className="w-full" disabled={!ready || submit.isPending || submitLock.current} onClick={() => { if (submitLock.current) return; submitLock.current = true; submit.mutate(undefined, { onError: () => { submitLock.current = false; } }); }}>
                   {submit.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                   {active?.id === "eps" ? t("Pay {amount} securely", { amount: money(subtotal) }) : t("Confirm payment")}
                 </Button>
