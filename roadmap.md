@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add QuickCash image upload in Admin Settings, save the image URL, and use it in both checkout themes; verify available public flows.
+
 - [x] Replace QuickCash banner in both checkout themes; desktop/mobile screenshots confirm the uploaded image loads from the public asset host, with no mobile overflow.
 - [ ] Verify QuickCash banner on the self-hosted live site after redeployment — blocked by the owner updating the live deployment.
 

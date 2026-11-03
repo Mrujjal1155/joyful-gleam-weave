@@ -316,6 +316,7 @@ const PAY_KEYS = [
   "eps_store_id",
   "pay_instructions",
   "support_contact",
+  "quickcash_checkout_banner",
 ];
 
 function on(v: string | undefined, fallback = true) {
@@ -347,6 +348,7 @@ export const getStorePayInfo = createServerFn({ method: "GET" }).handler(async (
     zinipay_enabled: await zinipayReady(),
     oxapay_enabled: await oxapayReady(),
     quickcash_enabled: await quickcashReady(),
+    quickcash_checkout_banner: cfg["quickcash_checkout_banner"] || "",
   };
 });
 

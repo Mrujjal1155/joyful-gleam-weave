@@ -25,4 +25,4 @@
 - The homepage order walkthrough is a client-only illustrative state machine beside the live feed, reusing public catalogue and enabled gateway reads without invoking real payment or order mutations.
 - Storefront and checkout resolve custom pricing through the shared pure pricing helper; persist automatic replacements with a conditional old-price match to keep subsequent reads consistent and avoid duplicate notices.
 - QuickCash keys (public key, API secret, optional webhook secret) live in the service-role-only payment_credentials table, and settlement re-checks the stored invoice and BDT amount with QuickCash payment-status, because webhooks and return visits are only hints.
-- Both checkout themes use the shared QuickCash banner URL resolved against the public Lovable asset host, because self-hosted domains do not provide the asset gateway.
+- Both checkout themes prefer the admin-uploaded QuickCash image setting served through the same-origin private-storage asset proxy; only the bundled fallback resolves against the public Lovable asset host because self-hosted domains lack the Lovable asset gateway.
