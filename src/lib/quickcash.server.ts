@@ -23,7 +23,7 @@ async function call(cfg: QuickCashConfig, path: string, init: { method: "GET" | 
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (init.auth !== false) { headers["Authorization"] = `Bearer ${cfg.publicKey}`; headers["X-Api-Secret"] = cfg.apiSecret; }
     const res = await fetch(`${BASE}${path}`, {
-      method: init.method, headers, body: init.body ? JSON.stringify(init.body) : undefined,
+      method: init.method, headers, body: init.body ? JSON.stringify(init.body) : null,
       signal: AbortSignal.timeout(20000), redirect: "manual",
     });
     const json: unknown = await res.json().catch(() => null);
@@ -48,7 +48,7 @@ function errorMessage(status: number, json: unknown) {
 const checkoutUrl = z.string().url().refine((v) => new URL(v).protocol === "https:");
 
 export async function createQuickCashPayment(cfg: QuickCashConfig, input: {
-  amount: number; orderNo: string; name: string; email: string; phone?: string; callbackUrl: string; returnUrl: string;
+  amount: number; orderNo: string; name: string; email: string; phone?: string | undefined; callbackUrl: string; returnUrl: string;
 }) {
   const r = await call(cfg, "/create-payment", {
     method: "POST",
