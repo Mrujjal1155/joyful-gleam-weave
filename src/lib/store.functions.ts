@@ -346,6 +346,7 @@ export const getStorePayInfo = createServerFn({ method: "GET" }).handler(async (
     paykori_enabled: await paykoriReady(),
     zinipay_enabled: await zinipayReady(),
     oxapay_enabled: await oxapayReady(),
+    quickcash_enabled: await quickcashReady(),
   };
 });
 
@@ -368,6 +369,14 @@ async function zinipayReady(): Promise<boolean> {
     const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
     const { zinipayConfig } = await import("@/lib/zinipay.server");
     return zinipayConfig(await loadPaymentSettings()).enabled;
+  } catch { return false; }
+}
+
+async function quickcashReady(): Promise<boolean> {
+  try {
+    const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
+    const { quickcashConfig } = await import("@/lib/quickcash.server");
+    return quickcashConfig(await loadPaymentSettings()).enabled;
   } catch { return false; }
 }
 
@@ -683,6 +692,30 @@ export const startZinipayCheckout = createServerFn({ method: "POST" })
     }
     const { data: saved, error } = await supabaseAdmin.from('orders').update({ txid: `ZPI-${created.invoiceId}`, notes: `ZINI_BDT:${amount.toFixed(2)}${data.whatsapp ? ` | WhatsApp: ${data.whatsapp}` : ''}` }).eq('order_no', orderNo).eq('status', 'pending').select('id');
     if (error || !saved?.length) return { ok: false as const, error: 'Could not save the invoice. Do not pay; please try again.', url: null, order_no: orderNo };
+    return { ok: true as const, error: null, url: created.url, order_no: orderNo };
+  });
+
+export const startQuickCashCheckout = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => orderInput.parse(input))
+  .handler(async ({ data }) => {
+    const { quickcashConfig, createQuickCashPayment } = await import("@/lib/quickcash.server");
+    const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
+    const { usdToBdt } = await import("@/lib/eps.server");
+    const cfg = quickcashConfig(await loadPaymentSettings());
+    if (!cfg.enabled) return { ok: false as const, error: "QuickCash checkout is not enabled yet.", url: null, order_no: null };
+    const { orderNo, total, supabaseAdmin } = await priceAndCreateOrder({ ...data, payment_method: "quickcash", txid: `QCO-${crypto.randomUUID()}` });
+    const { siteBaseUrl } = await import("@/lib/email/resend.server");
+    const base = siteBaseUrl();
+    const query = new URLSearchParams({ order: orderNo, email: data.customer_email });
+    const amount = Math.round(usdToBdt(total, cfg.rate) * 100) / 100;
+    const created = await createQuickCashPayment(cfg, { amount, orderNo, name: data.customer_name, email: data.customer_email, phone: data.whatsapp,
+      returnUrl: `${base}/api/public/quickcash/return?${query}`, callbackUrl: `${base}/api/public/quickcash/webhook` });
+    if (!created.ok) {
+      await supabaseAdmin.from("orders").update({ notes: created.error, status: "failed" }).eq("order_no", orderNo);
+      return { ok: false as const, error: created.error, url: null, order_no: orderNo };
+    }
+    const { data: saved, error } = await supabaseAdmin.from("orders").update({ txid: `QCI-${created.invoiceId}`, notes: `QC_BDT:${amount.toFixed(2)}${data.whatsapp ? ` | WhatsApp: ${data.whatsapp}` : ""}` }).eq("order_no", orderNo).eq("status", "pending").select("id");
+    if (error || !saved?.length) return { ok: false as const, error: "Could not save the invoice. Do not pay; please try again.", url: null, order_no: orderNo };
     return { ok: true as const, error: null, url: created.url, order_no: orderNo };
   });
 

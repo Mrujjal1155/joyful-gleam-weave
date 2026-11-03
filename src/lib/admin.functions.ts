@@ -110,6 +110,7 @@ const ADMIN_EDITABLE_SETTING_KEYS = new Set([
   "paykori_base",
   "zinipay_enabled",
   "oxapay_enabled",
+  "quickcash_enabled",
   "eps_username",
   "eps_password",
   "eps_hash_key",
@@ -1476,5 +1477,39 @@ export const saveZinipayApiKey = createServerFn({ method: "POST" })
     const db = await admin();
     const { error } = await db.from("payment_credentials" as never).upsert({ name: "zinipay_api_key", value: data.apiKey, updated_at: new Date().toISOString() } as never, { onConflict: "name" });
     if (error) throw new Error("Could not save the API key. Please try again.");
+    return { ok: true };
+  });
+
+export const testQuickCashConnection = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.userId, context.claims);
+    const { loadPaymentSettings } = await import("@/lib/payments/settings.server");
+    const { quickcashConfig, testQuickCash } = await import("@/lib/quickcash.server");
+    const cfg = quickcashConfig(await loadPaymentSettings());
+    const hint = (v: string) => (v ? `••••${v.slice(-4)}` : "");
+    return { ...(await testQuickCash(cfg)), enabled: cfg.enabled, testMode: cfg.testMode,
+      keyHint: hint(cfg.publicKey), secretHint: hint(cfg.apiSecret), webhookHint: hint(cfg.webhookSecret) };
+  });
+
+/** Write-only: admins save QuickCash credentials; they are never returned to the browser. */
+export const saveQuickCashCredentials = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => {
+    const v = z.string().trim().min(8).max(300).regex(/^[A-Za-z0-9_\-.]+$/, "Invalid key format").optional();
+    return z.object({ publicKey: v, apiSecret: v, webhookSecret: v }).parse(input);
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.userId, context.claims);
+    const db = await admin();
+    const now = new Date().toISOString();
+    const rows = [
+      data.publicKey && { name: "quickcash_public_key", value: data.publicKey, updated_at: now },
+      data.apiSecret && { name: "quickcash_api_secret", value: data.apiSecret, updated_at: now },
+      data.webhookSecret && { name: "quickcash_webhook_secret", value: data.webhookSecret, updated_at: now },
+    ].filter(Boolean);
+    if (!rows.length) throw new Error("Enter at least one key to save.");
+    const { error } = await db.from("payment_credentials" as never).upsert(rows as never, { onConflict: "name" });
+    if (error) throw new Error("Could not save the keys. Please try again.");
     return { ok: true };
   });

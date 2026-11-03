@@ -22,7 +22,7 @@ export async function verifyPayment(input: VerifyInput): Promise<VerifyResult> {
 
   // Hosted invoices must only be settled by their provider-specific verifier.
   // Never treat a hosted invoice as a Binance/on-chain transaction.
-  if (method === "zinipay" || method === "paykori") {
+  if (method === "zinipay" || method === "paykori" || method === "quickcash") {
     return { ok: false, pending: true, error: "Waiting for secure gateway verification." };
   }
 

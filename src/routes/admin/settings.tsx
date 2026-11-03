@@ -20,6 +20,7 @@ import { broadcastSiteUpdate } from "@/lib/site-refresh";
 import { AdminSecurityCard } from "@/components/AdminSecurityCard";
 import { PaykoriTestCard } from "@/components/PaykoriTestCard";
 import { ZinipayTestCard } from "@/components/ZinipayTestCard";
+import { QuickCashCard } from "@/components/QuickCashCard";
 import { OxapayTestCard } from "@/components/OxapayTestCard";
 
 export const Route = createFileRoute("/admin/settings")({
@@ -51,7 +52,7 @@ type SectionDef = {
   description: string;
   icon: typeof Mail;
   fields: FieldDef[];
-  extra?: "currency" | "binance" | "email-templates" | "qorix" | "admin-security" | "paykori" | "zinipay" | "oxapay";
+  extra?: "currency" | "binance" | "email-templates" | "qorix" | "admin-security" | "paykori" | "zinipay" | "oxapay" | "quickcash";
   extraPosition?: "before" | "after";
 };
 
@@ -157,6 +158,14 @@ const SECTIONS: SectionDef[] = [
     extra: "zinipay",
   },
   {
+    id: "quickcash",
+    title: "Quick Cash — bKash / Nagad / Rocket / Upay",
+    description: "QuickCash hosted checkout, verified with QuickCash before delivery. Save your keys below; off until you enable it.",
+    icon: Smartphone,
+    fields: [{ key: "quickcash_enabled", label: "Enable Quick Cash checkout", type: "switch" }],
+    extra: "quickcash",
+  },
+  {
     id: "oxapay",
     title: "OxaPay — Crypto (USDT, BTC, TRX…)",
     description: "Hosted crypto checkout priced in USD, verified with OxaPay before delivery. Off until you enable it.",
@@ -253,6 +262,7 @@ function SettingsPage() {
     if (kind === "paykori") return <PaykoriTestCard nonce={testNonce} />;
     if (kind === "zinipay") return <ZinipayTestCard nonce={testNonce} />;
     if (kind === "oxapay") return <OxapayTestCard nonce={testNonce} />;
+    if (kind === "quickcash") return <QuickCashCard nonce={testNonce} />;
     if (kind === "admin-security") return <AdminSecurityCard values={values} set={set} />;
     return null;
   }

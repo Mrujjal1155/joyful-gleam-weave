@@ -24,3 +24,4 @@
 - Coupon preview and order creation use the shared pure coupon-discount calculator, passing the validated line quantity, so displayed and charged totals follow identical rounding rules.
 - The homepage order walkthrough is a client-only illustrative state machine beside the live feed, reusing public catalogue and enabled gateway reads without invoking real payment or order mutations.
 - Storefront and checkout resolve custom pricing through the shared pure pricing helper; persist automatic replacements with a conditional old-price match to keep subsequent reads consistent and avoid duplicate notices.
+- QuickCash keys (public key, API secret, optional webhook secret) live in the service-role-only payment_credentials table, and settlement re-checks the stored invoice and BDT amount with QuickCash payment-status, because webhooks and return visits are only hints.

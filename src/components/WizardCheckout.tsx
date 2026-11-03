@@ -14,6 +14,7 @@ import {
   startEpsCheckout,
   startPaykoriCheckout,
   startZinipayCheckout,
+  startQuickCashCheckout,
   startOxapayCheckout,
   type StoreProduct,
 } from "@/lib/store.functions";
@@ -32,6 +33,7 @@ const METHODS = [
   { id: "eps", label: "কার্ড / বিকাশ / নগদ / রকেট", hint: "EPS সিকিউর গেটওয়ে", icon: Wallet },
   { id: "paykori", label: "বিকাশ / নগদ (Pay Kori)", hint: "Pay Kori সিকিউর গেটওয়ে", icon: Wallet },
   { id: "zinipay", label: "বিকাশ / নগদ (ZiniPay)", hint: "ZiniPay সিকিউর গেটওয়ে", icon: Wallet },
+  { id: "quickcash", label: "বিকাশ / নগদ / রকেট (Quick Cash)", hint: "Quick Cash সিকিউর গেটওয়ে", icon: Wallet },
   { id: "oxapay", label: "ক্রিপ্টো (OxaPay)", icon: Wallet, hint: "USDT, BTC, TRX ও আরও — OxaPay" },
   { id: "binance", label: "Binance Pay", hint: "Pay ID transfer", icon: CreditCard },
   { id: "usdt_bep20", label: "USDT · BEP-20", hint: "BNB Smart Chain", icon: CreditCard },
@@ -52,6 +54,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
   const startPaykori = useServerFn(startPaykoriCheckout);
   const startZinipay = useServerFn(startZinipayCheckout);
   const startOxapay = useServerFn(startOxapayCheckout);
+  const startQuickCash = useServerFn(startQuickCashCheckout);
   const verifyCoupon = useServerFn(checkCoupon);
   const { money } = usePrefs();
 
@@ -99,6 +102,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
         if (m.id === "paykori") return pay.paykori_enabled;
         if (m.id === "zinipay") return pay.zinipay_enabled;
         if (m.id === "oxapay") return pay.oxapay_enabled;
+        if (m.id === "quickcash") return pay.quickcash_enabled;
         return pay.crypto_enabled;
       }),
     [pay],
@@ -125,7 +129,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
   }, [qty]);
 
   const mmss = `${String(Math.floor(secondsLeft / 60)).padStart(2, "0")} : ${String(secondsLeft % 60).padStart(2, "0")}`;
-  const isEps = method === "eps" || method === "paykori" || method === "zinipay" || method === "oxapay";
+  const isEps = method === "eps" || method === "paykori" || method === "zinipay" || method === "oxapay" || method === "quickcash";
   const addressKey =
     method === "binance" ? "binance_pay_id" : method === "usdt_bep20" ? "usdt_bep20_address" : "usdt_trc20_address";
   const address = isEps ? "" : String(pay?.[addressKey as keyof typeof pay] ?? "");
@@ -148,7 +152,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
   const epsMut = useMutation({
     mutationFn: async (): Promise<{ ok: boolean; error: string | null; url: string | null; order_no: string | null }> => {
       if (stockError) throw new Error(stockError);
-      return (method === "oxapay" ? startOxapay : method === "zinipay" ? startZinipay : method === "paykori" ? startPaykori : startEpsFn)({
+      return (method === "quickcash" ? startQuickCash : method === "oxapay" ? startOxapay : method === "zinipay" ? startZinipay : method === "paykori" ? startPaykori : startEpsFn)({
         data: {
           product_id: product.id,
           quantity: qty,

@@ -26,6 +26,7 @@ import {
   startEpsCheckout,
   startPaykoriCheckout,
   startZinipayCheckout,
+  startQuickCashCheckout,
   startOxapayCheckout,
 } from "@/lib/store.functions";
 import { StoreShell, priceTag } from "@/components/StoreShell";
@@ -85,6 +86,7 @@ const METHODS = [
   { id: "eps", label: "Card / bKash / Nagad / Rocket", key: "eps_enabled", icon: Wallet, hint: "EPS secure gateway" },
   { id: "paykori", label: "bKash / Nagad (Pay Kori)", key: "paykori_enabled", icon: Wallet, hint: "Pay Kori secure gateway" },
   { id: "zinipay", label: "bKash / Nagad (ZiniPay)", key: "zinipay_enabled", icon: Wallet, hint: "ZiniPay secure gateway" },
+  { id: "quickcash", label: "bKash / Nagad / Rocket (Quick Cash)", key: "quickcash_enabled", icon: Wallet, hint: "Quick Cash secure gateway" },
   { id: "oxapay", label: "Crypto (OxaPay)", key: "oxapay_enabled", icon: Wallet, hint: "USDT, BTC, TRX & more — OxaPay" },
 ] as const;
 
@@ -99,6 +101,7 @@ function CheckoutPage() {
   const startPaykori = useServerFn(startPaykoriCheckout);
   const startZinipay = useServerFn(startZinipayCheckout);
   const startOxapay = useServerFn(startOxapayCheckout);
+  const startQuickCash = useServerFn(startQuickCashCheckout);
   const verifyCoupon = useServerFn(checkCoupon);
   const { money, usd, currency } = usePrefs();
 
@@ -154,7 +157,7 @@ function CheckoutPage() {
   const discount = bulkOff > 0 ? bulkOff : applied ? Math.min(applied.discount, subtotal) : 0;
   const total = Math.round((subtotal - discount) * 100) / 100;
   const methodKey = METHODS.find((m) => m.id === method)?.key ?? "binance_pay_id";
-  const isEps = method === "eps" || method === "paykori" || method === "zinipay" || method === "oxapay";
+  const isEps = method === "eps" || method === "paykori" || method === "zinipay" || method === "oxapay" || method === "quickcash";
   const address = isEps ? "" : String(pay?.[methodKey as keyof typeof pay] ?? "");
 
   // Field-level validation, shown once the customer tries to move on.
@@ -188,6 +191,7 @@ function CheckoutPage() {
     if (m.id === "paykori") return pay.paykori_enabled;
     if (m.id === "zinipay") return pay.zinipay_enabled;
         if (m.id === "oxapay") return pay.oxapay_enabled;
+    if (m.id === "quickcash") return pay.quickcash_enabled;
     return pay.crypto_enabled;
   });
 
@@ -274,7 +278,7 @@ function CheckoutPage() {
   const epsMut = useMutation({
     mutationFn: async (): Promise<{ ok: boolean; error: string | null; url: string | null; order_no: string | null }> => {
       if (stockError) throw new Error(stockError);
-      return (method === "oxapay" ? startOxapay : method === "zinipay" ? startZinipay : method === "paykori" ? startPaykori : startEpsFn)({
+      return (method === "quickcash" ? startQuickCash : method === "oxapay" ? startOxapay : method === "zinipay" ? startZinipay : method === "paykori" ? startPaykori : startEpsFn)({
         data: {
           product_id: id,
           quantity: qty,
