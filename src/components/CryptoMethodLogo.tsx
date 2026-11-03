@@ -81,10 +81,10 @@ export function CryptoMethodLogo({ id }: { id: string }) {
 export function CryptoMethodTitle({ id, label }: { id: string; label: string }) {
   if (id === "binance") {
     return (
-      <span className="block truncate text-base font-bold">
+      <span className="block break-words text-base font-bold leading-tight">
         <span className="text-warning">Binance</span> Pay
       </span>
     );
   }
-  return <span className="block truncate text-base font-bold">{label.replace("·", "-").replace("-20", "20").replace("BEP-", "BEP").replace("TRC-", "TRC")}</span>;
+  return <span className="block break-words text-base font-bold leading-tight">{label.replace("·", "-").replace("-20", "20").replace("BEP-", "BEP").replace("TRC-", "TRC")}</span>;
 }
