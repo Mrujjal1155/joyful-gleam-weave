@@ -3,7 +3,7 @@ import { activeTier, bulkDiscount, tierUnitPrice, type BulkTier } from "@/lib/bu
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, ChevronRight, Clock, Copy, CreditCard, Mail, Minus, Plus, ShieldCheck, TicketPercent, Wallet, Zap } from "lucide-react";
 import { toast } from "sonner";
 
@@ -26,6 +26,7 @@ import { Label } from "@/components/ui/label";
 import { usePrefs } from "@/lib/prefs";
 import { isValidPhone } from "@/lib/phone";
 import epsCheckoutBanner from "@/assets/eps-checkout-banner.png.asset.json";
+import quickcashCheckoutBanner from "@/assets/quickcash-checkout-banner.png.asset.json";
 import paykoriCheckoutBanner from "@/assets/paykori-checkout-banner.png.asset.json";
 import zinipayCheckoutBanner from "@/assets/zinipay-checkout-banner.jpg";
 
@@ -149,6 +150,8 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
     onError: (e: Error) => setCouponError(e.message),
   });
 
+  const payLock = useRef(false);
+  const orderLock = useRef(false);
   const epsMut = useMutation({
     mutationFn: async (): Promise<{ ok: boolean; error: string | null; url: string | null; order_no: string | null }> => {
       if (stockError) throw new Error(stockError);
@@ -166,11 +169,13 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
     onSuccess: (r) => {
       if (r.ok && r.url) window.location.href = r.url;
       else {
+        payLock.current = false;
         setSubmitError(r.error ?? "পেমেন্ট শুরু করা যায়নি।");
         toast.error(r.error ?? "পেমেন্ট শুরু করা যায়নি।");
       }
     },
     onError: (e: Error) => {
+      payLock.current = false;
       setSubmitError(e.message);
       toast.error(e.message);
     },
@@ -440,7 +445,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                 <span className="font-bold tabular-nums text-warning">{mmss}</span>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {methods.map((m) => {
                   const on = method === m.id;
                   return (
@@ -450,22 +455,22 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                       onClick={() => setMethod(m.id)}
                       aria-label={m.id === "eps" ? "Pay with EPS" : m.label}
                       className={`rounded-2xl border text-left transition-all ${
-                         m.id === "eps" || m.id === "paykori" || m.id === "zinipay" ? "overflow-hidden p-3 sm:col-span-2" : "flex items-center gap-3 p-4"
+                         m.id === "eps" || m.id === "paykori" || m.id === "zinipay" || m.id === "quickcash" ? "overflow-hidden p-3 md:col-span-2" : "flex min-w-0 items-center gap-3 p-4"
                       } ${
                         on ? "border-warning bg-warning/10" : "border-border bg-background/40"
                       }`}
                     >
-                       {m.id === "eps" || m.id === "paykori" || m.id === "zinipay" ? (
+                       {m.id === "eps" || m.id === "paykori" || m.id === "zinipay" || m.id === "quickcash" ? (
                         <>
                           <img
-                             src={m.id === "zinipay" ? zinipayCheckoutBanner : m.id === "eps" ? epsCheckoutBanner.url : paykoriCheckoutBanner.url}
-                             alt={m.id === "zinipay" ? "Pay with ZiniPay using bKash and Nagad" : m.id === "eps" ? "Pay with EPS using cards, banks and mobile financial services" : "Pay with Pay Kori using bKash, Nagad, Rocket and more"}
+                             src={m.id === "quickcash" ? quickcashCheckoutBanner.url : m.id === "zinipay" ? zinipayCheckoutBanner : m.id === "eps" ? epsCheckoutBanner.url : paykoriCheckoutBanner.url}
+                             alt={m.id === "quickcash" ? "Pay with Quick Cash using bKash, Nagad, Rocket and Upay" : m.id === "zinipay" ? "Pay with ZiniPay using bKash and Nagad" : m.id === "eps" ? "Pay with EPS using cards, banks and mobile financial services" : "Pay with Pay Kori using bKash, Nagad, Rocket and more"}
                             loading="eager"
                             decoding="async"
                             className="h-auto w-full rounded-lg object-contain"
                           />
                           <span className="mt-2 block text-xs text-muted-foreground">
-                             {m.id === "zinipay" ? "ZiniPay সিকিউর গেটওয়ে" : m.id === "eps" ? "ইনস্ট্যান্ট — EPS সিকিউর গেটওয়ে" : "ইনস্ট্যান্ট — Pay Kori সিকিউর গেটওয়ে"} · পে {money(total)}
+                             {m.id === "quickcash" ? "ইনস্ট্যান্ট — Quick Cash সিকিউর গেটওয়ে" : m.id === "zinipay" ? "ZiniPay সিকিউর গেটওয়ে" : m.id === "eps" ? "ইনস্ট্যান্ট — EPS সিকিউর গেটওয়ে" : "ইনস্ট্যান্ট — Pay Kori সিকিউর গেটওয়ে"} · পে {money(total)}
                           </span>
                         </>
                       ) : (
@@ -473,7 +478,7 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
                           <CryptoMethodLogo id={m.id} />
                           <span className="min-w-0 flex-1">
                             <CryptoMethodTitle id={m.id} label={m.label} />
-                            <span className="block truncate text-xs text-muted-foreground">{m.hint}</span>
+                            <span className="block break-words text-xs text-muted-foreground">{m.hint}</span>
                           </span>
                           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                         </>
@@ -513,10 +518,15 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
 
               <Button
                 className="wizard-gradient h-14 w-full rounded-full text-base font-bold text-white"
-                disabled={epsMut.isPending}
-                onClick={() => (isEps ? epsMut.mutate() : setStep(4))}
+                disabled={epsMut.isPending || payLock.current}
+                onClick={() => {
+                  if (!isEps) return setStep(4);
+                  if (payLock.current) return;
+                  payLock.current = true;
+                  epsMut.mutate();
+                }}
               >
-                {epsMut.isPending ? "পেমেন্ট খোলা হচ্ছে…" : "পেমেন্ট নিশ্চিত করুন"} <Zap className="h-4 w-4" />
+                {epsMut.isPending || payLock.current ? "পেমেন্ট খোলা হচ্ছে…" : "পেমেন্ট নিশ্চিত করুন"} <Zap className="h-4 w-4" />
               </Button>
             </div>
           )}
@@ -547,8 +557,12 @@ export function WizardCheckout({ product, qty: initialQty }: { product: StorePro
               ) : null}
               <Button
                 className="wizard-gradient h-14 w-full rounded-full text-base font-bold text-white"
-                disabled={orderMut.isPending}
-                onClick={() => orderMut.mutate()}
+                disabled={orderMut.isPending || orderLock.current}
+                onClick={() => {
+                  if (orderLock.current) return;
+                  orderLock.current = true;
+                  orderMut.mutate(undefined, { onError: () => { orderLock.current = false; } });
+                }}
               >
                 {orderMut.isPending ? "অর্ডার জমা হচ্ছে…" : `অর্ডার সম্পন্ন করুন · ${money(total)}`}
               </Button>
