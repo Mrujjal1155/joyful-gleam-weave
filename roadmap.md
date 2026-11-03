@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Replace QuickCash banner in both checkout themes and verify loading from the public asset host on desktop/mobile; self-hosted live update requires redeployment.
+- [x] Replace QuickCash banner in both checkout themes; desktop/mobile screenshots confirm the uploaded image loads from the public asset host, with no mobile overflow.
+- [ ] Verify QuickCash banner on the self-hosted live site after redeployment — blocked by the owner updating the live deployment.
 
 - [x] Apply fixed coupon discounts per eligible piece in checkout and server order totals; five numerical tests pass, build OK, actual SAVE-PYLR4T checkout at quantity 10 shows 486.40 BDT discount and 1498 BDT rounded total without submitting payment.
 
