@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      banned_customers: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          reason: string | null
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          reason?: string | null
+          value: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          reason?: string | null
+          value?: string
+        }
+        Relationships: []
+      }
       binance_credentials: {
         Row: {
           api_key: string
