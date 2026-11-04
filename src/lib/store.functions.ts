@@ -546,6 +546,21 @@ async function priceAndCreateOrder(
 
   const { normalizePhone } = await import("@/lib/phone");
   const phone = data.whatsapp?.trim() ? normalizePhone(data.whatsapp) : "";
+  {
+    const { banKeys } = await import("@/lib/ban");
+    const keys = banKeys(data.customer_email, phone);
+    const values = keys.map((k) => k.value);
+    if (values.length) {
+      const { data: hits } = await supabaseAdmin
+        .from("banned_customers" as never)
+        .select("kind, value")
+        .in("value", values);
+      const hit = ((hits ?? []) as { kind: string; value: string }[]).some((h) =>
+        keys.some((k) => k.kind === h.kind && k.value === h.value),
+      );
+      if (hit) throw new Error("This account has been blocked from placing orders. Please contact support.");
+    }
+  }
   const orderRow = {
     order_no: orderNo,
     product_id: data.product_id,
