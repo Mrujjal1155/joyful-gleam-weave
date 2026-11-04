@@ -1514,3 +1514,40 @@ export const saveQuickCashCredentials = createServerFn({ method: "POST" })
     if (error) throw new Error("Could not save the keys. Please try again.");
     return { ok: true };
   });
+
+/* ─── customer bans ───────────────────────────────────────── */
+
+export const listBans = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = await assertAdmin(context.userId, context.claims);
+    const { data, error } = await db.from("banned_customers" as never).select("kind, value");
+    if (error) throw new Error(error.message);
+    return (data ?? []) as { kind: string; value: string }[];
+  });
+
+export const setCustomerBan = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        email: z.string().max(320).nullable().optional(),
+        phone: z.string().max(40).nullable().optional(),
+        banned: z.boolean(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const db = await assertAdmin(context.userId, context.claims);
+    const { banKeys } = await import("./ban");
+    const keys = banKeys(data.email, data.phone);
+    if (!keys.length) throw new Error("No email or phone to ban.");
+    for (const k of keys) {
+      const q = db.from("banned_customers" as never);
+      const { error } = data.banned
+        ? await q.upsert(k as never, { onConflict: "kind,value" })
+        : await q.delete().eq("kind" as never, k.kind as never).eq("value" as never, k.value as never);
+      if (error) throw new Error(error.message);
+    }
+    return { ok: true as const };
+  });
