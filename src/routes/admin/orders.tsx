@@ -2,12 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
+import { banKeys } from "@/lib/ban";
 import {
   listAdminOrders,
   updateOrder,
   retryOrderFulfillment,
   syncOrderFromSupplier,
   manualDeliverOrder,
+  listBans,
+  setCustomerBan,
   type AdminOrder,
 } from "@/lib/admin.functions";
 import { AdminShell, AdminPanel, money } from "@/components/AdminShell";
@@ -118,6 +121,33 @@ function OrdersPage() {
   const [confirmOrder, setConfirmOrder] = useState<OrderRow | null>(null);
 
   const rows = data ?? [];
+  const fetchBans = useServerFn(listBans);
+  const banFn = useServerFn(setCustomerBan);
+  const { data: bans } = useQuery({ queryKey: ["admin-bans"], queryFn: () => fetchBans() });
+  const banSet = useMemo(() => new Set((bans ?? []).map((b) => `${b.kind}:${b.value}`)), [bans]);
+  const isBanned = (r: OrderRow) =>
+    banKeys(s(r, "customer_email"), s(r, "customer_phone")).some((k) => banSet.has(`${k.kind}:${k.value}`));
+  const toggleBan = async (r: OrderRow) => {
+    const banned = !isBanned(r);
+    const who = s(r, "customer_email") || s(r, "customer_phone");
+    if (!window.confirm(banned ? `Ban ${who}? They will not be able to place orders.` : `Unban ${who}?`)) return;
+    try {
+      await banFn({ data: { email: s(r, "customer_email") || null, phone: s(r, "customer_phone") || null, banned } });
+      toast.success(banned ? "Customer banned" : "Customer unbanned");
+      qc.invalidateQueries({ queryKey: ["admin-bans"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    }
+  };
+  const banButton = (r: OrderRow) => (
+    <button
+      type="button"
+      onClick={() => toggleBan(r)}
+      className={`ml-1.5 rounded px-1.5 py-0.5 align-middle text-[10px] font-bold ${isBanned(r) ? "bg-destructive text-destructive-foreground" : "bg-destructive/10 text-destructive hover:bg-destructive/20"}`}
+    >
+      {isBanned(r) ? "Banned · Unban" : "Ban"}
+    </button>
+  );
   // Successful (paid/completed) orders per customer email → 1x, 2x, 3x…
   const orderCounts = useMemo(() => {
     const m = new Map<string, number>();
@@ -192,7 +222,7 @@ function OrdersPage() {
                     <p className="truncate font-mono text-xs font-semibold">{s(r, "order_no")}</p>
                     <p className="text-[11px] text-muted-foreground">{fmtTime(s(r, "created_at"))}</p>
                     <p className="mt-1 break-words text-sm font-medium">{s(r, "product_name")} ×{s(r, "quantity") || 1}</p>
-                    <p className="mt-1 break-all text-xs text-muted-foreground">{s(r, "customer_email") || "—"}{repeatBadge(r)}</p>
+                    <p className="mt-1 break-all text-xs text-muted-foreground">{s(r, "customer_email") || "—"}{repeatBadge(r)}{banButton(r)}</p>
                     <WhatsAppContact phone={r.customer_phone} className="mt-1" />
                   </div>
                   <span className={`shrink-0 rounded-full px-2 py-1 text-xs capitalize ${statusBadgeClass(displayStatus(r))}`}>
@@ -237,7 +267,7 @@ function OrdersPage() {
                       <span className="text-xs text-muted-foreground">×{s(r, "quantity") || 1}</span>
                     </td>
                     <td className="py-2.5 pr-3 text-xs">
-                      <span className="block">{s(r, "customer_email") || "—"}{repeatBadge(r)}</span>
+                      <span className="block">{s(r, "customer_email") || "—"}{repeatBadge(r)}{banButton(r)}</span>
                       <WhatsAppContact phone={r.customer_phone} className="mt-0.5" />
                     </td>
                     <td className="py-2.5 pr-3 tabular-nums">{money(r.total)}</td>
