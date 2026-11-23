@@ -50,9 +50,12 @@ import { Route as AdminForwardingSettingsRouteImport } from './routes/admin/forw
 import { Route as AdminForwardingTransactionsRouteImport } from './routes/admin/forwarding/transactions'
 import { Route as AdminForwardingWebhookLogsRouteImport } from './routes/admin/forwarding/webhook-logs'
 import { Route as AdminForwardingWebsitesRouteImport } from './routes/admin/forwarding/websites'
+import { Route as AdminInhouseProductsNewRouteImport } from './routes/admin/inhouse-products_.new'
 import { Route as ApiPaymentForwardRouteImport } from './routes/api/payment/forward'
 import { Route as ApiPublicIPNReceiveRouteImport } from './routes/api/public/IPNReceive'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
+import { Route as AdminInhouseProductsIdEditRouteImport } from './routes/admin/inhouse-products_.$id.edit'
+import { Route as AdminInhouseProductsIdStockRouteImport } from './routes/admin/inhouse-products_.$id.stock'
 import { Route as ApiPublicAssetSplatRouteImport } from './routes/api/public/asset/$'
 import { Route as ApiPublicEpsForwardReturnRouteImport } from './routes/api/public/eps/forward-return'
 import { Route as ApiPublicEpsIpnRouteImport } from './routes/api/public/eps/ipn'
@@ -275,6 +278,11 @@ const AdminForwardingWebsitesRoute = AdminForwardingWebsitesRouteImport.update({
   path: '/forwarding/websites',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminInhouseProductsNewRoute = AdminInhouseProductsNewRouteImport.update({
+  id: '/inhouse-products_/new',
+  path: '/inhouse-products/new',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const ApiPaymentForwardRoute = ApiPaymentForwardRouteImport.update({
   id: '/api/payment/forward',
   path: '/api/payment/forward',
@@ -290,6 +298,18 @@ const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
   path: '/api/public/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminInhouseProductsIdEditRoute =
+  AdminInhouseProductsIdEditRouteImport.update({
+    id: '/inhouse-products_/$id/edit',
+    path: '/inhouse-products/$id/edit',
+    getParentRoute: () => AdminRouteRoute,
+  } as any)
+const AdminInhouseProductsIdStockRoute =
+  AdminInhouseProductsIdStockRouteImport.update({
+    id: '/inhouse-products_/$id/stock',
+    path: '/inhouse-products/$id/stock',
+    getParentRoute: () => AdminRouteRoute,
+  } as any)
 const ApiPublicAssetSplatRoute = ApiPublicAssetSplatRouteImport.update({
   id: '/api/public/asset/$',
   path: '/api/public/asset/$',
@@ -406,10 +426,13 @@ export interface FileRoutesByFullPath {
   '/admin/forwarding/transactions': typeof AdminForwardingTransactionsRoute
   '/admin/forwarding/webhook-logs': typeof AdminForwardingWebhookLogsRoute
   '/admin/forwarding/websites': typeof AdminForwardingWebsitesRoute
+  '/admin/inhouse-products/new': typeof AdminInhouseProductsNewRoute
   '/api/payment/forward': typeof ApiPaymentForwardRoute
   '/api/public/IPNReceive': typeof ApiPublicIPNReceiveRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/admin/forwarding/': typeof AdminForwardingIndexRoute
+  '/admin/inhouse-products/$id/edit': typeof AdminInhouseProductsIdEditRoute
+  '/admin/inhouse-products/$id/stock': typeof AdminInhouseProductsIdStockRoute
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/eps/forward-return': typeof ApiPublicEpsForwardReturnRoute
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
@@ -465,10 +488,13 @@ export interface FileRoutesByTo {
   '/admin/forwarding/transactions': typeof AdminForwardingTransactionsRoute
   '/admin/forwarding/webhook-logs': typeof AdminForwardingWebhookLogsRoute
   '/admin/forwarding/websites': typeof AdminForwardingWebsitesRoute
+  '/admin/inhouse-products/new': typeof AdminInhouseProductsNewRoute
   '/api/payment/forward': typeof ApiPaymentForwardRoute
   '/api/public/IPNReceive': typeof ApiPublicIPNReceiveRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/admin/forwarding': typeof AdminForwardingIndexRoute
+  '/admin/inhouse-products/$id/edit': typeof AdminInhouseProductsIdEditRoute
+  '/admin/inhouse-products/$id/stock': typeof AdminInhouseProductsIdStockRoute
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/eps/forward-return': typeof ApiPublicEpsForwardReturnRoute
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
@@ -526,10 +552,13 @@ export interface FileRoutesById {
   '/admin/forwarding/transactions': typeof AdminForwardingTransactionsRoute
   '/admin/forwarding/webhook-logs': typeof AdminForwardingWebhookLogsRoute
   '/admin/forwarding/websites': typeof AdminForwardingWebsitesRoute
+  '/admin/inhouse-products_/new': typeof AdminInhouseProductsNewRoute
   '/api/payment/forward': typeof ApiPaymentForwardRoute
   '/api/public/IPNReceive': typeof ApiPublicIPNReceiveRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/admin/forwarding/': typeof AdminForwardingIndexRoute
+  '/admin/inhouse-products_/$id/edit': typeof AdminInhouseProductsIdEditRoute
+  '/admin/inhouse-products_/$id/stock': typeof AdminInhouseProductsIdStockRoute
   '/api/public/asset/$': typeof ApiPublicAssetSplatRoute
   '/api/public/eps/forward-return': typeof ApiPublicEpsForwardReturnRoute
   '/api/public/eps/ipn': typeof ApiPublicEpsIpnRoute
@@ -588,10 +617,13 @@ export interface FileRouteTypes {
     | '/admin/forwarding/transactions'
     | '/admin/forwarding/webhook-logs'
     | '/admin/forwarding/websites'
+    | '/admin/inhouse-products/new'
     | '/api/payment/forward'
     | '/api/public/IPNReceive'
     | '/api/public/health'
     | '/admin/forwarding/'
+    | '/admin/inhouse-products/$id/edit'
+    | '/admin/inhouse-products/$id/stock'
     | '/api/public/asset/$'
     | '/api/public/eps/forward-return'
     | '/api/public/eps/ipn'
@@ -647,10 +679,13 @@ export interface FileRouteTypes {
     | '/admin/forwarding/transactions'
     | '/admin/forwarding/webhook-logs'
     | '/admin/forwarding/websites'
+    | '/admin/inhouse-products/new'
     | '/api/payment/forward'
     | '/api/public/IPNReceive'
     | '/api/public/health'
     | '/admin/forwarding'
+    | '/admin/inhouse-products/$id/edit'
+    | '/admin/inhouse-products/$id/stock'
     | '/api/public/asset/$'
     | '/api/public/eps/forward-return'
     | '/api/public/eps/ipn'
@@ -707,10 +742,13 @@ export interface FileRouteTypes {
     | '/admin/forwarding/transactions'
     | '/admin/forwarding/webhook-logs'
     | '/admin/forwarding/websites'
+    | '/admin/inhouse-products_/new'
     | '/api/payment/forward'
     | '/api/public/IPNReceive'
     | '/api/public/health'
     | '/admin/forwarding/'
+    | '/admin/inhouse-products_/$id/edit'
+    | '/admin/inhouse-products_/$id/stock'
     | '/api/public/asset/$'
     | '/api/public/eps/forward-return'
     | '/api/public/eps/ipn'
@@ -1057,6 +1095,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminForwardingWebsitesRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/inhouse-products_/new': {
+      id: '/admin/inhouse-products_/new'
+      path: '/inhouse-products/new'
+      fullPath: '/admin/inhouse-products/new'
+      preLoaderRoute: typeof AdminInhouseProductsNewRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/api/payment/forward': {
       id: '/api/payment/forward'
       path: '/api/payment/forward'
@@ -1077,6 +1122,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/health'
       preLoaderRoute: typeof ApiPublicHealthRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/inhouse-products_/$id/edit': {
+      id: '/admin/inhouse-products_/$id/edit'
+      path: '/inhouse-products/$id/edit'
+      fullPath: '/admin/inhouse-products/$id/edit'
+      preLoaderRoute: typeof AdminInhouseProductsIdEditRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/inhouse-products_/$id/stock': {
+      id: '/admin/inhouse-products_/$id/stock'
+      path: '/inhouse-products/$id/stock'
+      fullPath: '/admin/inhouse-products/$id/stock'
+      preLoaderRoute: typeof AdminInhouseProductsIdStockRouteImport
+      parentRoute: typeof AdminRouteRoute
     }
     '/api/public/asset/$': {
       id: '/api/public/asset/$'
@@ -1199,7 +1258,10 @@ interface AdminRouteRouteChildren {
   AdminForwardingTransactionsRoute: typeof AdminForwardingTransactionsRoute
   AdminForwardingWebhookLogsRoute: typeof AdminForwardingWebhookLogsRoute
   AdminForwardingWebsitesRoute: typeof AdminForwardingWebsitesRoute
+  AdminInhouseProductsNewRoute: typeof AdminInhouseProductsNewRoute
   AdminForwardingIndexRoute: typeof AdminForwardingIndexRoute
+  AdminInhouseProductsIdEditRoute: typeof AdminInhouseProductsIdEditRoute
+  AdminInhouseProductsIdStockRoute: typeof AdminInhouseProductsIdStockRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
@@ -1222,7 +1284,10 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminForwardingTransactionsRoute: AdminForwardingTransactionsRoute,
   AdminForwardingWebhookLogsRoute: AdminForwardingWebhookLogsRoute,
   AdminForwardingWebsitesRoute: AdminForwardingWebsitesRoute,
+  AdminInhouseProductsNewRoute: AdminInhouseProductsNewRoute,
   AdminForwardingIndexRoute: AdminForwardingIndexRoute,
+  AdminInhouseProductsIdEditRoute: AdminInhouseProductsIdEditRoute,
+  AdminInhouseProductsIdStockRoute: AdminInhouseProductsIdStockRoute,
 }
 
 const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(

@@ -470,36 +470,125 @@ export type Database = {
       }
       inhouse_products: {
         Row: {
+          active: boolean
+          archived: boolean
+          available_stock: number
+          badge: string
+          category_id: string | null
+          cost_usd: number | null
           created_at: string
+          delivery_time: string
           description: string
+          details: Json
+          emoji: string
           id: string
           image_url: string | null
+          important_note: string
           name: string
+          old_price_usd: number | null
           order_theme: string
           price_usd: number
+          quick_guide: string
+          sold_count: number
           updated_at: string
         }
         Insert: {
+          active?: boolean
+          archived?: boolean
+          available_stock?: number
+          badge?: string
+          category_id?: string | null
+          cost_usd?: number | null
           created_at?: string
+          delivery_time?: string
           description?: string
+          details?: Json
+          emoji?: string
           id?: string
           image_url?: string | null
+          important_note?: string
           name: string
+          old_price_usd?: number | null
           order_theme?: string
           price_usd: number
+          quick_guide?: string
+          sold_count?: number
           updated_at?: string
         }
         Update: {
+          active?: boolean
+          archived?: boolean
+          available_stock?: number
+          badge?: string
+          category_id?: string | null
+          cost_usd?: number | null
           created_at?: string
+          delivery_time?: string
           description?: string
+          details?: Json
+          emoji?: string
           id?: string
           image_url?: string | null
+          important_note?: string
           name?: string
+          old_price_usd?: number | null
           order_theme?: string
           price_usd?: number
+          quick_guide?: string
+          sold_count?: number
           updated_at?: string
         }
         Relationships: []
+      }
+      inhouse_stock: {
+        Row: {
+          content: string
+          created_at: string
+          fingerprint: string | null
+          format: string
+          id: string
+          identity: string
+          order_no: string | null
+          product_id: string
+          sold_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          fingerprint?: string | null
+          format: string
+          id?: string
+          identity: string
+          order_no?: string | null
+          product_id: string
+          sold_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          fingerprint?: string | null
+          format?: string
+          id?: string
+          identity?: string
+          order_no?: string | null
+          product_id?: string
+          sold_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inhouse_stock_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "inhouse_products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       orders: {
         Row: {
@@ -775,6 +864,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      deliver_inhouse_order: { Args: { p_order_no: string }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -782,6 +872,11 @@ export type Database = {
         }
         Returns: boolean
       }
+      import_inhouse_stock: {
+        Args: { p_items: Json; p_product_id: string }
+        Returns: Json
+      }
+      retire_inhouse_stock: { Args: { p_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

@@ -2,7 +2,11 @@
 
 - [x] Add admin in-house product draft creation/editing with image, name, description, price and checkout theme; validation and non-admin denial tests pass.
 - [ ] Verify signed-in in-house product upload/save/readback — blocked by external unmanaged Supabase without an available admin session.
-- [ ] Configure automatic in-house delivery — waiting for the owner's choice of unique accounts/codes, shared file/link, or both; products remain drafts until delivery is configured.
+- [x] Expand in-house product editor with website fields, image upload, category, notes, setup guide, extra details and activation/stock controls on separate pages.
+- [x] Support auto-detect, lines, email/password, pipe-separated, CSV, blocks and JSON stock imports with database-enforced duplicate rejection.
+- [x] Integrate stock-backed in-house products into the storefront and checkout; verified payments allocate unique stock and complete delivery atomically.
+- [x] Test duplicate imports, overlapping delivery calls, payment gating, insufficient stock, retirement and private-data permissions with actual PostgreSQL functions in isolated tests; existing storefront loads 51 visible products.
+- [ ] Verify an actual in-house purchase/upload/save/delivery through signed-in admin and customer pages — blocked by external unmanaged Supabase without an available admin session; no real payment performed.
 
 - [x] Add QuickCash image upload in Admin Settings, persist its URL and use it in both checkout themes; public image proxy returns 200 and both checkout images render on mobile.
 - [ ] Verify signed-in admin upload/save/readback — blocked by external unmanaged Supabase without an available admin session.

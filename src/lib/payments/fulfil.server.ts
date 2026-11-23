@@ -92,6 +92,10 @@ async function fulfilPaidOrderInner(order: OrderRow) {
 
   const state = await readState(order.order_no);
   if (!state) return { ok: false as const, status: "paid" as const, error: "Order not found", items: null };
+  if (order.product_id.startsWith("inhouse:")) {
+    const { deliverInhouseOrder } = await import("@/lib/inhouse-delivery.server");
+    return deliverInhouseOrder(order.order_no);
+  }
   if (state.status === "completed" || state.fulfil_status === "completed") {
     return { ok: true as const, status: "completed" as const, items: state.delivered_content ?? null };
   }
@@ -211,7 +215,7 @@ export async function recoverStuckPaidOrders(opts: { orderNo?: string; limit?: n
     .from("orders")
     .select("*")
     .eq("status", "paid")
-    .or(`fulfil_status.eq.pending,and(fulfil_status.eq.processing,fulfil_started_at.lt.${staleBefore})`)
+    .or(`fulfil_status.eq.pending,and(product_id.like.inhouse:%,fulfil_status.eq.failed),and(fulfil_status.eq.processing,fulfil_started_at.lt.${staleBefore})`)
     .order("paid_at", { ascending: true })
     .limit(opts.limit ?? 5);
   if (opts.orderNo) q = q.eq("order_no", opts.orderNo);
@@ -236,6 +240,11 @@ export async function syncSupplierOrder(orderNo: string) {
   if (!row) return { ok: false as const, changed: false, status: "missing", error: "Order not found" };
   if (row.status !== "paid" && row.status !== "completed") {
     return { ok: false as const, changed: false, status: String(row.status), error: "Order is not paid" };
+  }
+  if (row.product_id.startsWith("inhouse:")) {
+    const { deliverInhouseOrder } = await import("@/lib/inhouse-delivery.server");
+    const result = await keepAlive(deliverInhouseOrder(orderNo));
+    return { ok: result.ok, changed: result.ok && row.status !== "completed", status: result.status, error: result.error ?? null };
   }
   const found = await getQorixOrder({ id: row.qorix_order_id, external_ref: row.external_ref || `shop-${orderNo}` });
   if (!found.ok || !found.order) {

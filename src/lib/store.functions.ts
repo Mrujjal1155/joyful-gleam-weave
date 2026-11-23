@@ -2,7 +2,8 @@ import { customPriceProfitable, minProfitFloor, resolveCustomPrice } from "@/lib
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { getQorixProduct, listQorixProducts, type QorixProduct, type QorixCategory } from "@/lib/qorix.server";
+import { type QorixCategory } from "@/lib/qorix.server";
+import { getCatalogueProduct as getQorixProduct, listCatalogueProducts as listQorixProducts, type CatalogueProduct } from "@/lib/catalogue.server";
 import { verifyPayment as verifyAnyPayment } from "@/lib/payments/verify.server";
 import { publicDb } from "@/lib/public-db.server";
 import { BULK_KEY_PREFIX, parseBulkTiers, bulkDiscount, type BulkTier } from "@/lib/bulk-discount";
@@ -81,6 +82,8 @@ function disableUnprofitableCustomPrice(productId: string, productName: string, 
 }
 
 function applyOverride(p: StoreProduct, layer: Layer, o?: Override): StoreProduct {
+  // Own stock uses its explicit sale price and checkout theme, never supplier markup/overrides.
+  if (p.id.startsWith("inhouse:")) return p;
   // p.price is supplier cost × (1 + margin); recover the cost to check for positive profit.
   const supplierCost = p.price / (1 + layer.margin / 100);
   const custom = o?.price_usd != null ? Number(o.price_usd) : null;
@@ -154,7 +157,18 @@ function sellingPrice(buyingPrice: number, marginPercent = DEFAULT_MARGIN_PERCEN
   return Math.round(buyingPrice * (1 + marginPercent / 100) * 100) / 100;
 }
 
-function mapProduct(p: QorixProduct, marginPercent?: number): StoreProduct {
+function mapProduct(p: CatalogueProduct, marginPercent?: number): StoreProduct {
+  if (p.inhouse) {
+    const local = p.inhouse;
+    const details = z.array(z.object({ label: z.string(), value: z.string() })).safeParse(local.details);
+    return {
+      id: p.id, name: local.name, emoji: local.emoji, description: local.description, price: Number(local.price_usd),
+      old_price: local.old_price_usd, image_url: local.image_url, delivery_time: local.delivery_time, badge: local.badge,
+      delivery_type: "auto", stock: local.available_stock, sold: local.sold_count, order_theme: local.order_theme,
+      category_id: local.category_id, category_ids: local.category_id ? [local.category_id] : [],
+      important_note: local.important_note, quick_guide: local.quick_guide, details: details.success ? details.data : [],
+    };
+  }
   const buy = Number(p.price ?? 0);
   const sell = sellingPrice(buy, marginPercent);
   const retail = Number(p.retail_price ?? 0);
@@ -232,7 +246,7 @@ function applyAssignments(products: StoreProduct[], categoryIds: string[], assig
   const known = new Set(categoryIds);
   return products.map((p) => {
     const set = new Set<string>();
-    if (p.category_id && !assigned.has(p.category_id)) set.add(p.category_id);
+    if (p.category_id && (!assigned.has(p.category_id) || p.id.startsWith("inhouse:"))) set.add(p.category_id);
     for (const cid of membersByProduct.get(p.id) ?? []) if (known.has(cid)) set.add(cid);
     const ids = [...set];
     return { ...p, category_ids: ids, category_id: ids[0] ?? null };
@@ -248,7 +262,7 @@ export const listStorefront = createServerFn({ method: "GET" }).handler(async ()
   }
   const categories = (out.categories ?? []).map((c) => ({ ...mapCategory(c), icon_url: icons.get(c.id) ?? null }));
   const { registerNewProducts } = await import("@/lib/new-products.server");
-  const fresh = await registerNewProducts((out.products ?? []).map((p) => p.id), new Set(layer.overrides.keys()));
+  const fresh = await registerNewProducts((out.products ?? []).filter((p) => !p.id.startsWith("inhouse:")).map((p) => p.id), new Set(layer.overrides.keys()));
   const mapped = (out.products ?? [])
     .filter((p) => !fresh.has(p.id) && !layer.overrides.get(p.id)?.hidden)
     // Supplier stock-outs are hidden automatically and reappear on restock
@@ -523,6 +537,9 @@ async function priceAndCreateOrder(
     layer,
     layer.overrides.get(data.product_id),
   );
+  if (data.product_id.startsWith("inhouse:") && (product.stock ?? 0) < data.quantity) {
+    throw new Error("Not enough stock available. Please reduce the quantity or try again after restock.");
+  }
   const unitPrice = product.price;
   const subtotal = Math.round(unitPrice * data.quantity * 100) / 100;
 
@@ -1159,7 +1176,7 @@ async function loadLiveOrders() {
     for (const r of ov ?? []) if (r.image_url) images.set(String(r.product_id), String(r.image_url));
     const missing = ids.filter((id) => !images.has(id) && !liveImageCache.has(id));
     if (missing.length) {
-      const { getQorixProduct } = await import("@/lib/qorix.server");
+      const { getCatalogueProduct: getQorixProduct } = await import("@/lib/catalogue.server");
       await Promise.all(
         missing.map(async (id) => {
           try {
@@ -1218,7 +1235,7 @@ async function liveNameImages() {
   if (nameImages && Date.now() - nameImages.at < 10 * 60_000) return nameImages.map;
   const map = new Map<string, string>();
   try {
-    const { listQorixProducts } = await import("@/lib/qorix.server");
+    const { listCatalogueProducts: listQorixProducts } = await import("@/lib/catalogue.server");
     const out = await listQorixProducts();
     for (const p of out.products) if (p.image_url) map.set(normName(p.name), p.image_url);
   } catch {

@@ -1,0 +1,3 @@
+DROP POLICY "Public or admin reads inhouse products" ON public.inhouse_products;
+CREATE POLICY "Anonymous reads active inhouse products" ON public.inhouse_products FOR SELECT TO anon USING (active AND NOT archived);
+CREATE POLICY "Signed in reads visible or admin inhouse products" ON public.inhouse_products FOR SELECT TO authenticated USING ((active AND NOT archived) OR public.has_role(auth.uid(),'admin'));
