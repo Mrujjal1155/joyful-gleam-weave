@@ -41,6 +41,7 @@ const NAV_GROUPS = [
       { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
       { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
       { to: "/admin/products", label: "Products", icon: Boxes },
+      { to: "/admin/inhouse-products", label: "In-house products", icon: Store },
       { to: "/admin/categories", label: "Categories", icon: Shapes },
       { to: "/admin/orders", label: "Orders", icon: ReceiptText },
       { to: "/admin/history", label: "Payment history", icon: Coins },

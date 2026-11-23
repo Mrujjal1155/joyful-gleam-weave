@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
@@ -215,6 +215,7 @@ function ProductsPage() {
       subtitle="Supplier catalogue with your own names, images and prices"
       actions={
         <div className="flex flex-wrap items-center justify-end gap-2">
+          <Button variant="outline" size="sm" asChild><Link to="/admin/inhouse-products">In-house products</Link></Button>
           {lastSync ? (
             <span className="hidden text-xs text-muted-foreground sm:inline">Last sync: {lastSync}</span>
           ) : null}

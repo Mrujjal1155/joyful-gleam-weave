@@ -33,6 +33,7 @@ import { Route as AdminCategoriesRouteImport } from './routes/admin/categories'
 import { Route as AdminCouponsRouteImport } from './routes/admin/coupons'
 import { Route as AdminCurrencyRouteImport } from './routes/admin/currency'
 import { Route as AdminHistoryRouteImport } from './routes/admin/history'
+import { Route as AdminInhouseProductsRouteImport } from './routes/admin/inhouse-products'
 import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
 import { Route as AdminProductsRouteImport } from './routes/admin/products'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
@@ -185,6 +186,11 @@ const AdminCurrencyRoute = AdminCurrencyRouteImport.update({
 const AdminHistoryRoute = AdminHistoryRouteImport.update({
   id: '/history',
   path: '/history',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminInhouseProductsRoute = AdminInhouseProductsRouteImport.update({
+  id: '/inhouse-products',
+  path: '/inhouse-products',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminOrdersRoute = AdminOrdersRouteImport.update({
@@ -383,6 +389,7 @@ export interface FileRoutesByFullPath {
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/currency': typeof AdminCurrencyRoute
   '/admin/history': typeof AdminHistoryRoute
+  '/admin/inhouse-products': typeof AdminInhouseProductsRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -441,6 +448,7 @@ export interface FileRoutesByTo {
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/currency': typeof AdminCurrencyRoute
   '/admin/history': typeof AdminHistoryRoute
+  '/admin/inhouse-products': typeof AdminInhouseProductsRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -501,6 +509,7 @@ export interface FileRoutesById {
   '/admin/coupons': typeof AdminCouponsRoute
   '/admin/currency': typeof AdminCurrencyRoute
   '/admin/history': typeof AdminHistoryRoute
+  '/admin/inhouse-products': typeof AdminInhouseProductsRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -562,6 +571,7 @@ export interface FileRouteTypes {
     | '/admin/coupons'
     | '/admin/currency'
     | '/admin/history'
+    | '/admin/inhouse-products'
     | '/admin/orders'
     | '/admin/products'
     | '/admin/settings'
@@ -620,6 +630,7 @@ export interface FileRouteTypes {
     | '/admin/coupons'
     | '/admin/currency'
     | '/admin/history'
+    | '/admin/inhouse-products'
     | '/admin/orders'
     | '/admin/products'
     | '/admin/settings'
@@ -679,6 +690,7 @@ export interface FileRouteTypes {
     | '/admin/coupons'
     | '/admin/currency'
     | '/admin/history'
+    | '/admin/inhouse-products'
     | '/admin/orders'
     | '/admin/products'
     | '/admin/settings'
@@ -926,6 +938,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminHistoryRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/inhouse-products': {
+      id: '/admin/inhouse-products'
+      path: '/inhouse-products'
+      fullPath: '/admin/inhouse-products'
+      preLoaderRoute: typeof AdminInhouseProductsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/orders': {
       id: '/admin/orders'
       path: '/orders'
@@ -1167,6 +1186,7 @@ interface AdminRouteRouteChildren {
   AdminCouponsRoute: typeof AdminCouponsRoute
   AdminCurrencyRoute: typeof AdminCurrencyRoute
   AdminHistoryRoute: typeof AdminHistoryRoute
+  AdminInhouseProductsRoute: typeof AdminInhouseProductsRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
   AdminProductsRoute: typeof AdminProductsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
@@ -1189,6 +1209,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminCouponsRoute: AdminCouponsRoute,
   AdminCurrencyRoute: AdminCurrencyRoute,
   AdminHistoryRoute: AdminHistoryRoute,
+  AdminInhouseProductsRoute: AdminInhouseProductsRoute,
   AdminOrdersRoute: AdminOrdersRoute,
   AdminProductsRoute: AdminProductsRoute,
   AdminSettingsRoute: AdminSettingsRoute,

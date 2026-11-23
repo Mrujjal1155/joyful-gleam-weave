@@ -26,3 +26,4 @@
 - Storefront and checkout resolve custom pricing through the shared pure pricing helper; persist automatic replacements with a conditional old-price match to keep subsequent reads consistent and avoid duplicate notices.
 - QuickCash keys (public key, API secret, optional webhook secret) live in the service-role-only payment_credentials table, and settlement re-checks the stored invoice and BDT amount with QuickCash payment-status, because webhooks and return visits are only hints.
 - Both checkout themes prefer the admin-uploaded QuickCash image setting served through the same-origin private-storage asset proxy; only the bundled fallback resolves against the public Lovable asset host because self-hosted domains lack the Lovable asset gateway.
+- In-house product metadata lives in a separate admin-only table and uses the existing image uploader; drafts must not enter the public catalogue or checkout before their delivery source is configured.

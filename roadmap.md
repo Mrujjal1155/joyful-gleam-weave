@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Add admin in-house product draft creation/editing with image, name, description, price and checkout theme; validation and non-admin denial tests pass.
+- [ ] Verify signed-in in-house product upload/save/readback — blocked by external unmanaged Supabase without an available admin session.
+- [ ] Configure automatic in-house delivery — waiting for the owner's choice of unique accounts/codes, shared file/link, or both; products remain drafts until delivery is configured.
+
 - [x] Add QuickCash image upload in Admin Settings, persist its URL and use it in both checkout themes; public image proxy returns 200 and both checkout images render on mobile.
 - [ ] Verify signed-in admin upload/save/readback — blocked by external unmanaged Supabase without an available admin session.
 
