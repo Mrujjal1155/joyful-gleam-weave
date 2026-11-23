@@ -584,6 +584,8 @@ async function priceAndCreateOrder(
     product_name: product.name,
     quantity: data.quantity,
     unit_price: unitPrice,
+    // Supplier detail price is the raw purchase cost; in-house cost is captured by the DB trigger.
+    unit_cost_usd: data.product_id.startsWith("inhouse:") ? null : Number(productOut.product.price),
     total,
     status: "pending",
     customer_name: data.customer_name,

@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { listQorixProducts, getQorixBalance, type QorixProduct } from "@/lib/qorix.server";
 import { SITE_DEFAULTS } from "@/lib/site-content";
 import { phoneFromNotes } from "@/lib/phone";
-import { estimateOrderProfit } from "@/lib/order-profit";
+import { orderAccounting, sumAccounting, accountingDate, bangladeshDayStart } from "@/lib/order-profit";
 
 /* ─── helpers ─────────────────────────────────────────────── */
 
@@ -432,6 +432,7 @@ export type AdminOrder = {
   total: number;
   estimated_profit: number | null;
   estimated_cost: number | null;
+  profit_estimated: boolean;
   status: string;
   customer_name: string | null;
   customer_email: string | null;
@@ -460,6 +461,25 @@ async function fetchAllRows<T>(build: (from: number, to: number) => PromiseLike<
   return out;
 }
 
+async function loadAccountingCosts(db: Awaited<ReturnType<typeof admin>>, includeSupplier = true) {
+  // Read raw supplier prices without hydrating unrelated stock or changing pricing.
+    const { qorixFetch } = await import("@/lib/qorix.server");
+    const [supplier, inhouse] = await Promise.all([
+      includeSupplier
+        ? qorixFetch("/products?channel=website", {}, { fresh: true })
+        : Promise.resolve(null),
+      fetchAllRows((a, b) => db.from("inhouse_products").select("id, cost_usd, active, archived").order("id").range(a, b)),
+    ]);
+    const costs = new Map<string, number | null>();
+    if (supplier?.ok === true && Array.isArray(supplier["products"])) {
+      for (const p of supplier["products"] as QorixProduct[]) {
+        costs.set(String(p.id), p.price == null ? null : Number(p.price));
+      }
+    }
+    for (const p of inhouse) costs.set(`inhouse:${p.id}`, p.cost_usd == null ? null : Number(p.cost_usd));
+    return { costs, inhouse };
+}
+
 export const listAdminOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<AdminOrder[]> => {
@@ -469,21 +489,7 @@ export const listAdminOrders = createServerFn({ method: "GET" })
     const data = await fetchAllRows((a, b) =>
       db.from("orders").select("*").order("created_at", { ascending: false }).order("id").range(a, b),
     );
-    // Read raw supplier prices without hydrating unrelated stock or changing pricing.
-    const { qorixFetch } = await import("@/lib/qorix.server");
-    const [supplier, inhouse] = await Promise.all([
-      data.some((r) => !r.product_id.startsWith("inhouse:"))
-        ? qorixFetch("/products?channel=website", {}, { fresh: true })
-        : Promise.resolve(null),
-      fetchAllRows((a, b) => db.from("inhouse_products").select("id, cost_usd").order("id").range(a, b)),
-    ]);
-    const costs = new Map<string, number | null>();
-    if (supplier?.ok === true && Array.isArray(supplier["products"])) {
-      for (const p of supplier["products"] as QorixProduct[]) {
-        costs.set(String(p.id), p.price == null ? null : Number(p.price));
-      }
-    }
-    for (const p of inhouse) costs.set(`inhouse:${p.id}`, p.cost_usd == null ? null : Number(p.cost_usd));
+    const { costs } = await loadAccountingCosts(db, data.some((r) => !r.product_id.startsWith("inhouse:")));
     return (data ?? []).map((r) => ({
       id: r.id,
       order_no: r.order_no,
@@ -492,8 +498,9 @@ export const listAdminOrders = createServerFn({ method: "GET" })
       quantity: r.quantity,
       unit_price: Number(r.unit_price),
       total: Number(r.total),
-      estimated_profit: estimateOrderProfit({ status: r.status, total: Number(r.total), quantity: r.quantity }, costs.get(r.product_id) ?? null).profit,
-      estimated_cost: estimateOrderProfit({ status: r.status, total: Number(r.total), quantity: r.quantity }, costs.get(r.product_id) ?? null).cost,
+      estimated_profit: orderAccounting({ ...r, total: Number(r.total) }, costs.get(r.product_id) ?? null).profit,
+      estimated_cost: orderAccounting({ ...r, total: Number(r.total) }, costs.get(r.product_id) ?? null).cost,
+      profit_estimated: r.unit_cost_usd == null,
       status: r.status,
       customer_name: r.customer_name,
       customer_email: r.customer_email,
@@ -695,9 +702,9 @@ export const getAdminOverview = createServerFn({ method: "GET" })
     const DHAKA_MS = 6 * 3600_000;
     const since = new Date(Math.floor((Date.now() + DHAKA_MS) / 86_400_000) * 86_400_000 - DHAKA_MS);
 
-    const [orders, apiOut, hiddenCount, recent, qorixBalance] = await Promise.all([
+    const [orders, apiOut, hiddenCount, recent, qorixBalance, accounting] = await Promise.all([
       fetchAllRows((a, b) =>
-        db.from("orders").select("id, total, status, created_at").order("created_at").order("id").range(a, b),
+        db.from("orders").select("id, product_id, quantity, unit_cost_usd, total, status, created_at, paid_at").order("created_at").order("id").range(a, b),
       ).then((data) => ({ data })),
       listQorixProducts(),
       db.from("product_overrides").select("product_id", { count: "exact", head: true }).eq("hidden", true),
@@ -707,9 +714,11 @@ export const getAdminOverview = createServerFn({ method: "GET" })
         .order("created_at", { ascending: false })
         .limit(6),
       getQorixBalance(),
+      loadAccountingCosts(db),
     ]);
 
-    const rows = orders.data ?? [];
+    const rows = (orders.data ?? []).map((r) => ({ ...r, ...orderAccounting({ ...r, total: Number(r.total) }, accounting.costs.get(r.product_id) ?? null) }));
+    const totals = sumAccounting(rows);
     const paid = (s: unknown) => s === "completed" || s === "paid";
     const revenue = rows.filter((r) => paid(r.status)).reduce((sum, r) => sum + Number(r.total ?? 0), 0);
 
@@ -721,7 +730,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       const end = new Date(start);
       end.setDate(end.getDate() + 1);
       const inDay = rows.filter((r) => {
-        const d = new Date(String(r.created_at));
+        const d = paid(r.status) ? accountingDate(r) : new Date(r.created_at);
         return d >= start && d < end;
       });
       days.push({
@@ -731,24 +740,25 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       });
     }
 
-    const totalProducts = (apiOut.products ?? []).length;
+    const totalProducts = (apiOut.products ?? []).length + accounting.inhouse.filter((p) => !p.archived).length;
     const hidden = hiddenCount.count ?? 0;
 
-    // "Today" follows Bangladesh time (UTC+6) so the counter resets at Dhaka midnight.
-    const DHAKA_OFFSET = 6 * 3600_000;
-    const todayStart = new Date(Math.floor((Date.now() + DHAKA_OFFSET) / 86_400_000) * 86_400_000 - DHAKA_OFFSET);
-    const todayRows = rows.filter((r) => new Date(String(r.created_at)) >= todayStart);
-    const todayRevenue = todayRows.filter((r) => paid(r.status)).reduce((s, r) => s + Number(r.total ?? 0), 0);
-    const { data: marginRow } = await db
-      .from("bot_settings")
-      .select("value")
-      .eq("key", "pricing_margin_percent")
-      .maybeSingle();
-    const marginPercent = Number(marginRow?.value ?? 50) || 0;
-    const todayProfit = todayRevenue - todayRevenue / (1 + marginPercent / 100);
+    const todayStart = bangladeshDayStart(Date.now());
+    const todayEnd = todayStart + 86_400_000;
+    const todayRows = rows.filter((r) => Date.parse(r.created_at) >= todayStart && Date.parse(r.created_at) < todayEnd);
+    const todayTotals = sumAccounting(rows.filter((r) => accountingDate(r).getTime() >= todayStart && accountingDate(r).getTime() < todayEnd));
+    const todayRevenue = todayTotals.revenue;
+    const todayProfit = todayTotals.profit;
 
     return {
       revenue,
+      totalCost: totals.cost,
+      totalProfit: totals.profit,
+      missingCosts: totals.missingCosts,
+      estimatedOrders: totals.estimatedOrders,
+      todayCost: todayTotals.cost,
+      todayMissingCosts: todayTotals.missingCosts,
+      todayEstimatedOrders: todayTotals.estimatedOrders,
       totalOrders: rows.length,
       ordersToday: todayRows.length,
       todayRevenue,
@@ -757,7 +767,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       completed: rows.filter((r) => r.status === "completed").length,
       failed: rows.filter((r) => r.status === "failed" || r.status === "cancelled").length,
       products: totalProducts,
-      visible: Math.max(totalProducts - hidden, 0),
+      visible: Math.max((apiOut.products ?? []).length - hidden, 0) + accounting.inhouse.filter((p) => p.active && !p.archived).length,
       hidden,
       days,
       recentOrders: (recent.data ?? []).map((r) => ({
@@ -773,7 +783,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       catalogueOk: apiOut.ok,
       catalogueError: apiOut.error,
       qorixBalance: qorixBalance.ok
-        ? { balance: qorixBalance.balance!, currency: qorixBalance.currency }
+        ? { balance: qorixBalance.balance, currency: qorixBalance.currency }
         : null,
       qorixBalanceError: qorixBalance.ok ? null : (qorixBalance.error ?? "Could not load API balance"),
     };
@@ -1012,16 +1022,17 @@ export const previewEmailTemplate = createServerFn({ method: "POST" })
 
 /* ─── analytics ───────────────────────────────────────────── */
 
-export type AnalyticsPoint = { bucket: string; revenue: number; profit: number; orders: number };
+export type AnalyticsPoint = { bucket: string; revenue: number; profit: number | null; orders: number };
 export type AnalyticsResult = {
   from: string;
   to: string;
   granularity: "hour" | "day" | "month";
-  marginPercent: number;
+  estimatedOrders: number;
+  missingCosts: number;
   totals: {
     revenue: number;
-    cost: number;
-    profit: number;
+    cost: number | null;
+    profit: number | null;
     orders: number;
     paidOrders: number;
     pending: number;
@@ -1031,9 +1042,9 @@ export type AnalyticsResult = {
     aov: number;
     conversion: number;
   };
-  previous: { revenue: number; profit: number; orders: number; paidOrders: number };
+  previous: { revenue: number; profit: number | null; orders: number; paidOrders: number };
   series: AnalyticsPoint[];
-  topProducts: Array<{ name: string; units: number; revenue: number; profit: number }>;
+  topProducts: Array<{ name: string; units: number; revenue: number; cost: number | null; profit: number | null }>;
   byPayment: Array<{ method: string; orders: number; revenue: number }>;
   byStatus: Array<{ status: string; orders: number; revenue: number }>;
 };
@@ -1052,20 +1063,12 @@ export const getAnalytics = createServerFn({ method: "GET" })
     const span = Math.max(1, to.getTime() - from.getTime());
     const prevFrom = new Date(from.getTime() - span);
 
-    const { data: settings } = await db
-      .from("bot_settings")
-      .select("value")
-      .eq("key", "pricing_margin_percent")
-      .maybeSingle();
-    const marginPercent = Number(settings?.value ?? 50) || 0;
-    const costOf = (revenue: number) => revenue / (1 + marginPercent / 100);
+    const { costs } = await loadAccountingCosts(db);
 
     const rows = await fetchAllRows((a, b) =>
       db
         .from("orders")
-        .select("id, total, quantity, status, payment_method, product_name, created_at")
-        .gte("created_at", prevFrom.toISOString())
-        .lte("created_at", to.toISOString())
+        .select("id, product_id, unit_cost_usd, total, quantity, status, payment_method, product_name, created_at, paid_at")
         .order("created_at", { ascending: true })
         .order("id")
         .range(a, b),
@@ -1077,7 +1080,9 @@ export const getAnalytics = createServerFn({ method: "GET" })
       status: String(r.status ?? "pending"),
       method: String(r.payment_method ?? "unknown"),
       name: String(r.product_name ?? "—"),
-      at: new Date(String(r.created_at)),
+      productId: r.product_id,
+      ...orderAccounting({ ...r, total: Number(r.total) }, costs.get(r.product_id) ?? null),
+      at: PAID.has(r.status) ? accountingDate(r) : new Date(r.created_at),
     }));
     const current = all.filter((r) => r.at >= from && r.at <= to);
     const prev = all.filter((r) => r.at >= prevFrom && r.at < from);
@@ -1085,7 +1090,7 @@ export const getAnalytics = createServerFn({ method: "GET" })
     const hours = span / 3_600_000;
     const granularity: "hour" | "day" | "month" = hours <= 48 ? "hour" : hours <= 24 * 120 ? "day" : "month";
     const keyOf = (d: Date) => {
-      const iso = d.toISOString();
+      const iso = new Date(d.getTime() + 6 * 3600_000).toISOString();
       if (granularity === "hour") return iso.slice(0, 13) + ":00";
       if (granularity === "day") return iso.slice(0, 10);
       return iso.slice(0, 7);
@@ -1100,7 +1105,7 @@ export const getAnalytics = createServerFn({ method: "GET" })
       }
     }
 
-    const products = new Map<string, { name: string; units: number; revenue: number; profit: number }>();
+    const products = new Map<string, { name: string; units: number; revenue: number; cost: number | null; profit: number | null }>();
     const payments = new Map<string, { method: string; orders: number; revenue: number }>();
     const statuses = new Map<string, { status: string; orders: number; revenue: number }>();
 
@@ -1129,15 +1134,16 @@ export const getAnalytics = createServerFn({ method: "GET" })
       const b = buckets.get(k) ?? { bucket: k, revenue: 0, profit: 0, orders: 0 };
       b.orders += 1;
       b.revenue += rev;
-      b.profit += rev - costOf(rev);
+      b.profit = b.profit === null || r.profit === null ? null : Math.round((b.profit + r.profit) * 100) / 100;
       buckets.set(k, b);
 
       if (paid) {
-        const p = products.get(r.name) ?? { name: r.name, units: 0, revenue: 0, profit: 0 };
+        const p = products.get(r.productId) ?? { name: r.name, units: 0, revenue: 0, cost: 0, profit: 0 };
         p.units += r.quantity;
         p.revenue += rev;
-        p.profit += rev - costOf(rev);
-        products.set(r.name, p);
+        p.profit = p.profit === null || r.profit === null ? null : Math.round((p.profit + r.profit) * 100) / 100;
+        p.cost = p.cost === null || r.cost === null ? null : Math.round((p.cost + r.cost) * 100) / 100;
+        products.set(r.productId, p);
       }
 
       const pay = payments.get(r.method) ?? { method: r.method, orders: 0, revenue: 0 };
@@ -1154,16 +1160,18 @@ export const getAnalytics = createServerFn({ method: "GET" })
     const prevPaid = prev.filter((r) => PAID.has(r.status));
     const prevRevenue = prevPaid.reduce((s, r) => s + r.total, 0);
 
-    const cost = costOf(revenue);
+    const totals = sumAccounting(current);
+    const previousTotals = sumAccounting(prev);
     return {
       from: from.toISOString(),
       to: to.toISOString(),
       granularity,
-      marginPercent,
+      estimatedOrders: totals.estimatedOrders,
+      missingCosts: totals.missingCosts,
       totals: {
         revenue,
-        cost,
-        profit: revenue - cost,
+        cost: totals.cost,
+        profit: totals.profit,
         orders,
         paidOrders,
         pending,
@@ -1175,12 +1183,12 @@ export const getAnalytics = createServerFn({ method: "GET" })
       },
       previous: {
         revenue: prevRevenue,
-        profit: prevRevenue - costOf(prevRevenue),
+        profit: previousTotals.profit,
         orders: prev.length,
         paidOrders: prevPaid.length,
       },
       series: [...buckets.values()].sort((a, b) => a.bucket.localeCompare(b.bucket)),
-      topProducts: [...products.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 10),
+      topProducts: [...products.values()].sort((a, b) => b.revenue - a.revenue),
       byPayment: [...payments.values()].sort((a, b) => b.revenue - a.revenue),
       byStatus: [...statuses.values()].sort((a, b) => b.orders - a.orders),
     };

@@ -57,16 +57,19 @@ function OverviewPage() {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-overview"],
     queryFn: () => fetchOverview(),
+    refetchInterval: 30_000,
   });
 
   const stats = [
     { label: "Revenue", value: money(data?.revenue), icon: DollarSign, hint: "Paid & completed orders", tone: "bg-success/15 text-success" },
     { label: "Total orders", value: data?.totalOrders ?? 0, icon: ReceiptText, hint: "All time", tone: "bg-primary/15 text-primary" },
     { label: "Orders today", value: data?.ordersToday ?? 0, icon: ShoppingBag, hint: "Since midnight (BD time)", tone: "bg-primary/15 text-primary" },
-    { label: "Today profit", value: money(data?.todayProfit), icon: TrendingUp, hint: `From ${money(data?.todayRevenue)} paid today`, tone: "bg-success/15 text-success" },
+    { label: "Today profit", value: data?.todayProfit == null ? "—" : money(data.todayProfit), icon: TrendingUp, hint: `${money(data?.todayRevenue)} income − ${data?.todayCost == null ? "unknown" : money(data.todayCost)} product cost${data?.todayEstimatedOrders ? " · estimated" : ""}`, tone: "bg-success/15 text-success" },
+    { label: "Total product cost", value: data?.totalCost == null ? "—" : money(data.totalCost), icon: Wallet, hint: "Supplier + in-house · paid & completed", tone: "bg-warning/15 text-warning" },
+    { label: "Total profit", value: data?.totalProfit == null ? "—" : money(data.totalProfit), icon: TrendingUp, hint: `Income minus product costs${data?.estimatedOrders ? " · estimated" : ""} · before gateway fees`, tone: "bg-success/15 text-success" },
     { label: "Pending payments", value: data?.pending ?? 0, icon: TrendingUp, hint: "Awaiting confirmation", tone: "bg-warning/15 text-warning" },
     { label: "Completed", value: data?.completed ?? 0, icon: CheckCircle2, hint: "Delivered orders", tone: "bg-success/15 text-success" },
-    { label: "Total products", value: data?.products ?? 0, icon: Boxes, hint: "From supplier API", tone: "bg-primary/15 text-primary" },
+    { label: "Total products", value: data?.products ?? 0, icon: Boxes, hint: "Supplier + in-house", tone: "bg-primary/15 text-primary" },
     { label: "Visible products", value: data?.visible ?? 0, icon: Eye, hint: "Shown in the store", tone: "bg-success/15 text-success" },
     { label: "Hidden products", value: data?.hidden ?? 0, icon: EyeOff, hint: "Hidden by you", tone: "bg-destructive/15 text-destructive" },
   ];
@@ -95,6 +98,12 @@ function OverviewPage() {
       {data?.qorixBalanceError && (
         <div className="mb-5 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
           API balance alert: {data.qorixBalanceError}
+        </div>
+      )}
+      {data && (data.missingCosts > 0 || data.estimatedOrders > 0) && (
+        <div className="mb-5 border-l-2 border-warning bg-warning/10 px-4 py-3 text-sm text-foreground">
+          {data.missingCosts > 0 ? `${data.missingCosts} paid orders have unknown product cost; total cost and profit are unavailable. ` : ""}
+          {data.estimatedOrders > 0 ? `${data.estimatedOrders} historical orders use current product costs, so profit is estimated. New orders save their own cost.` : ""}
         </div>
       )}
 
@@ -227,7 +236,7 @@ function OverviewPage() {
             <p className="py-10 text-center text-sm text-muted-foreground">No orders yet.</p>
           ) : (
             <ul className="divide-y divide-border/70">
-              {data!.recentOrders.map((o) => (
+              {data?.recentOrders.map((o) => (
                 <li key={o.id} className="flex flex-wrap items-center gap-2 py-2.5">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{o.product || o.orderNo}</p>

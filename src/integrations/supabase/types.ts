@@ -592,6 +592,7 @@ export type Database = {
       }
       orders: {
         Row: {
+          cost_recorded_at: string | null
           coupon_code: string | null
           created_at: string
           customer_email: string | null
@@ -614,10 +615,12 @@ export type Database = {
           status: string
           total: number
           txid: string | null
+          unit_cost_usd: number | null
           unit_price: number
           updated_at: string
         }
         Insert: {
+          cost_recorded_at?: string | null
           coupon_code?: string | null
           created_at?: string
           customer_email?: string | null
@@ -640,10 +643,12 @@ export type Database = {
           status?: string
           total: number
           txid?: string | null
+          unit_cost_usd?: number | null
           unit_price: number
           updated_at?: string
         }
         Update: {
+          cost_recorded_at?: string | null
           coupon_code?: string | null
           created_at?: string
           customer_email?: string | null
@@ -666,6 +671,7 @@ export type Database = {
           status?: string
           total?: number
           txid?: string | null
+          unit_cost_usd?: number | null
           unit_price?: number
           updated_at?: string
         }

@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Replace dashboard/analytics markup-based profit with shared per-product costs, include in-house costs, use Bangladesh payment dates, and preserve new order cost snapshots; 43 tests pass and build OK. Database confirms 1568 orders, $3982.59 total revenue and $1.55 paid today.
+- [ ] Verify dashboard/analytics profit readback as a signed-in admin — blocked by external unmanaged Supabase without an available session; both pages show login without runtime errors. Historical costs remain explicitly estimated, not asserted as exact.
+
 - [x] Show per-order estimated profit on desktop/mobile Orders and Details; nine calculation tests pass and build OK.
 - [ ] Verify profit against real orders through signed-in admin UI — blocked by external unmanaged Supabase without an available admin session; browser reaches the login screen without runtime errors.
 

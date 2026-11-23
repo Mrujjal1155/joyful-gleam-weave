@@ -92,9 +92,9 @@ function OrderProfit({ order }: { order: OrderRow }) {
   const profit = order.estimated_profit;
   const paid = order.status === "paid" || order.status === "completed";
   return (
-    <span title={paid ? "Estimated from current product cost; excludes gateway fees. Historical purchase cost was not saved." : "No earned profit: payment not retained."}
+    <span title={paid ? order.profit_estimated ? "Estimated from current product cost; excludes gateway fees. Historical purchase cost was not saved." : "Stored order total minus saved product cost; before gateway fees." : "No earned profit: payment not retained."}
       className={`whitespace-nowrap font-semibold tabular-nums ${profit == null || !paid ? "text-muted-foreground" : profit < 0 ? "text-destructive" : "text-success"}`}>
-      {profit == null ? "—" : money(profit)}
+      {profit == null ? "—" : `${paid && order.profit_estimated ? "≈ " : ""}${money(profit)}`}
     </span>
   );
 }
@@ -242,7 +242,7 @@ function OrdersPage() {
                 <div className="mt-3 flex items-center justify-between gap-3 border-t border-border/60 pt-3">
                   <div>
                     <p className="font-semibold tabular-nums">{money(r.total)}</p>
-                    <p className="mt-1 text-xs"><span className="text-muted-foreground">Est. profit: </span><OrderProfit order={r} /></p>
+                    <p className="mt-1 text-xs"><span className="text-muted-foreground">Profit: </span><OrderProfit order={r} /></p>
                     <p className="text-xs text-muted-foreground">{s(r, "payment_method") || "No payment method"}</p>
                   </div>
                   <div className="flex items-center gap-1">
@@ -261,7 +261,7 @@ function OrdersPage() {
                   <th className="py-2 pr-3">Product</th>
                   <th className="py-2 pr-3">Customer</th>
                   <th className="py-2 pr-3">Total</th>
-                  <th className="py-2 pr-3 whitespace-nowrap">Est. profit</th>
+                  <th className="py-2 pr-3 whitespace-nowrap">Profit</th>
                   <th className="py-2 pr-3">Payment</th>
                   <th className="py-2 pr-3">Status</th>
                   <th className="py-2" />
@@ -467,11 +467,11 @@ function OrderDialog({
             </div>
             <Field label="Transaction ID" value={s(order, "txid") || "—"} />
             <Field label="Supplier order" value={s(order, "qorix_order_id") || "—"} />
-            <Field label="Estimated product cost (all units)" value={order.estimated_cost == null ? "Unavailable" : money(order.estimated_cost)} />
+            <Field label={`${order.profit_estimated ? "Estimated" : "Saved"} product cost (all units)`} value={order.estimated_cost == null ? "Unavailable" : money(order.estimated_cost)} />
             <div className="rounded-lg border border-border/60 px-3 py-2">
-              <p className="text-xs text-muted-foreground">Estimated profit · before gateway fees</p>
+              <p className="text-xs text-muted-foreground">Profit · before gateway fees</p>
               <OrderProfit order={order} />
-              <p className="mt-1 text-xs text-muted-foreground">Current product cost; historical purchase cost was not saved.</p>
+              <p className="mt-1 text-xs text-muted-foreground">{order.profit_estimated ? "Current product cost; historical purchase cost was not saved." : "Purchase cost saved with this order."}</p>
             </div>
           </div>
 

@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { bangladeshDayStart } from "@/lib/order-profit";
 
 export const Route = createFileRoute("/admin/analytics")({
   head: () => ({
@@ -50,33 +51,28 @@ const PRESETS: Array<{ id: PresetId; label: string }> = [
 
 function rangeFor(preset: PresetId, customFrom: string, customTo: string) {
   const now = new Date();
-  const start = new Date(now);
+  const start = new Date(bangladeshDayStart(now.getTime()));
   switch (preset) {
     case "today":
-      start.setHours(0, 0, 0, 0);
       break;
     case "24h":
       start.setTime(now.getTime() - 24 * 3600_000);
       break;
     case "7d":
-      start.setDate(now.getDate() - 6);
-      start.setHours(0, 0, 0, 0);
+      start.setTime(start.getTime() - 6 * 86_400_000);
       break;
     case "30d":
-      start.setDate(now.getDate() - 29);
-      start.setHours(0, 0, 0, 0);
+      start.setTime(start.getTime() - 29 * 86_400_000);
       break;
     case "month":
-      start.setDate(1);
-      start.setHours(0, 0, 0, 0);
+      start.setTime(Date.parse(`${new Date(now.getTime() + 6 * 3600_000).toISOString().slice(0, 7)}-01T00:00:00+06:00`));
       break;
     case "year":
-      start.setFullYear(now.getFullYear() - 1);
-      start.setHours(0, 0, 0, 0);
+      start.setUTCFullYear(start.getUTCFullYear() - 1);
       break;
     case "custom": {
-      const f = customFrom ? new Date(`${customFrom}T00:00:00`) : new Date(now.getTime() - 6 * 86_400_000);
-      const t = customTo ? new Date(`${customTo}T23:59:59`) : now;
+      const f = customFrom ? new Date(`${customFrom}T00:00:00+06:00`) : new Date(start.getTime() - 6 * 86_400_000);
+      const t = customTo ? new Date(`${customTo}T23:59:59.999+06:00`) : now;
       return { from: f.toISOString(), to: t.toISOString() };
     }
   }
@@ -117,8 +113,8 @@ function AnalyticsPage() {
 
   const cards = [
     { label: "Revenue (income)", value: money(t?.revenue), delta: pct(t?.revenue ?? 0, data?.previous.revenue ?? 0) },
-    { label: "Cost (supplier)", value: money(t?.cost) },
-    { label: "Profit", value: money(t?.profit), delta: pct(t?.profit ?? 0, data?.previous.profit ?? 0) },
+    { label: "Cost (supplier + in-house)", value: t?.cost == null ? "—" : money(t.cost) },
+    { label: "Profit", value: t?.profit == null ? "—" : money(t.profit), ...(t?.profit != null && data?.previous.profit != null ? { delta: pct(t.profit, data.previous.profit) } : {}) },
     { label: "Paid orders", value: t?.paidOrders ?? 0, delta: pct(t?.paidOrders ?? 0, data?.previous.paidOrders ?? 0) },
     { label: "All orders", value: t?.orders ?? 0, delta: pct(t?.orders ?? 0, data?.previous.orders ?? 0) },
     { label: "Average order", value: money(t?.aov) },
@@ -160,8 +156,10 @@ function AnalyticsPage() {
             </div>
           )}
           <p className="mt-3 text-xs text-muted-foreground">
-            Cost is estimated from your {data?.marginPercent ?? 50}% pricing margin. Only paid and completed
-            orders count as income. {isFetching && "Updating…"}
+            Paid & completed orders · Bangladesh payment dates · product cost × quantity · before gateway fees.
+            {data?.estimatedOrders ? ` ${data.estimatedOrders} historical orders use current costs (estimated).` : ""}
+            {data?.missingCosts ? ` ${data.missingCosts} orders have unknown costs; profit is unavailable.` : ""}
+            {isFetching && " Updating…"}
           </p>
         </AdminPanel>
 
@@ -212,8 +210,8 @@ function AnalyticsPage() {
         <div className="grid gap-4 xl:grid-cols-2">
           <AdminPanel title="Top products">
             <Table
-              head={["Product", "Units", "Revenue", "Profit"]}
-              rows={(data?.topProducts ?? []).map((p) => [p.name, String(p.units), money(p.revenue), money(p.profit)])}
+              head={["Product", "Units", "Revenue", "Cost", "Profit"]}
+              rows={(data?.topProducts ?? []).map((p) => [p.name, String(p.units), money(p.revenue), p.cost == null ? "—" : money(p.cost), p.profit == null ? "—" : money(p.profit)])}
             />
           </AdminPanel>
           <AdminPanel title="Payment methods">
