@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { listQorixProducts, getQorixBalance, type QorixProduct } from "@/lib/qorix.server";
 import { SITE_DEFAULTS } from "@/lib/site-content";
 import { phoneFromNotes } from "@/lib/phone";
+import { estimateOrderProfit } from "@/lib/order-profit";
 
 /* ─── helpers ─────────────────────────────────────────────── */
 
@@ -429,6 +430,8 @@ export type AdminOrder = {
   quantity: number;
   unit_price: number;
   total: number;
+  estimated_profit: number | null;
+  estimated_cost: number | null;
   status: string;
   customer_name: string | null;
   customer_email: string | null;
@@ -466,6 +469,21 @@ export const listAdminOrders = createServerFn({ method: "GET" })
     const data = await fetchAllRows((a, b) =>
       db.from("orders").select("*").order("created_at", { ascending: false }).order("id").range(a, b),
     );
+    // Read raw supplier prices without hydrating unrelated stock or changing pricing.
+    const { qorixFetch } = await import("@/lib/qorix.server");
+    const [supplier, inhouse] = await Promise.all([
+      data.some((r) => !r.product_id.startsWith("inhouse:"))
+        ? qorixFetch("/products?channel=website", {}, { fresh: true })
+        : Promise.resolve(null),
+      fetchAllRows((a, b) => db.from("inhouse_products").select("id, cost_usd").order("id").range(a, b)),
+    ]);
+    const costs = new Map<string, number | null>();
+    if (supplier?.ok === true && Array.isArray(supplier["products"])) {
+      for (const p of supplier["products"] as QorixProduct[]) {
+        costs.set(String(p.id), p.price == null ? null : Number(p.price));
+      }
+    }
+    for (const p of inhouse) costs.set(`inhouse:${p.id}`, p.cost_usd == null ? null : Number(p.cost_usd));
     return (data ?? []).map((r) => ({
       id: r.id,
       order_no: r.order_no,
@@ -474,6 +492,8 @@ export const listAdminOrders = createServerFn({ method: "GET" })
       quantity: r.quantity,
       unit_price: Number(r.unit_price),
       total: Number(r.total),
+      estimated_profit: estimateOrderProfit({ status: r.status, total: Number(r.total), quantity: r.quantity }, costs.get(r.product_id) ?? null).profit,
+      estimated_cost: estimateOrderProfit({ status: r.status, total: Number(r.total), quantity: r.quantity }, costs.get(r.product_id) ?? null).cost,
       status: r.status,
       customer_name: r.customer_name,
       customer_email: r.customer_email,

@@ -88,6 +88,16 @@ function statusBadgeClass(status: string): string {
 }
 
 type OrderRow = AdminOrder;
+function OrderProfit({ order }: { order: OrderRow }) {
+  const profit = order.estimated_profit;
+  const paid = order.status === "paid" || order.status === "completed";
+  return (
+    <span title={paid ? "Estimated from current product cost; excludes gateway fees. Historical purchase cost was not saved." : "No earned profit: payment not retained."}
+      className={`whitespace-nowrap font-semibold tabular-nums ${profit == null || !paid ? "text-muted-foreground" : profit < 0 ? "text-destructive" : "text-success"}`}>
+      {profit == null ? "—" : money(profit)}
+    </span>
+  );
+}
 const s = (row: OrderRow, key: keyof AdminOrder) => {
   const v = row[key];
   return v == null ? "" : String(v);
@@ -232,6 +242,7 @@ function OrdersPage() {
                 <div className="mt-3 flex items-center justify-between gap-3 border-t border-border/60 pt-3">
                   <div>
                     <p className="font-semibold tabular-nums">{money(r.total)}</p>
+                    <p className="mt-1 text-xs"><span className="text-muted-foreground">Est. profit: </span><OrderProfit order={r} /></p>
                     <p className="text-xs text-muted-foreground">{s(r, "payment_method") || "No payment method"}</p>
                   </div>
                   <div className="flex items-center gap-1">
@@ -250,6 +261,7 @@ function OrdersPage() {
                   <th className="py-2 pr-3">Product</th>
                   <th className="py-2 pr-3">Customer</th>
                   <th className="py-2 pr-3">Total</th>
+                  <th className="py-2 pr-3 whitespace-nowrap">Est. profit</th>
                   <th className="py-2 pr-3">Payment</th>
                   <th className="py-2 pr-3">Status</th>
                   <th className="py-2" />
@@ -271,6 +283,7 @@ function OrdersPage() {
                       <WhatsAppContact phone={r.customer_phone} className="mt-0.5" />
                     </td>
                     <td className="py-2.5 pr-3 tabular-nums">{money(r.total)}</td>
+                    <td className="py-2.5 pr-3"><OrderProfit order={r} /></td>
                     <td className="py-2.5 pr-3 text-xs">{s(r, "payment_method") || "—"}</td>
                     <td className="py-2.5 pr-3">
                       <span className={`rounded-full px-2 py-0.5 text-xs capitalize ${statusBadgeClass(displayStatus(r))}`}>
@@ -454,6 +467,12 @@ function OrderDialog({
             </div>
             <Field label="Transaction ID" value={s(order, "txid") || "—"} />
             <Field label="Supplier order" value={s(order, "qorix_order_id") || "—"} />
+            <Field label="Estimated product cost (all units)" value={order.estimated_cost == null ? "Unavailable" : money(order.estimated_cost)} />
+            <div className="rounded-lg border border-border/60 px-3 py-2">
+              <p className="text-xs text-muted-foreground">Estimated profit · before gateway fees</p>
+              <OrderProfit order={order} />
+              <p className="mt-1 text-xs text-muted-foreground">Current product cost; historical purchase cost was not saved.</p>
+            </div>
           </div>
 
           {delivered != null && (

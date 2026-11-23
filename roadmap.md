@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Show per-order estimated profit on desktop/mobile Orders and Details; nine calculation tests pass and build OK.
+- [ ] Verify profit against real orders through signed-in admin UI — blocked by external unmanaged Supabase without an available admin session; browser reaches the login screen without runtime errors.
+
 - [x] Add admin in-house product draft creation/editing with image, name, description, price and checkout theme; validation and non-admin denial tests pass.
 - [ ] Verify signed-in in-house product upload/save/readback — blocked by external unmanaged Supabase without an available admin session.
 - [x] Expand in-house product editor with website fields, image upload, category, notes, setup guide, extra details and activation/stock controls on separate pages.
