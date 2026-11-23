@@ -22,24 +22,6 @@ async function assertAdmin(userId: string, claims?: Record<string, unknown>) {
     .maybeSingle();
   if (!data) throw new Error("Forbidden: admin access required.");
 
-  // IP allowlist: once at least one IP is configured, every admin call must
-  // come from a listed address. Locked-out admins recover via /admin/unlock.
-  const { ALLOWED_IPS_KEY, clientIp, parseIpList } = await import("./admin-security.server");
-  const { data: ipRow } = await db
-    .from("bot_settings")
-    .select("value")
-    .eq("key", ALLOWED_IPS_KEY)
-    .maybeSingle();
-  const allowedIps = parseIpList(ipRow?.value);
-  if (allowedIps.length > 0) {
-    const ip = clientIp();
-    if (!ip || !allowedIps.includes(ip)) {
-      throw new Error(
-        `Access blocked: this IP address is not on the admin allowlist. Use the emailed unlock link to add it.`,
-      );
-    }
-  }
-
   // 2FA: an admin with a verified authenticator factor must present an aal2
   // session; a plain password session (aal1) is rejected.
   const aal = (claims as { aal?: string } | undefined)?.aal;
@@ -56,15 +38,6 @@ async function assertAdmin(userId: string, claims?: Record<string, unknown>) {
 }
 
 /* ─── access ──────────────────────────────────────────────── */
-
-/** Current caller's IP as seen by the server — used by the admin security settings card. */
-export const getAdminSecurityInfo = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    await assertAdmin(context.userId, context.claims);
-    const { clientIp } = await import("./admin-security.server");
-    return { ip: clientIp() };
-  });
 
 /**
  * True when the signed-in user is an admin; also reports whether any admin

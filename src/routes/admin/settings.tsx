@@ -181,22 +181,9 @@ const SECTIONS: SectionDef[] = [
   {
     id: "admin-security",
     title: "Admin security",
-    description: "Two-factor sign-in and IP restrictions for the admin console.",
+    description: "Two-factor sign-in for the admin console.",
     icon: ShieldCheck,
-    fields: [
-      {
-        key: "admin_allowed_ips",
-        label: "Allowed admin IPs",
-        type: "textarea",
-        hint: "Comma or space separated. Empty = any IP can use the admin console. Add your current IP (shown below) before saving.",
-      },
-      {
-        key: "admin_ip_recovery_email",
-        label: "IP recovery email",
-        hint: "Locked out by a changed IP? A one-time unlock link goes to this address (requested from /admin/unlock).",
-        placeholder: "you@yourdomain.com",
-      },
-    ],
+    fields: [],
     extra: "admin-security",
   },
   {
@@ -269,7 +256,7 @@ function SettingsPage() {
     if (kind === "zinipay") return <ZinipayTestCard nonce={testNonce} />;
     if (kind === "oxapay") return <OxapayTestCard nonce={testNonce} />;
     if (kind === "quickcash") return <QuickCashCard nonce={testNonce} />;
-    if (kind === "admin-security") return <AdminSecurityCard values={values} set={set} />;
+    if (kind === "admin-security") return <AdminSecurityCard />;
     return null;
   }
 

@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
-import { Route as AdminUnlockRouteImport } from './routes/admin-unlock'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as CartRouteImport } from './routes/cart'
@@ -86,11 +85,6 @@ const AccountRoute = AccountRouteImport.update({
 const AdminRouteRoute = AdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminUnlockRoute = AdminUnlockRouteImport.update({
-  id: '/admin-unlock',
-  path: '/admin-unlock',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -370,7 +364,6 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
-  '/admin-unlock': typeof AdminUnlockRoute
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/cart': typeof CartRoute
@@ -429,7 +422,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
-  '/admin-unlock': typeof AdminUnlockRoute
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/cart': typeof CartRoute
@@ -490,7 +482,6 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
-  '/admin-unlock': typeof AdminUnlockRoute
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/cart': typeof CartRoute
@@ -552,7 +543,6 @@ export interface FileRouteTypes {
     | '/admin'
     | '/about'
     | '/account'
-    | '/admin-unlock'
     | '/auth'
     | '/blog'
     | '/cart'
@@ -611,7 +601,6 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
-    | '/admin-unlock'
     | '/auth'
     | '/blog'
     | '/cart'
@@ -671,7 +660,6 @@ export interface FileRouteTypes {
     | '/admin'
     | '/about'
     | '/account'
-    | '/admin-unlock'
     | '/auth'
     | '/blog'
     | '/cart'
@@ -732,7 +720,6 @@ export interface RootRouteChildren {
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
-  AdminUnlockRoute: typeof AdminUnlockRoute
   AuthRoute: typeof AuthRoute
   BlogRoute: typeof BlogRoute
   CartRoute: typeof CartRoute
@@ -797,13 +784,6 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-unlock': {
-      id: '/admin-unlock'
-      path: '/admin-unlock'
-      fullPath: '/admin-unlock'
-      preLoaderRoute: typeof AdminUnlockRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -1233,7 +1213,6 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRouteRoute: AdminRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
-  AdminUnlockRoute: AdminUnlockRoute,
   AuthRoute: AuthRoute,
   BlogRoute: BlogRoute,
   CartRoute: CartRoute,

@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, Link } from "@tanstack/react-router";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { getAdminAccess } from "@/lib/admin.functions";
@@ -247,12 +247,6 @@ function AdminLogin({ denied }: { denied: boolean }) {
           >
             {recovering ? "Requesting reset…" : "Forgot password?"}
           </Button>
-          <p className="text-center text-xs text-muted-foreground">
-            Locked out because your IP changed?{" "}
-            <Link to="/admin-unlock" className="underline underline-offset-2">
-              Recover access
-            </Link>
-          </p>
           {denied && (
             <Button variant="outline" className="w-full" onClick={() => supabase.auth.signOut()}>
               Sign out
